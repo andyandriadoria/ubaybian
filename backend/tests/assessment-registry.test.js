@@ -9,10 +9,10 @@ import {
 import { selectionAdapterIds } from '../src/assessment/selectors.js';
 
 test('registry contains every current Ubay and Bian Assessment exactly once', () => {
-  assert.equal(ASSESSMENT_DEFINITIONS.length, 14);
-  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.id)).size, 14);
-  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.blueprintId)).size, 14);
-  assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'bian').length, 6);
+  assert.equal(ASSESSMENT_DEFINITIONS.length, 15);
+  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.id)).size, 15);
+  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.blueprintId)).size, 15);
+  assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'bian').length, 7);
   assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'ubay').length, 8);
 });
 
@@ -61,4 +61,11 @@ test('public academic context can be inferred from immutable blueprint id', () =
     selectionStrategy: 'validated-variant',
     status: 'active',
   });
+});
+
+test('Science final resolves explicitly without changing default Midterm', () => {
+  const final = resolveAssessmentDefinition('bian', 'science', 'bian-science-final-s1-2026');
+  assert.equal(final.definition.assessmentType, 'final');
+  assert.equal(final.blueprint.targetQuestions, 44);
+  assert.equal(resolveAssessmentDefinition('bian', 'science').definition.assessmentType, 'midterm');
 });

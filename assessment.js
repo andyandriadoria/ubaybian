@@ -56,7 +56,11 @@ function setSessionOptions(panel){
   el('option',{value:'5',text:'⚡ Quick Practice'}),
   el('option',{value:'10',text:'📚 Practice'}),
  );
- if(examAvailable(profile,subject.value))session.append(el('option',{value:'exam',text:'📝 Assessment'}));
+ if(examAvailable(profile,subject.value)){
+  const isBianScience=profile.id==='bian'&&subject.value==='science';
+  session.append(el('option',{value:'exam',text:isBianScience?'📝 Midterm Assessment':'📝 Assessment'}));
+  if(isBianScience)session.append(el('option',{value:'exam-final',text:'📝 Final Assessment S1'}));
+ }
  if([...session.options].some((option)=>option.value===previous))session.value=previous;
  else session.value=profile.id==='bian'?'5':'10';
  mode.value='normal';
@@ -64,7 +68,7 @@ function setSessionOptions(panel){
  const sessionLabel=session.closest('label')?.querySelector('.control-label');if(sessionLabel)sessionLabel.textContent='Session';
 
  const sync=()=>{
-  const isExam=session.value==='exam';
+  const isExam=['exam','exam-final'].includes(session.value);
   start.textContent=isExam?'Mulai Assessment 📝':'Mulai Latihan ⚡';
   start.classList.toggle('exam-start-btn',isExam);
   start.title=isExam?'Mulai Assessment':'Mulai sesi belajar';
@@ -334,11 +338,11 @@ function renderExamResult(result){
  window.scrollTo({top:0,behavior:'instant'});
 }
 
-async function launchExam(profile,subjectId,start,status){
+async function launchExam(profile,subjectId,start,status,blueprintId=''){
  if(!api||!profile)return;
  start.disabled=true;const old=start.textContent;start.textContent='Menyiapkan Assessment…';status.textContent='';
  try{
-  activeExam=await api.startExam({profileId:profile.id,subjectId});
+  activeExam=await api.startExam({profileId:profile.id,subjectId,blueprintId});
   finishing=false;renderExam();
  }catch(error){start.disabled=false;start.textContent=old;status.textContent=errorMessage(error);}
 }
@@ -348,16 +352,16 @@ document.addEventListener('click',(event)=>{
  if(start){
   const panel=start.closest('.controls-panel');
   const session=panel?.querySelector('#question-count');
-  if(session?.value==='exam'){
+  if(['exam','exam-final'].includes(session?.value)){
    event.preventDefault();event.stopImmediatePropagation();
    const profile=currentProfile();const subject=panel.querySelector('#subject-select');const status=panel.querySelector('.start-status');
-   launchExam(profile,subject?.value||'',start,status);
+   launchExam(profile,subject?.value||'',start,status,session.value==='exam-final'?'bian-science-final-s1-2026':'');
   }
  }
  const review=event.target.closest('.review-btn');
  if(review){
   const session=review.closest('.controls-panel')?.querySelector('#question-count');
-  if(session?.value==='exam')session.value='5';
+  if(['exam','exam-final'].includes(session?.value))session.value='5';
  }
 },true);
 

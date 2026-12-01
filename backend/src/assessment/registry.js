@@ -1,6 +1,7 @@
 import { HttpError } from '../http.js';
 import { getExamBlueprint } from '../exam-blueprints.js';
 import { getBianMathBlueprint } from '../bian-math-assessment.js';
+import { getBianScienceFinalBlueprint } from '../bian-science-final-assessment.js';
 import { getBianScienceBlueprint } from '../bian-science-assessment.js';
 import { getBianBahasaIndonesiaBlueprint } from '../bian-bahasa-indonesia-assessment.js';
 import { getBianPancasilaBlueprint } from '../bian-pancasila-assessment.js';
@@ -42,6 +43,13 @@ export const ASSESSMENT_DEFINITIONS = Object.freeze([
     assessmentType: 'midterm', subjectId: 'science', blueprintId: 'bian-science-mid-s1-2026',
     blueprintSource: 'bian-science',
     selectionStrategy: { type: 'topic-difficulty-type-quota', adapter: 'bian-science-v1' },
+  }),
+  definition({
+    id: 'bian-g2-2026-2027-s1-final-science',
+    profileSlug: 'bian', grade: 2, academicYear: '2026/2027', semester: 1,
+    assessmentType: 'final', subjectId: 'science', blueprintId: 'bian-science-final-s1-2026',
+    blueprintSource: 'bian-science-final',
+    selectionStrategy: { type: 'validated-variant', adapter: 'bian-science-final-v1' },
   }),
   definition({
     id: 'bian-g2-2026-2027-s1-midterm-bahasa-indonesia',
@@ -126,6 +134,7 @@ export const ASSESSMENT_DEFINITIONS = Object.freeze([
 const BLUEPRINT_LOADERS = Object.freeze({
   'exam-blueprints': (item, requestedId) => getExamBlueprint(item.profileSlug, item.subjectId, requestedId),
   'bian-math': (_item, requestedId) => getBianMathBlueprint(requestedId),
+  'bian-science-final': (_item, requestedId) => getBianScienceFinalBlueprint(requestedId),
   'bian-science': (_item, requestedId) => getBianScienceBlueprint(requestedId),
   'bian-bahasa-indonesia': (_item, requestedId) => getBianBahasaIndonesiaBlueprint(requestedId),
   'bian-pancasila': (_item, requestedId) => getBianPancasilaBlueprint(requestedId),
