@@ -14,7 +14,7 @@ export const UBAY_SCIENCE_FINAL_BLUEPRINT = Object.freeze({
   profileSlug: 'ubay', subjectId: 'science', semester: '1',
   title: 'Science Final Exam S1',
   subtitle: 'Grade 7 · Semester 1 · 2026/2027',
-  durationMinutes: 120, targetQuestions: 30,
+  durationMinutes: 120, targetQuestions: 30, visualTarget: 7,
   topicTargets: Object.freeze(Object.fromEntries(Object.entries(quotas).map(([topic, mix]) => [topic, Object.values(mix).reduce((a,b) => a+b, 0)]))),
   topicDifficultyTargets: quotas,
 });
@@ -46,6 +46,26 @@ export function selectUbayScienceFinalQuestions(questions, blueprint = UBAY_SCIE
   }
   if (selected.length !== blueprint.targetQuestions) {
     throw new HttpError(422, 'EXAM_BLUEPRINT_INCOMPLETE', 'Jumlah soal Science Final tidak sesuai blueprint.');
+  }
+  // Prefer at least seven visual questions when the bank contains enough eligible
+  // images. Replace within identical topic/difficulty quotas, never changing the mix.
+  // The text of these questions is also independently answerable if an image fails.
+  const visual = q => Boolean(String(q.imageUrl || '').trim());
+  let visualCount = selected.filter(visual).length;
+  const used = new Set(selected.map(q => q.id));
+  const target = blueprint.visualTarget || 0;
+  for (const index of shuffleQuestions(selected.map((_,i)=>i))) {
+    if (visualCount >= target) break;
+    const current = selected[index];
+    if (visual(current)) continue;
+    const replacement = shuffleQuestions(eligible.filter(q => visual(q) && !used.has(q.id)
+      && q.topic === current.topic
+      && String(q.difficulty).trim().toLowerCase() === String(current.difficulty).trim().toLowerCase()))[0];
+    if (!replacement) continue;
+    used.delete(current.id);
+    used.add(replacement.id);
+    selected[index] = replacement;
+    visualCount++;
   }
   return randomizeChoicePositions(shuffleQuestions(selected));
 }

@@ -10,13 +10,15 @@ const specs = [
   ['Matter & Pressure',7,12,6],
   ['Energy',4,8,3],
 ];
+const visualIds = new Set([121,125,130,138,142,143,147,157,165,167,172,178,181,183,190,200,207,210,212,218]);
 function makeBank() {
   let id=121;
   const bank=[];
   for(const [topic,...counts] of specs) {
     for(const [i,n] of counts.entries()) for(let j=0;j<n;j++) {
       bank.push({ id: 'UBAID-G7-SCI-'+String(id++).padStart(4,'0'), topic, semester:'1',
-        difficulty:['Mudah','Sedang','Sulit'][i], type:'text', answerKey:'answer', choices:[] });
+        difficulty:['Mudah','Sedang','Sulit'][i], type:'text', answerKey:'answer', choices:[],
+        imageUrl:visualIds.has(id-1)?'https://example.invalid/schematic.svg':'' });
     }
   }
   return bank;
@@ -31,6 +33,7 @@ test('Ubay Final selects 30 distinct questions from the five pointer topics, wit
     const result=selectAssessmentQuestions([...bank,old,bian],definition,blueprint);
     assert.equal(result.length,30);
     assert.equal(new Set(result.map(q=>q.id)).size,30);
+    assert.ok(result.filter(q=>q.imageUrl).length>=7);
     assert.ok(result.every(q=>bank.some(b=>b.id===q.id)));
     const topics={},diff={};
     for(const q of result){topics[q.topic]=(topics[q.topic]||0)+1;diff[q.difficulty]=(diff[q.difficulty]||0)+1;}
