@@ -57,9 +57,9 @@ function setSessionOptions(panel){
   el('option',{value:'10',text:'📚 Practice'}),
  );
  if(examAvailable(profile,subject.value)){
-  const isBianScience=profile.id==='bian'&&subject.value==='science';
-  session.append(el('option',{value:'exam',text:isBianScience?'📝 Midterm Assessment':'📝 Assessment'}));
-  if(isBianScience)session.append(el('option',{value:'exam-final',text:'📝 Final Assessment S1'}));
+  const hasScienceFinal=['bian','ubay'].includes(profile.id)&&subject.value==='science';
+  session.append(el('option',{value:'exam',text:hasScienceFinal?'📝 Midterm Assessment':'📝 Assessment'}));
+  if(hasScienceFinal)session.append(el('option',{value:'exam-final',text:'📝 Final Assessment S1'}));
  }
  if([...session.options].some((option)=>option.value===previous))session.value=previous;
  else session.value=profile.id==='bian'?'5':'10';
@@ -355,7 +355,7 @@ document.addEventListener('click',(event)=>{
   if(['exam','exam-final'].includes(session?.value)){
    event.preventDefault();event.stopImmediatePropagation();
    const profile=currentProfile();const subject=panel.querySelector('#subject-select');const status=panel.querySelector('.start-status');
-   launchExam(profile,subject?.value||'',start,status,session.value==='exam-final'?'bian-science-final-s1-2026':'');
+   launchExam(profile,subject?.value||'',start,status,session.value==='exam-final'?(profile?.id==='ubay'?'ubay-science-final-s1-2026':'bian-science-final-s1-2026'):'');
   }
  }
  const review=event.target.closest('.review-btn');

@@ -16,7 +16,9 @@
       { value: '10', label: '📚 Practice' },
     ];
     if (examAvailable(profileId, subjectId)) {
-      options.push({ value: 'exam', label: '📝 Assessment' });
+      const hasScienceFinal = ['ubay', 'bian'].includes(profileId) && subjectId === 'science';
+      options.push({ value: 'exam', label: hasScienceFinal ? '📝 Midterm Assessment' : '📝 Assessment' });
+      if (hasScienceFinal) options.push({ value: 'exam-final', label: '📝 Final Assessment S1' });
     }
     return options;
   }
@@ -143,7 +145,7 @@
     syncDeckDropdown(session, options);
     hideMode(panel);
 
-    const isExam = session.value === 'exam';
+    const isExam = ['exam', 'exam-final'].includes(session.value);
     syncActions(panel, isExam);
 
     const nativeLabel = session.closest('label.controls-pill')?.querySelector('.control-label');

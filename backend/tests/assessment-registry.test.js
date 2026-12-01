@@ -9,11 +9,11 @@ import {
 import { selectionAdapterIds } from '../src/assessment/selectors.js';
 
 test('registry contains every current Ubay and Bian Assessment exactly once', () => {
-  assert.equal(ASSESSMENT_DEFINITIONS.length, 15);
-  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.id)).size, 15);
-  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.blueprintId)).size, 15);
+  assert.equal(ASSESSMENT_DEFINITIONS.length, 16);
+  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.id)).size, 16);
+  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.blueprintId)).size, 16);
   assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'bian').length, 7);
-  assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'ubay').length, 8);
+  assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'ubay').length, 9);
 });
 
 test('registry resolves current Assessment without subject-specific branching in exam service', () => {
@@ -68,4 +68,15 @@ test('Science final resolves explicitly without changing default Midterm', () =>
   assert.equal(final.definition.assessmentType, 'final');
   assert.equal(final.blueprint.targetQuestions, 44);
   assert.equal(resolveAssessmentDefinition('bian', 'science').definition.assessmentType, 'midterm');
+});
+
+test('Ubay Science Final is explicit and keeps both children midterms unchanged', () => {
+  const final = resolveAssessmentDefinition('ubay','science','ubay-science-final-s1-2026');
+  assert.equal(final.definition.assessmentType,'final');
+  assert.equal(final.definition.grade,7);
+  assert.equal(final.blueprint.durationMinutes,120);
+  assert.equal(final.blueprint.targetQuestions,30);
+  assert.equal(resolveAssessmentDefinition('ubay','science').definition.assessmentType,'midterm');
+  assert.equal(resolveAssessmentDefinition('bian','science','bian-science-final-s1-2026').blueprint.targetQuestions,44);
+  assert.throws(() => resolveAssessmentDefinition('bian','science','ubay-science-final-s1-2026'));
 });
