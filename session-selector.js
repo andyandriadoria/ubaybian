@@ -16,7 +16,7 @@
       { value: '10', label: '📚 Practice' },
     ];
     if (examAvailable(profileId, subjectId)) {
-      const hasFinal = (['ubay', 'bian'].includes(profileId) && subjectId === 'science') || (profileId === 'bian' && subjectId === 'bahasa-indonesia');
+      const hasFinal = (['ubay', 'bian'].includes(profileId) && subjectId === 'science') || (profileId === 'bian' && ['bahasa-indonesia','pancasila'].includes(subjectId));
       options.push({ value: 'exam', label: hasFinal ? '📝 Midterm Assessment' : '📝 Assessment' });
       if (hasFinal) options.push({ value: 'exam-final', label: '📝 Final Assessment S1' });
     }

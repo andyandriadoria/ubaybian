@@ -89,6 +89,10 @@ export async function startQuiz(env, familyId, profile, subjectId, requestedLimi
 
   const limit = normalizedLimit(requestedLimit, profile.slug);
   const mode = normalizedMode(requestedMode);
+  // Keep Bian Pancasila Final forms reserved for Assessment; missed objective items remain reviewable.
+  if (profileSlug === 'bian' && subjectId === 'pancasila' && mode !== 'review') {
+    available = reindexStimulusContext(available.filter(q => !/^BIAN-G2-PAN-FINAL-/.test(q.id)));
+  }
   if (mode === 'review') {
     const ids = await reviewQuestionIds(env, familyId, profile.id, subjectId);
     available = reindexStimulusContext(available.filter((question) => ids.has(question.id)));

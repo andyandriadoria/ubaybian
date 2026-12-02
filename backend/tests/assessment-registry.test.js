@@ -9,10 +9,10 @@ import {
 import { selectionAdapterIds } from '../src/assessment/selectors.js';
 
 test('registry contains every current Ubay and Bian Assessment exactly once', () => {
-  assert.equal(ASSESSMENT_DEFINITIONS.length, 17);
-  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.id)).size, 17);
-  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.blueprintId)).size, 17);
-  assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'bian').length, 8);
+  assert.equal(ASSESSMENT_DEFINITIONS.length, 18);
+  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.id)).size, 18);
+  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.blueprintId)).size, 18);
+  assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'bian').length, 9);
   assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'ubay').length, 9);
 });
 
@@ -87,4 +87,13 @@ test('Bian Bahasa Indonesia Final is explicit and Midterm remains default', () =
   assert.equal(f.blueprint.targetQuestions,30);
   assert.equal(resolveAssessmentDefinition('bian','bahasa-indonesia').blueprint.targetQuestions,34);
   assert.throws(()=>resolveAssessmentDefinition('ubay','bahasa-indonesia','bian-bahasa-indonesia-final-s1-2026'));
+});
+
+test('Bian Pancasila Final is explicit and remains isolated from both Midterms',()=>{
+  const f=resolveAssessmentDefinition('bian','pancasila','bian-pancasila-final-s1-2026');
+  assert.equal(f.definition.assessmentType,'final');
+  assert.equal(f.blueprint.targetQuestions,30);
+  assert.equal(f.blueprint.durationMinutes,60);
+  assert.equal(resolveAssessmentDefinition('bian','pancasila').blueprint.targetQuestions,26);
+  assert.throws(()=>resolveAssessmentDefinition('ubay','pancasila','bian-pancasila-final-s1-2026'));
 });

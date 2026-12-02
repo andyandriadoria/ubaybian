@@ -6,6 +6,7 @@ import { selectBianScienceFinalQuestions } from '../bian-science-final-assessmen
 import { selectBianScienceQuestions } from '../bian-science-assessment.js';
 import { selectBianBahasaIndonesiaFinalQuestions } from '../bian-bahasa-indonesia-final-assessment.js';
 import { selectBianBahasaIndonesiaQuestions } from '../bian-bahasa-indonesia-assessment.js';
+import { selectBianPancasilaFinalQuestions } from '../bian-pancasila-final-assessment.js';
 import { selectBianPancasilaQuestions } from '../bian-pancasila-assessment.js';
 import { selectBianPaibpQuestions } from '../bian-paibp-assessment.js';
 
@@ -17,6 +18,7 @@ const SELECTOR_ADAPTERS = Object.freeze({
   'bian-science-v1': selectBianScienceQuestions,
   'bian-bahasa-indonesia-final-v1': selectBianBahasaIndonesiaFinalQuestions,
   'bian-bahasa-indonesia-v1': selectBianBahasaIndonesiaQuestions,
+  'bian-pancasila-final-v1': selectBianPancasilaFinalQuestions,
   'bian-pancasila-v1': selectBianPancasilaQuestions,
   'bian-paibp-v1': selectBianPaibpQuestions,
 });
