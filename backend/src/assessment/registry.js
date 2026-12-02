@@ -4,6 +4,7 @@ import { getUbayScienceFinalBlueprint } from '../ubay-science-final-assessment.j
 import { getBianMathBlueprint } from '../bian-math-assessment.js';
 import { getBianScienceFinalBlueprint } from '../bian-science-final-assessment.js';
 import { getBianScienceBlueprint } from '../bian-science-assessment.js';
+import { getBianBahasaIndonesiaFinalBlueprint } from '../bian-bahasa-indonesia-final-assessment.js';
 import { getBianBahasaIndonesiaBlueprint } from '../bian-bahasa-indonesia-assessment.js';
 import { getBianPancasilaBlueprint } from '../bian-pancasila-assessment.js';
 import { getBianPaibpBlueprint } from '../bian-paibp-assessment.js';
@@ -58,6 +59,13 @@ export const ASSESSMENT_DEFINITIONS = Object.freeze([
     assessmentType: 'midterm', subjectId: 'bahasa-indonesia', blueprintId: 'bian-bahasa-indonesia-mid-s1-2026',
     blueprintSource: 'bian-bahasa-indonesia',
     selectionStrategy: { type: 'validated-variant', adapter: 'bian-bahasa-indonesia-v1' },
+  }),
+  definition({
+    id: 'bian-g2-2026-2027-s1-final-bahasa-indonesia',
+    profileSlug: 'bian', grade: 2, academicYear: '2026/2027', semester: 1,
+    assessmentType: 'final', subjectId: 'bahasa-indonesia', blueprintId: 'bian-bahasa-indonesia-final-s1-2026',
+    blueprintSource: 'bian-bahasa-indonesia-final',
+    selectionStrategy: { type: 'validated-variant', adapter: 'bian-bahasa-indonesia-final-v1' },
   }),
   definition({
     id: 'bian-g2-2026-2027-s1-midterm-pancasila',
@@ -145,6 +153,7 @@ const BLUEPRINT_LOADERS = Object.freeze({
   'ubay-science-final': (_item, requestedId) => getUbayScienceFinalBlueprint(requestedId),
   'bian-science-final': (_item, requestedId) => getBianScienceFinalBlueprint(requestedId),
   'bian-science': (_item, requestedId) => getBianScienceBlueprint(requestedId),
+  'bian-bahasa-indonesia-final': (_item, requestedId) => getBianBahasaIndonesiaFinalBlueprint(requestedId),
   'bian-bahasa-indonesia': (_item, requestedId) => getBianBahasaIndonesiaBlueprint(requestedId),
   'bian-pancasila': (_item, requestedId) => getBianPancasilaBlueprint(requestedId),
   'bian-paibp': (_item, requestedId) => getBianPaibpBlueprint(requestedId),

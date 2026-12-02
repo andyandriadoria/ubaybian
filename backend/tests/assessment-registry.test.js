@@ -9,10 +9,10 @@ import {
 import { selectionAdapterIds } from '../src/assessment/selectors.js';
 
 test('registry contains every current Ubay and Bian Assessment exactly once', () => {
-  assert.equal(ASSESSMENT_DEFINITIONS.length, 16);
-  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.id)).size, 16);
-  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.blueprintId)).size, 16);
-  assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'bian').length, 7);
+  assert.equal(ASSESSMENT_DEFINITIONS.length, 17);
+  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.id)).size, 17);
+  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.blueprintId)).size, 17);
+  assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'bian').length, 8);
   assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'ubay').length, 9);
 });
 
@@ -79,4 +79,12 @@ test('Ubay Science Final is explicit and keeps both children midterms unchanged'
   assert.equal(resolveAssessmentDefinition('ubay','science').definition.assessmentType,'midterm');
   assert.equal(resolveAssessmentDefinition('bian','science','bian-science-final-s1-2026').blueprint.targetQuestions,44);
   assert.throws(() => resolveAssessmentDefinition('bian','science','ubay-science-final-s1-2026'));
+});
+
+test('Bian Bahasa Indonesia Final is explicit and Midterm remains default', () => {
+  const f = resolveAssessmentDefinition('bian','bahasa-indonesia','bian-bahasa-indonesia-final-s1-2026');
+  assert.equal(f.definition.assessmentType,'final');
+  assert.equal(f.blueprint.targetQuestions,30);
+  assert.equal(resolveAssessmentDefinition('bian','bahasa-indonesia').blueprint.targetQuestions,34);
+  assert.throws(()=>resolveAssessmentDefinition('ubay','bahasa-indonesia','bian-bahasa-indonesia-final-s1-2026'));
 });
