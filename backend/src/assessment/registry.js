@@ -1,5 +1,6 @@
 import { HttpError } from '../http.js';
 import { getExamBlueprint } from '../exam-blueprints.js';
+import { getUbayInformatikaFinalBlueprint } from '../ubay-informatika-final-assessment.js';
 import { getUbayPancasilaFinalBlueprint } from '../ubay-pancasila-final-assessment.js';
 import { getUbayScienceFinalBlueprint } from '../ubay-science-final-assessment.js';
 import { getBianMathBlueprint } from '../bian-math-assessment.js';
@@ -163,6 +164,13 @@ export const ASSESSMENT_DEFINITIONS = Object.freeze([
     selectionStrategy: { type: 'topic-difficulty-quota', adapter: DEFAULT_ADAPTER },
   }),
   definition({
+    id: 'ubay-g7-2026-2027-s1-final-informatika',
+    profileSlug: 'ubay', grade: 7, academicYear: '2026/2027', semester: 1,
+    assessmentType: 'final', subjectId: 'informatika', blueprintId: 'ubay-informatika-final-s1-2026',
+    blueprintSource: 'ubay-informatika-final',
+    selectionStrategy: { type: 'topic-difficulty-type-visual-quota', adapter: 'ubay-informatika-final-v1' },
+  }),
+  definition({
     id: 'ubay-g7-2026-2027-s1-midterm-pai',
     profileSlug: 'ubay', grade: 7, academicYear: '2026/2027', semester: 1,
     assessmentType: 'midterm', subjectId: 'pai', blueprintId: 'ubay-pai-mid-s1-2026',
@@ -174,6 +182,7 @@ export const ASSESSMENT_DEFINITIONS = Object.freeze([
 const BLUEPRINT_LOADERS = Object.freeze({
   'exam-blueprints': (item, requestedId) => getExamBlueprint(item.profileSlug, item.subjectId, requestedId),
   'bian-math': (_item, requestedId) => getBianMathBlueprint(requestedId),
+  'ubay-informatika-final': (_item, requestedId) => getUbayInformatikaFinalBlueprint(requestedId),
   'ubay-pancasila-final': (_item, requestedId) => getUbayPancasilaFinalBlueprint(requestedId),
   'ubay-science-final': (_item, requestedId) => getUbayScienceFinalBlueprint(requestedId),
   'bian-science-final': (_item, requestedId) => getBianScienceFinalBlueprint(requestedId),

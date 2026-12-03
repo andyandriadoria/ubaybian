@@ -16,7 +16,7 @@
       { value: '10', label: '📚 Practice' },
     ];
     if (examAvailable(profileId, subjectId)) {
-      const hasFinal = (profileId === 'ubay' && ['science','pancasila'].includes(subjectId)) || (profileId === 'bian' && ['science','bahasa-indonesia','pancasila','paibp'].includes(subjectId));
+      const hasFinal = (profileId === 'ubay' && ['science','pancasila','informatika'].includes(subjectId)) || (profileId === 'bian' && ['science','bahasa-indonesia','pancasila','paibp'].includes(subjectId));
       options.push({ value: 'exam', label: hasFinal ? '📝 Midterm Assessment' : '📝 Assessment' });
       if (hasFinal) options.push({ value: 'exam-final', label: '📝 Final Assessment S1' });
     }
