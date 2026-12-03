@@ -358,3 +358,38 @@ body.badge-gallery-open{overflow:hidden;}
 .trophy-card.rarity-common .trophy-rarity {color:#53677c;}
 @media(max-width:850px){.trophy-feature-copy{display:none;}.trophy-feature{padding:5px 8px;}.signature-trophy .trophy-hero-art{max-width:25%;}}
 @media(max-width:600px){.signature-trophy .trophy-hero-art{display:none;}.trophy-card-art svg{width:60px;height:70px;}}
+
+/* v0.10.6: compact collection controls and achievement celebration. */
+.signature-trophy{width:min(1040px,calc(100vw - 48px));max-height:min(800px,calc(100dvh - 48px));}
+.signature-trophy .trophy-hero{padding:16px 26px 14px;}
+.signature-trophy .trophy-hero h2{font-size:30px;}
+.signature-trophy .trophy-hero-art{height:78px;}
+.signature-trophy .trophy-feature-art,.signature-trophy .trophy-feature-art svg{width:52px;height:62px;}
+.signature-trophy .trophy-metrics{padding-block:12px;}
+.trophy-controls{flex-wrap:wrap;}
+.trophy-sort-wrap{display:flex;align-items:center;gap:10px;margin-left:auto;}
+.trophy-sort{font:inherit;font-size:13px;color:#18304a;background:#fff;border:1px solid #cbd7e2;border-radius:8px;min-height:40px;padding:8px 10px;max-width:100%;}
+.trophy-sort:focus-visible{outline:3px solid #b47717;outline-offset:2px;}
+.trophy-body{scrollbar-width:thin;scrollbar-color:#a3b2c3 transparent;}
+.trophy-body::-webkit-scrollbar{width:7px;}
+.trophy-body::-webkit-scrollbar-thumb{background:#a3b2c3;border-radius:8px;}
+.trophy-dates{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:16px 0 0;padding-top:12px;border-top:1px solid #dbe3eb;font-size:13px;}
+.trophy-dates dt{color:#53677c;}.trophy-dates dd{margin:0;font-weight:600;}
+.signature-celebration{box-sizing:border-box;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;position:fixed;margin:auto;border:1px solid #42617b;border-radius:20px;background:radial-gradient(ellipse at 50% 30%,#254e6e,#112e47 70%);color:#fff;text-align:center;padding:30px 28px 24px;box-shadow:0 24px 70px #061a2b99;font:inherit;}
+.signature-celebration::backdrop{background:#0c263dbb;backdrop-filter:blur(4px);}
+.signature-celebration[open]{animation:trophy-in .2s ease-out;}
+.celebration-kicker{font-size:11px;font-weight:700;letter-spacing:.13em;color:#f6ca65;margin:0 24px 12px;}
+.celebration-art{height:140px;display:grid;place-items:center;background:radial-gradient(ellipse,#90b5d326,transparent 65%);}
+.signature-celebration[data-rarity="legendary"] .celebration-art{background:radial-gradient(ellipse,#f6ca6540,transparent 65%);}
+.celebration-art svg{width:110px;height:132px;filter:drop-shadow(0 7px 7px #061a2b66);animation:achievement-reveal .45s cubic-bezier(.2,.8,.3,1) both;}
+@keyframes achievement-reveal{from{opacity:.2;transform:scale(.8) translateY(8px);}to{opacity:1;transform:none;}}
+.signature-celebration h2{color:#fff;font-size:27px;line-height:1.2;margin:12px 0 5px;overflow-wrap:anywhere;}
+.celebration-rarity{font-size:13px;font-weight:700;color:#dceaf4;margin:0 0 12px;}
+.signature-celebration[data-rarity="legendary"] .celebration-rarity{color:#f6ca65;}
+.celebration-description{color:#d1e5f3;font-size:14px;line-height:1.5;margin:0 0 12px;overflow-wrap:anywhere;}
+.celebration-counter{color:#c6dfef;font-size:12px;margin:8px 0;}
+.celebration-next{width:100%;min-height:46px;border:0;border-radius:9px;background:#f6ca65;color:#112e47;font:inherit;font-weight:700;cursor:pointer;}
+.celebration-close{position:absolute;right:10px;top:10px;min-width:44px;min-height:44px;border:1px solid #ffffff35;background:#ffffff0d;color:#fff;border-radius:9px;font-size:24px;cursor:pointer;}
+.signature-celebration button:focus-visible{outline:3px solid #fff;outline-offset:3px;}
+@media(max-width:600px){.signature-trophy{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);}.signature-trophy .trophy-hero{padding:15px 54px 15px 16px;}.signature-trophy .trophy-hero h2{font-size:26px;}.trophy-controls{gap:4px;}.trophy-filters{width:100%;}.trophy-sort-wrap{margin-left:0;}.trophy-sort{min-height:40px;}.trophy-dates{grid-template-columns:1fr;gap:4px;}}
+@media(prefers-reduced-motion:reduce){.signature-celebration[open],.celebration-art svg{animation:none;}}

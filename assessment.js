@@ -1,12 +1,14 @@
 import {apiBase,backendEnabled} from './config.js';
 import {createApiClient,ApiError} from './api.js?v=0.5.82';
 import {findProfile} from './profiles.js';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.10.6';
 
 const main=document.querySelector('#main');
 const api=backendEnabled?createApiClient(apiBase):null;
 let activeExam=null;
 let examTimer=null;
 let finishing=false;
+let achievementBaseline=null;
 
 function el(tag,attrs={},children=[]){
  const node=document.createElement(tag);
@@ -191,6 +193,8 @@ async function finishExam(auto=false){
   try{await persistCurrent();}catch(error){if(!(error instanceof ApiError&&error.code==='EXAM_TIME_EXPIRED'))throw error;}
   const result=await api.finishExam(activeExam.sessionId);
   clearInterval(examTimer);renderExamResult(result);
+  const baseline=achievementBaseline;achievementBaseline=null;
+  celebrateSessionAchievements(currentProfile()?.id,baseline,main.querySelector('.exam-result'));
  }catch(error){
   finishing=false;if(status)status.textContent=errorMessage(error);
  }
@@ -285,9 +289,11 @@ export async function launchExam(profile,subjectId,start,status){
  if(!api||!profile)return;
  start.disabled=true;const old=start.textContent;start.textContent='Menyiapkan Assessment…';status.textContent='';
  try{
+  const baseline=await captureAchievementBaseline(profile.id);
+  if(!start.isConnected)return;
   const exam=await api.startExam({profileId:profile.id,subjectId});
   if(!start.isConnected)return;
-  activeExam=exam;
+  activeExam=exam;achievementBaseline=baseline;
   finishing=false;renderExam();
  }catch(error){start.disabled=false;start.textContent=old;status.textContent=errorMessage(error);}
 }

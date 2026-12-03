@@ -1,5 +1,6 @@
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.5';
-import {examAvailable,launchExam} from './assessment.js?v=0.9.4';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.6';
+import {examAvailable,launchExam} from './assessment.js?v=0.10.6';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.10.6';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
 import {createApiClient,ApiError} from './api.js';
@@ -214,8 +215,7 @@ function homeContent(profile, dashboard) {
   ]),
   element('div', {class:'home-mascot', 'aria-hidden':'true'}, [
    element('div',{class:'signature-orbit'},[orbitArt()]),
-   element('img',{src:robotAsset(profile),alt:'',width:178,height:178}),
-   text('span',profile.id==='bian'?'COSMIC SCOUT':'COSMIC SPIDER BOT','signature-companion-name')
+   element('img',{src:robotAsset(profile),alt:'',width:178,height:178})
   ])
  ]);
  const panel = element('form', {class:'home-setup'});
@@ -305,9 +305,11 @@ async function startQuizFromHome(profile,dashboard,settings,startButton,status){
  startButton.disabled=true;status.textContent='';
  const old=startButton.textContent;startButton.textContent='Menyiapkan…';
  try{
+  const achievementBaseline=await captureAchievementBaseline(profile.id);
+  if(token!==viewToken)return;
   const session=await api.startQuiz({profileId:profile.id,...settings});
   if(token!==viewToken)return;
-  activeQuiz={profile,dashboard,settings,session,correct:0,skipped:0,locked:false,lastResult:null};
+  activeQuiz={profile,dashboard,settings,session,achievementBaseline,correct:0,skipped:0,locked:false,lastResult:null};
   renderQuiz();
  }catch(error){if(token!==viewToken)return;startButton.disabled=false;startButton.textContent=old;status.textContent=errorMessage(error);}
 }
@@ -406,6 +408,8 @@ function showResult(state,summary){
  const again=button('Ulangi sesi 🔄','primary',async()=>{const fake=text('p','','start-status');await startQuizFromHome(profile,state.dashboard,state.settings,again,fake);});
  const home=button('Kembali Home','secondary',()=>{activeQuiz=null;renderHome(profile,true);});actions.append(again,home);card.append(actions);
  main.replaceChildren(learningLayout(profile,state.dashboard,card));
+ const baseline=state.achievementBaseline;state.achievementBaseline=null;
+ celebrateSessionAchievements(profile.id,baseline,card);
  api.dashboard(profile.id).then((fresh)=>{state.dashboard=fresh;}).catch(()=>{});
 }
 

@@ -1,0 +1,3 @@
+# v0.10.6 — Signature Precision & Achievement Experience
+
+Remove both decorative companion captions from Home; keep robot names and art elsewhere. Compact Trophy Room, add rarity/newest/name sorting, display recorded unlock and upgrade dates. Session result celebration compares successful fresh dashboard reads before and after a session, only for the active profile and connected result view. New IDs or increased tiers qualify; no reward writes or criteria changes. If baseline or refresh fails, skip the celebration. Concurrent sessions or delayed server achievements can affect detection; production integration testing remains required. Preview celebration is a separate synthetic demo, not a real learning result.
