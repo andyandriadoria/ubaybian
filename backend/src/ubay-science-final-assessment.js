@@ -30,7 +30,7 @@ export function selectUbayScienceFinalQuestions(questions, blueprint = UBAY_SCIE
   const eligible = [...new Map(questions.filter(q => String(q.semester) === '1'
     && ['multiple-choice', 'text', 'image-choice'].includes(q.type)
     && Object.hasOwn(blueprint.topicTargets, q.topic)
-    && /^UBAID-G7-SCI-\\d{4}$/.test(String(q.id))
+    && /^UBAID-G7-SCI-\d{4}$/.test(String(q.id))
     && Number(String(q.id).slice(-4)) >= 121
     && Number(String(q.id).slice(-4)) <= 220
   ).map(q => [q.id, q])).values()];

@@ -42,3 +42,24 @@ test('Ubay Final selects 30 distinct questions from the five pointer topics, wit
   }
   assert.throws(()=>selectAssessmentQuestions(bank.filter(q=>q.topic!=='Energy'),definition,blueprint), e=>e.code==='EXAM_BLUEPRINT_INCOMPLETE');
 });
+
+test('Ubay Science Final accepts valid four-digit IDs and rejects malformed or out-of-range IDs', () => {
+  const {definition,blueprint}=resolveAssessmentDefinition('ubay','science','ubay-science-final-s1-2026');
+  const bank=makeBank();
+  assert.equal(bank.length,100);
+  assert.equal(bank[0].id,'UBAID-G7-SCI-0121');
+  assert.equal(bank.at(-1).id,'UBAID-G7-SCI-0220');
+  const rejected=['UBAID-G7-SCI-0120','UBAID-G7-SCI-0221','UBAID-G7-SCI-121','UBAID-G7-SCI-00121','UBAID-G7-SCI-dddd','BIAN-G2-SCI-FINAL-001'];
+  const malformed=bank.map((q,i)=>({...q,id:rejected[i%rejected.length]}));
+  assert.throws(()=>selectAssessmentQuestions(malformed,definition,blueprint),e=>e.code==='EXAM_BLUEPRINT_INCOMPLETE');
+  assert.throws(()=>selectAssessmentQuestions(bank.map(q=>({...q,semester:'2'})),definition,blueprint),e=>e.code==='EXAM_BLUEPRINT_INCOMPLETE');
+  const result=selectAssessmentQuestions([...bank,...malformed,...bank],definition,blueprint);
+  assert.equal(result.length,30);
+  assert.equal(new Set(result.map(q=>q.id)).size,30);
+  assert.ok(result.every(q=>bank.some(b=>b.id===q.id)));
+  for(const [topic,quotas] of Object.entries(blueprint.topicDifficultyTargets)){
+    for(const [difficulty,n] of Object.entries(quotas)){
+      assert.equal(result.filter(q=>q.topic===topic&&q.difficulty.toLowerCase()===difficulty).length,n);
+    }
+  }
+});
