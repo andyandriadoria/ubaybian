@@ -130,14 +130,39 @@ function learningLayout(profile,dashboard,content){
 
 function subjectStat(dashboard,subjectId){return (dashboard.subjects||[]).find((item)=>item.subjectId===subjectId)||{attempted:0,correct:0,review:0};}
 
+function homeSessionIcon(value) {
+ const ns = 'http://www.w3.org/2000/svg';
+ const svg = document.createElementNS(ns, 'svg');
+ svg.setAttribute('viewBox', '0 0 24 24');
+ svg.setAttribute('width', '24');
+ svg.setAttribute('height', '24');
+ svg.setAttribute('fill', 'none');
+ svg.setAttribute('stroke', 'currentColor');
+ svg.setAttribute('stroke-width', '1.8');
+ svg.setAttribute('stroke-linecap', 'round');
+ svg.setAttribute('stroke-linejoin', 'round');
+ svg.setAttribute('aria-hidden', 'true');
+ const paths = value === '5' ? ['M13 2 3 14h8l-1 8 11-12h-8l1-8Z'] :
+  value === '10' ? ['M12 7v14','M12 7C9 4 5 4 2 5v14c4-1 7 0 10 2 3-2 6-3 10-2V5c-3-1-7-1-10 2Z'] :
+  ['M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3','M9 2h6v5H9z','m8 14 3 3 5-6'];
+ for (const d of paths) {
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', d); svg.append(path);
+ }
+ return svg;
+}
+
 function homeChoice(group, value, label, icon) {
  const radio = element('input', {type:'radio', name:group, value});
- const card = element('label', {class:'home-choice'}, [radio]);
+ const card = element('label', {class:'home-choice', 'data-choice':value}, [radio]);
  if (icon) card.append(element('span', {class:'home-choice-icon', 'aria-hidden':'true', text:icon}));
  if (group === 'session') {
   const [name, count] = label.split(' · ');
+  card.append(element('span', {class:'home-session-icon'}, [homeSessionIcon(value)]));
   card.append(text('span', name, 'home-choice-name'));
-  if (count) card.append(text('span', count, 'home-choice-count'));
+  if (count) card.append(element('span', {class:'home-choice-count'}, [
+   text('strong', count.split(' ')[0]), text('span', ' soal')
+  ]));
   const description = value === 'exam' ? 'Uji pemahaman' : value === '5' ? 'Latihan singkat' : 'Perdalam materi';
   card.append(text('span', description, 'home-choice-description'));
  } else {
@@ -152,16 +177,21 @@ function homeContent(profile, dashboard) {
  const hero = element('header', {class:'home-welcome'}, [
   element('div', {}, [
    text('h1', `Belajar hari ini, ${profile.name}!`),
-   text('p', `${stats.streak.current} hari streak · ${formatNumber(stats.totalSessions)} sesi selesai`)
+   element('div', {class:'home-welcome-stats'}, [
+    text('span', `🔥 ${stats.streak.current} hari streak`),
+    text('span', `✅ ${formatNumber(stats.totalSessions)} sesi selesai`)
+   ])
   ]),
-  element('img', {src:profile.id === 'bian' ? 'assets/bian-cosmic-scout.svg' : 'assets/ubay-cosmic-spider-bot.svg', alt:'', width:72, height:72})
+  element('div', {class:'home-mascot', 'aria-hidden':'true'}, [
+   element('img', {src:profile.id === 'bian' ? 'assets/bian-cosmic-scout.svg' : 'assets/ubay-cosmic-spider-bot.svg', alt:'', width:96, height:96})
+  ])
  ]);
  const panel = element('form', {class:'home-setup'});
  const subjects = element('fieldset', {}, [text('legend', 'Pilih pelajaran')]);
  const cards = element('div', {class:'home-subjects'});
  for (const [id, name, icon] of profile.subjects) {
   const label = /^(PAI|PAIBP)$/.test(name) ? name : name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
-  cards.append(homeChoice('subject', id, label, icon));
+  cards.append(homeChoice('subject', id, label, id === 'pancasila' ? '🇮🇩' : icon));
  }
  subjects.append(cards);
  const sessions = element('fieldset', {hidden:true}, [text('legend', 'Pilih sesi')]);
@@ -175,9 +205,18 @@ function homeContent(profile, dashboard) {
  const review = button('', 'home-review', () => begin(true));
  review.hidden = true;
  const rules = element('details', {class:'home-rewards', hidden:true}, [
-  text('summary', 'XP dan coins sesi ini'), element('div', {class:'rules-strip'})
+  element('summary', {}, [element('span', {'aria-hidden':'true', text:'🎁'}), text('span', 'XP dan coins sesi ini')]),
+  element('div', {class:'rules-strip'})
  ]);
- panel.append(subjects, sessions, element('div', {class:'home-actions'}, [start, review]), status, rules);
+ const selectionSubject = text('strong', '', 'home-selection-subject');
+ const selectionSession = text('span', '', 'home-selection-session');
+ const selection = element('div', {class:'home-selection', hidden:true, 'aria-live':'polite'}, [
+  text('span', 'Sesi dipilih', 'home-selection-label'), selectionSubject, selectionSession
+ ]);
+ const actions = element('div', {class:'home-actions', hidden:true}, [
+  selection, element('div', {class:'home-action-buttons'}, [start, review])
+ ]);
+ panel.append(subjects, sessions, actions, status, rules);
  wrapper.append(hero, panel);
 
  const subject = panel.elements.namedItem('subject');
@@ -186,13 +225,20 @@ function homeContent(profile, dashboard) {
  function refresh() {
   const hasSession = Boolean(session.value);
   start.hidden = !hasSession;
+  selection.hidden = !hasSession;
   if (hasSession) {
-   const label = panel.querySelector('input[name="session"]:checked').parentElement.querySelector('.home-choice-name').textContent;
+   const card = panel.querySelector('input[name="session"]:checked').parentElement;
+   const label = card.querySelector('.home-choice-name').textContent;
+   const count = card.querySelector('.home-choice-count').textContent;
+   selectionSubject.textContent = panel.querySelector('input[name="subject"]:checked').parentElement.querySelector('.home-choice-name').textContent;
+   selectionSession.textContent = `${label} · ${count}`;
    start.textContent = `Mulai ${label}`;
   }
   rules.hidden = !hasSession;
+  if (!hasSession) rules.open = false;
   review.hidden = !subject.value || !reviewCount() || session.value === 'exam';
   review.textContent = `Ulangi ${reviewCount()} soal`;
+  actions.hidden = start.hidden && review.hidden;
  }
  panel.addEventListener('change', (event) => {
   if (event.target.name === 'subject') {
@@ -201,6 +247,7 @@ function homeContent(profile, dashboard) {
    for (const option of session) option.checked = false;
   }
   status.textContent = '';
+  rules.open = false;
   refresh();
  });
  async function begin(isReview) {

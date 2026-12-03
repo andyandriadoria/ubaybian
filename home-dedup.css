@@ -257,3 +257,114 @@ body.adventure-home :is(button, a, summary, [tabindex]):focus-visible { outline:
   body.adventure-home .home-rewards .rules-strip { grid-template-columns:1fr; }
   body.adventure-home .side-menu { grid-template-columns:1fr !important; }
 }
+
+/* v0.9.6 · Visual identity & final Home polish */
+body.adventure-home {
+ --ub-home-primary:#126d96;
+ --ub-home-primary-soft:#eaf5ff;
+ --ub-home-border:#cfdee8;
+ --ub-home-bg:#eaf5fc;
+ background:linear-gradient(150deg,#d6eefa 0%,#f0f8fd 62%,#deeff9 100%);
+}
+body.adventure-home .topbar { min-height:70px; padding-block:10px; }
+body.adventure-home .top-nav { background:#fff; border-color:#e1edf5; }
+body.adventure-home .top-nav button.active { background:#e8f4fc; box-shadow:none; }
+body.adventure-home .topbar > .version { display:none!important; }
+body.adventure-home .home-profile-menu { margin-left:auto; position:relative; z-index:20; }
+body.adventure-home .home-profile-menu summary {
+ list-style:none; display:flex; align-items:center; gap:6px; min-height:44px; padding:8px 12px; border:1px solid var(--ub-home-border);
+ border-radius:999px; background:#fff; color:var(--ub-home-text); font-size:13px; font-weight:600; cursor:pointer;
+}
+body.adventure-home .home-profile-menu summary::-webkit-details-marker,
+body.adventure-home .home-rewards summary::-webkit-details-marker { display:none; }
+body.adventure-home .home-profile-menu summary svg { width:20px; height:20px; }
+body.adventure-home .home-profile-options {
+ position:absolute; right:0; top:calc(100% + 8px); width:180px; padding:6px; border:1px solid var(--ub-home-border);
+ border-radius:14px; background:#fff; box-shadow:0 8px 24px #18354a22;
+}
+body.adventure-home .home-profile-menu:not([open]) .home-profile-options { display:none; }
+body.adventure-home .home-profile-options button:not([hidden]) { display:block; width:100%; text-align:left; border:0; border-radius:8px; margin:0; padding:10px; }
+body.adventure-home .home-profile-options button:hover { background:#e8f4fc; }
+body.adventure-home .home-profile-options #logout-family { color:#a13f35; }
+body.adventure-home main { padding-block:8px 12px; }
+body.adventure-home .app-main-grid { grid-template-columns:minmax(250px,280px) minmax(0,1fr); gap:18px; }
+body.adventure-home .side-menu { gap:10px; }
+body.adventure-home .side-profile { padding:15px; gap:10px; }
+body.adventure-home .xp-badge { grid-template-columns:1fr; gap:5px; padding-top:9px; }
+body.adventure-home .xp-main, body.adventure-home .coin-main { text-align:left; padding:7px 10px; }
+body.adventure-home .xp-level { background:none; text-align:left; padding:3px 0; }
+body.adventure-home .badge-card { padding:13px; }
+body.adventure-home .side-tile:is(.review-tile,.adventure-brain,.adventure-memory,.adventure-reward) { min-height:64px; padding-block:9px!important; }
+body.adventure-home .home-welcome {
+ min-height:112px; padding:14px 24px;
+ background:radial-gradient(circle at 92% 50%,#b7dcf8 0,transparent 38%),linear-gradient(110deg,#e1f1ff,#cce5fa);
+ border-color:#c9e3f4;
+}
+body.adventure-home .home-welcome-stats { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:8px; font-size:14px; font-weight:500; color:var(--ub-home-muted); line-height:1.45; }
+body.adventure-home .home-mascot { display:grid; place-items:center; flex:0 0 88px; width:88px; height:88px; border-radius:50%; background:#b4d9f6aa; position:relative; }
+body.adventure-home .home-mascot img { width:86px; height:86px; object-fit:contain; }
+body.adventure-home .home-setup { padding:22px 24px; }
+body.adventure-home .home-setup legend { margin-bottom:11px; }
+body.adventure-home .home-setup fieldset + fieldset { margin-top:20px; }
+body.adventure-home .home-choice { background:#fff; }
+body.adventure-home .home-subjects .home-choice {
+ flex-direction:column; align-items:center; justify-content:center; min-height:94px; padding:10px 18px; gap:7px; text-align:center;
+}
+body.adventure-home .home-subjects .home-choice-icon { flex:0 0 auto; width:43px; height:43px; border-radius:11px; }
+body.adventure-home .home-choice[data-choice="bahasa-indonesia"] .home-choice-icon { background:#fce6d6; }
+body.adventure-home .home-choice:is([data-choice="pai"],[data-choice="paibp"]) .home-choice-icon { background:#e0f3e8; }
+body.adventure-home .home-choice[data-choice="english"] .home-choice-icon { background:#eee7fb; }
+body.adventure-home .home-choice[data-choice="science"] .home-choice-icon { background:#e1f2fa; }
+body.adventure-home .home-choice[data-choice="math"] .home-choice-icon { background:#ffe7ca; }
+body.adventure-home .home-choice[data-choice="pancasila"] .home-choice-icon { background:#fce6e6; }
+body.adventure-home .home-choice[data-choice="informatika"] .home-choice-icon { background:#e0eafa; }
+body.adventure-home .home-choice[data-choice="global-citizenship"] .home-choice-icon { background:#dff3ef; }
+body.adventure-home .home-choice:has(:checked) { background:var(--ub-home-primary-soft); }
+body.adventure-home .home-modes .home-choice { min-height:112px; padding:12px 16px; gap:4px; }
+body.adventure-home .home-session-icon { display:flex; align-items:center; color:#976600; }
+body.adventure-home .home-choice[data-choice="10"] .home-session-icon { color:#1976b8; }
+body.adventure-home .home-choice[data-choice="exam"] .home-session-icon { color:#6f56b9; }
+body.adventure-home .home-choice-count { display:flex; align-items:baseline; gap:5px; color:var(--ub-home-text); font-size:14px; font-weight:500; }
+body.adventure-home .home-choice-count strong { font-size:24px; line-height:1.05; font-weight:700; }
+body.adventure-home .home-choice-description { font-size:12px; }
+body.adventure-home .home-actions:has(button:not([hidden])) {
+ margin-top:16px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+ padding:12px 14px; border-radius:12px; background:#f2f7fb;
+}
+body.adventure-home .home-selection { display:flex; flex-direction:column; gap:3px; min-width:0; flex:1 1 160px; }
+body.adventure-home .home-selection-label, body.adventure-home .home-selection-session { color:var(--ub-home-muted); font-size:13px; line-height:1.35; }
+body.adventure-home .home-selection-subject { color:var(--ub-home-text); font-size:16px; font-weight:600; overflow-wrap:anywhere; }
+body.adventure-home .home-action-buttons { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+body.adventure-home .home-action-buttons .home-start { flex:0 1 auto; min-width:225px; width:auto; min-height:48px; font-size:15px; }
+body.adventure-home .home-start::after { content:" →"; margin-left:6px; }
+body.adventure-home .home-start:disabled::after { content:none; }
+body.adventure-home .home-action-buttons .home-review { min-height:48px; font-size:14px; flex:0 1 auto; }
+body.adventure-home .home-rewards { margin-top:12px; padding-top:5px; }
+body.adventure-home .home-rewards summary { list-style:none; display:flex; align-items:center; gap:8px; width:100%; line-height:1.4; font-weight:500; }
+body.adventure-home .home-rewards summary::after { content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); }
+body.adventure-home .home-rewards[open] summary::after { transform:rotate(225deg); }
+body.adventure-home .home-rewards:not([open]) .rules-strip { display:none!important; }
+body.adventure-home .home-release-footer { display:block; text-align:center; color:var(--ub-home-muted); font-size:12px; padding:0 16px 16px; }
+body:not(.adventure-home) .home-release-footer { display:none!important; }
+@media (max-width:1180px){
+ body.adventure-home .topbar { grid-template-columns:minmax(0,1fr) auto!important; grid-template-areas:"brand account" "nav nav"!important; }
+ body.adventure-home .home-profile-menu { grid-area:account; justify-self:end; }
+}
+@media (max-width:950px){
+ body.adventure-home .home-subjects:has(.home-choice:nth-child(8)) { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (max-width:700px){
+ body.adventure-home .home-welcome { padding:14px 16px; min-height:100px; }
+ body.adventure-home .home-mascot { flex-basis:68px; width:68px; height:68px; }
+ body.adventure-home .home-mascot img { width:66px; height:66px; }
+ body.adventure-home .home-welcome-stats { font-size:12px; gap:4px 12px; }
+ body.adventure-home .home-setup { padding:16px; }
+ body.adventure-home .home-subjects:has(.home-choice:nth-child(8)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ body.adventure-home .home-subjects .home-choice { min-height:96px; padding:10px 12px; }
+ body.adventure-home .home-modes .home-choice { min-height:100px; display:grid; grid-template-columns:30px minmax(0,1fr) auto; align-items:center; column-gap:10px; }
+ body.adventure-home .home-modes .home-choice:has(:checked)::after { top:7px; right:8px; font-size:13px; }
+ body.adventure-home .home-choice-count { grid-column:3; grid-row:1/3; padding-right:10px; }
+ body.adventure-home .home-choice-description { grid-column:2; }
+ body.adventure-home .home-action-buttons { width:100%; }
+ body.adventure-home .home-action-buttons button:not([hidden]) { flex:1 1 100%; min-width:0; }
+}
