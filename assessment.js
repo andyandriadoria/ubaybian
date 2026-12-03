@@ -29,7 +29,7 @@ function errorMessage(error){
  if(error instanceof ApiError)return error.message;
  return 'Assessment belum bisa dibuka. Coba lagi sebentar.';
 }
-function examAvailable(profile,subjectId){
+export function examAvailable(profile,subjectId){
  if(profile?.id==='bian')return ['bahasa-indonesia','english','math','paibp','pancasila','science'].includes(subjectId);
  if(profile?.id==='ubay')return ['bahasa-indonesia','english','global-citizenship','informatika','math','pai','pancasila','science'].includes(subjectId);
  return false;
@@ -39,61 +39,6 @@ function assessmentTitle(value){
   .replace(/\bMid Exam S([12])\b/g,'Midterm Assessment S$1')
   .replace(/\bFinal Exam S([12])\b/g,'Final Assessment S$1')
   .replace(/\bMid Exam\b/g,'Assessment');
-}
-
-function setSessionOptions(panel){
- const profile=currentProfile();
- const subject=panel.querySelector('#subject-select');
- const session=panel.querySelector('#question-count');
- const mode=panel.querySelector('#quiz-mode');
- const start=panel.querySelector('.start-btn');
- const review=panel.querySelector('.review-btn');
- if(!profile||!subject||!session||!mode||!start)return;
-
- const previous=session.value;
- session.replaceChildren();
- session.append(
-  el('option',{value:'5',text:'⚡ Quick Practice'}),
-  el('option',{value:'10',text:'📚 Practice'}),
- );
- if(examAvailable(profile,subject.value)){
-  session.append(el('option',{value:'exam',text:'📝 Assessment'}));
- }
- if([...session.options].some((option)=>option.value===previous))session.value=previous;
- else session.value=profile.id==='bian'?'5':'10';
- mode.value='normal';
- const modeLabel=mode.closest('label');if(modeLabel)modeLabel.hidden=true;
- const sessionLabel=session.closest('label')?.querySelector('.control-label');if(sessionLabel)sessionLabel.textContent='Session';
-
- const sync=()=>{
-  const isExam=session.value==='exam';
-  start.textContent=isExam?'Mulai Assessment 📝':'Mulai Latihan ⚡';
-  start.classList.toggle('exam-start-btn',isExam);
-  start.title=isExam?'Mulai Assessment':'Mulai sesi belajar';
-  if(review)review.style.display=isExam?'none':'';
-  panel.classList.toggle('exam-session-selected',isExam);
- };
- sync();
- if(session.dataset.examSelectBound!=='1'){
-  session.dataset.examSelectBound='1';
-  session.addEventListener('change',sync);
- }
-}
-
-function enhanceHome(root=document){
- const panels=[];
- if(root.nodeType===1&&root.matches?.('.controls-panel'))panels.push(root);
- root.querySelectorAll?.('.controls-panel').forEach((panel)=>panels.push(panel));
- for(const panel of panels){
-  if(panel.querySelector('#question-count')&&panel.querySelector('#subject-select')){
-   setSessionOptions(panel);
-   const subject=panel.querySelector('#subject-select');
-   if(subject.dataset.examSubjectBound!=='1'){
-    subject.dataset.examSubjectBound='1';
-    subject.addEventListener('change',()=>queueMicrotask(()=>setSessionOptions(panel)));
-   }
-  }
- }
 }
 
 function formatClock(seconds){
@@ -336,37 +281,13 @@ function renderExamResult(result){
  window.scrollTo({top:0,behavior:'instant'});
 }
 
-async function launchExam(profile,subjectId,start,status){
+export async function launchExam(profile,subjectId,start,status){
  if(!api||!profile)return;
  start.disabled=true;const old=start.textContent;start.textContent='Menyiapkan Assessment…';status.textContent='';
  try{
-  activeExam=await api.startExam({profileId:profile.id,subjectId});
+  const exam=await api.startExam({profileId:profile.id,subjectId});
+  if(!start.isConnected)return;
+  activeExam=exam;
   finishing=false;renderExam();
  }catch(error){start.disabled=false;start.textContent=old;status.textContent=errorMessage(error);}
 }
-
-document.addEventListener('click',(event)=>{
- const start=event.target.closest('.start-btn');
- if(start){
-  const panel=start.closest('.controls-panel');
-  const session=panel?.querySelector('#question-count');
-  if(session?.value==='exam'){
-   event.preventDefault();event.stopImmediatePropagation();
-   const profile=currentProfile();const subject=panel.querySelector('#subject-select');const status=panel.querySelector('.start-status');
-   launchExam(profile,subject?.value||'',start,status);
-  }
- }
- const review=event.target.closest('.review-btn');
- if(review){
-  const session=review.closest('.controls-panel')?.querySelector('#question-count');
-  if(session?.value==='exam')session.value='5';
- }
-},true);
-
-const observer=new MutationObserver((records)=>{
- for(const record of records){
-  for(const node of record.addedNodes){if(node.nodeType===1)enhanceHome(node);}
- }
-});
-observer.observe(document.body,{childList:true,subtree:true});
-enhanceHome();

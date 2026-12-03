@@ -1,3 +1,4 @@
+import {examAvailable,launchExam} from './assessment.js?v=0.9.4';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
 import {createApiClient,ApiError} from './api.js';
@@ -129,44 +130,83 @@ function learningLayout(profile,dashboard,content){
 
 function subjectStat(dashboard,subjectId){return (dashboard.subjects||[]).find((item)=>item.subjectId===subjectId)||{attempted:0,correct:0,review:0};}
 
-function homeContent(profile,dashboard){
- const wrapper=element('div',{});
- const defaultSubject=profile.subjects.find((subject)=>subject[0]==='math')||profile.subjects[0];
- const hero=element('section',{class:'hero-daily'},[
-  element('div',{class:'hero-text'},[text('p','DAILY PRACTICE','hero-kicker'),text('h1',`Belajar hari ini, ${profile.name}!`),text('p','Pilih pelajaran dan panjang sesi. Soal akan diacak dari bank soal privat.'),text('div',`🔥 ${dashboard.stats.streak.current} hari streak · ${dashboard.stats.totalSessions} sesi selesai`,'hero-meta')]),
-  element('div',{class:'hero-action'},[text('div','🏆','hero-trophy')]),
+function homeChoice(group, value, label, icon) {
+ const radio = element('input', {type:'radio', name:group, value});
+ const card = element('label', {class:'home-choice'}, [radio]);
+ if (icon) card.append(element('span', {class:'home-choice-icon', 'aria-hidden':'true', text:icon}));
+ card.append(text('span', label));
+ return card;
+}
+
+function homeContent(profile, dashboard) {
+ const wrapper = element('div', {class:'home-screen'});
+ const stats = dashboard.stats;
+ const hero = element('header', {class:'home-welcome'}, [
+  element('div', {}, [
+   text('h1', `Belajar hari ini, ${profile.name}!`),
+   text('p', `${stats.streak.current} hari streak · ${formatNumber(stats.totalSessions)} sesi selesai`)
+  ]),
+  element('img', {src:profile.id === 'bian' ? 'assets/bian-cosmic-scout.svg' : 'assets/ubay-cosmic-spider-bot.svg', alt:'', width:72, height:72})
  ]);
- const controls=element('section',{class:'controls-panel'});
- const row=element('div',{class:'controls-row'});
- const subjectSelect=element('select',{id:'subject-select'});
- for(const [id,name] of profile.subjects)subjectSelect.append(element('option',{value:id,text:name}));
- subjectSelect.value=defaultSubject[0];
- const countSelect=element('select',{id:'question-count'});
- [['5','5 · Quick'],['10','10 · Standard'],['15','15 · Challenge']].forEach(([value,label])=>countSelect.append(element('option',{value,text:label})));
- countSelect.value=profile.id==='bian'?'5':'10';
- const modeSelect=element('select',{id:'quiz-mode'});
- modeSelect.append(element('option',{value:'normal',text:'Normal'}),element('option',{value:'challenge',text:'Challenge'}));
- row.append(
-  element('label',{class:'controls-pill'},[text('span','Subject','control-label'),subjectSelect]),
-  element('label',{class:'controls-pill'},[text('span','Questions','control-label'),countSelect]),
-  element('label',{class:'controls-pill'},[text('span','Mode','control-label'),modeSelect]),
- );
- const actionRow=element('div',{class:'start-row'});
- const status=text('p','','start-status');
- const start=button('Start ⚡','start-btn',()=>startQuizFromHome(profile,dashboard,{subjectId:subjectSelect.value,limit:Number(countSelect.value),mode:modeSelect.value},start,status));
- const review=button('Review 🔁','review-btn',()=>startQuizFromHome(profile,dashboard,{subjectId:subjectSelect.value,limit:Number(countSelect.value),mode:'review'},review,status));
- const reviewInfo=text('span','','review-info');
- actionRow.append(start,review,reviewInfo,status);
- controls.append(row,actionRow);
- const rules=element('div',{class:'rules-strip'},[text('span','✅ Benar +10 XP'),text('span','🪙 Benar +50 coins'),text('span','🏁 Selesai +20 XP'),text('span','🌟 Perfect +100 coins')]);
- const summary=element('section',{class:'today-summary'},[text('strong','Aturan main baru'),text('p','Coins hanya datang dari latihan utama. Soal yang salah atau dilewati otomatis masuk Review. Level tidak pernah turun.')]);
- function refreshReview(){
-  const stat=subjectStat(dashboard,subjectSelect.value);
-  review.hidden=!stat.review;
-  reviewInfo.textContent=stat.review?`${stat.review} soal menunggu review`:'Tidak ada review untuk subject ini';
+ const panel = element('form', {class:'home-setup'});
+ const subjects = element('fieldset', {}, [text('legend', 'Pilih pelajaran')]);
+ const cards = element('div', {class:'home-subjects'});
+ for (const [id, name, icon] of profile.subjects) cards.append(homeChoice('subject', id, name, icon));
+ subjects.append(cards);
+ const sessions = element('fieldset', {hidden:true}, [text('legend', 'Pilih sesi')]);
+ const modes = element('div', {class:'home-modes'});
+ const assessment = homeChoice('session', 'exam', 'Assessment');
+ modes.append(homeChoice('session', '5', 'Quick Practice · 5 soal'), homeChoice('session', '10', 'Practice · 10 soal'), assessment);
+ sessions.append(modes);
+
+ const start = element('button', {type:'submit', class:'home-start', hidden:true});
+ const status = element('p', {class:'home-status', role:'status'});
+ const review = button('', 'home-review', () => begin(true));
+ review.hidden = true;
+ const rules = element('details', {class:'home-rewards', hidden:true}, [
+  text('summary', 'XP dan coins sesi ini'), element('div', {class:'rules-strip'})
+ ]);
+ panel.append(subjects, sessions, element('div', {class:'home-actions'}, [start, review]), status, rules);
+ wrapper.append(hero, panel);
+
+ const subject = panel.elements.namedItem('subject');
+ const session = panel.elements.namedItem('session');
+ const reviewCount = () => Math.min(5, subjectStat(dashboard, subject.value).review);
+ function refresh() {
+  const hasSession = Boolean(session.value);
+  start.hidden = !hasSession;
+  if (hasSession) {
+   const label = panel.querySelector('input[name="session"]:checked').parentElement.textContent.split(' · ')[0];
+   start.textContent = `Mulai ${label}`;
+  }
+  rules.hidden = !hasSession;
+  review.hidden = !subject.value || !reviewCount() || session.value === 'exam';
+  review.textContent = `Ulangi ${reviewCount()} soal`;
  }
- subjectSelect.addEventListener('change',refreshReview);refreshReview();
- wrapper.append(hero,controls,rules,summary);
+ panel.addEventListener('change', (event) => {
+  if (event.target.name === 'subject') {
+   sessions.hidden = false;
+   assessment.hidden = !examAvailable(profile, subject.value);
+   for (const option of session) option.checked = false;
+  }
+  status.textContent = '';
+  refresh();
+ });
+ async function begin(isReview) {
+  if (subjects.disabled || !subject.value || (!isReview && !session.value)) return;
+  subjects.disabled = sessions.disabled = start.disabled = review.disabled = true;
+  try {
+   if (!isReview && session.value === 'exam') {
+    await launchExam(profile, subject.value, start, status);
+   } else {
+    const settings = {subjectId:subject.value, limit:isReview ? 5 : Number(session.value), mode:isReview ? 'review' : 'normal'};
+    await startQuizFromHome(profile, dashboard, settings, isReview ? review : start, status);
+   }
+  } finally {
+   subjects.disabled = sessions.disabled = start.disabled = review.disabled = false;
+  }
+ }
+ panel.addEventListener('submit', (event) => { event.preventDefault(); begin(false); });
  return wrapper;
 }
 

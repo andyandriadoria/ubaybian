@@ -1,48 +1,129 @@
-/* UbayBian Home v0.5.3 · cleanup legacy Adventure decorations */
+/* Shared Home layout. Subject and session choices are native radio groups. */
+body.adventure-home .main-col > .home-screen {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: start;
+  gap: 16px;
+}
+.home-screen {
+  color: #163651;
+  min-width: 0;
+}
+.home-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px clamp(18px, 3vw, 36px);
+  border-radius: 23px;
+  background: linear-gradient(105deg, #fff0cc, #ffd7be 72%, #ffc6bf);
+}
+.home-welcome h1 {
+  margin: 0;
+  color: #263653;
+  font-size: clamp(1.45rem, 2.65vw, 2.6rem);
+  line-height: 1.15;
+}
+.home-welcome p { margin: 6px 0 0; color: #674438; font-weight: 600; }
+.home-welcome img { width: clamp(48px, 6vw, 72px); height: auto; }
+.home-setup {
+  padding: clamp(16px, 2.6vw, 36px);
+  background: #f7fcff;
+  border-radius: 23px;
+  box-shadow: 0 8px 26px #124d7226;
+}
+.home-setup fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.home-setup fieldset + fieldset { margin-top: 24px; }
+.home-setup legend {
+  padding: 0;
+  margin-bottom: 12px;
+  font-size: clamp(1.15rem, 1.65vw, 1.55rem);
+  font-weight: 800;
+}
+.home-subjects, .home-modes {
+  display: grid;
+  gap: 10px;
+}
+.home-subjects { grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); }
+.home-modes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.home-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 62px;
+  padding: 10px 14px;
+  background: white;
+  color: #193952;
+  border: 2px solid #b9d4e1;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.home-choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.home-choice-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #e9f5fc;
+  font-size: 1.35rem;
+}
+.home-modes .home-choice { min-height: 48px; justify-content: center; text-align: center; }
+.home-choice:hover { border-color: #5086a5; }
+.home-choice:has(:checked) { border-color: #136f99; background: #def4ff; box-shadow: inset 0 0 0 1px #136f99; }
+.home-choice:has(:checked)::after { content: '✓'; margin-left: auto; color: #075a7b; }
+.home-choice:has(:focus-visible), .home-setup button:focus-visible {
+  outline: 3px solid #1e5ec5;
+  outline-offset: 3px;
+}
+.home-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.home-actions:has(button:not([hidden])) { margin-top: 20px; }
+.home-actions button {
+  border-radius: 12px;
+  padding: 10px 20px;
+  min-height: 48px;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.home-start { color: white; background: #11638b; border: 2px solid #11638b; }
+.home-review { color: #19506a; background: white; border: 2px solid #bdd8e5; }
+.home-status { margin: 12px 0 0; color: #923432; }
+.home-status:empty { display: none; }
+.home-rewards { margin-top: 16px; color: #365870; }
+.home-rewards summary { width: fit-content; cursor: pointer; }
+.home-rewards .rules-strip { margin: 10px 0 0; }
+.home-screen [hidden] { display: none !important; }
+body.adventure-home .badge-card:has(.badge-view-all) .badge-list:has(.is-latest) .badge-chip:not(.is-latest),
+body.adventure-home .badge-card:has(.badge-view-all) .badge-list:not(:has(.is-latest)) .badge-chip:not(:first-child) { display: none; }
 
-/* v0.5.0 generated its own start flag / medal through pseudo-elements.
-   v0.5.2 now renders real checkpoint nodes, so the legacy pair must be removed. */
-body.adventure-home .adventure-map::before,
-body.adventure-home .adventure-map::after{
-  content:none!important;
-  display:none!important;
+@media (max-width: 950px) {
+  body.adventure-home .app-main-grid:has(.home-screen) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  body.adventure-home .main-col:has(.home-screen) { order: 0 !important; }
+  body.adventure-home .side-menu { order: 1 !important; }
 }
-
-/* v0.5.0 also placed a large robot bubble on every today-summary.
-   Today Mission has its own heading icon + companion card now. */
-body.adventure-home .today-summary.today-mission::before,
-body.adventure-home .today-summary.today-mission::after{
-  content:none!important;
-  display:none!important;
-}
-
-/* Keep the new route visually centered once the duplicated legacy endpoints are gone. */
-body.adventure-home .adventure-map-checkpoints .p0{
-  left:5%;
-  top:37px;
-}
-body.adventure-home .adventure-map-checkpoints .p4{
-  right:4%;
-  top:33px;
-}
-
-/* Give Today Mission's actual heading a clean, protected lane. */
-body.adventure-home .today-summary.today-mission .mission-heading{
-  position:relative;
-  z-index:4;
-  min-height:42px;
-}
-body.adventure-home .today-summary.today-mission .mission-heading-copy{
-  min-width:0;
-}
-body.adventure-home .today-summary.today-mission .mission-heading-copy>div:last-child{
-  min-width:0;
-}
-
-/* Slightly tighten the companion so it cannot visually creep into the content column. */
-body.adventure-home .today-summary.today-mission .mission-visual{
-  isolation:isolate;
-}
-body.adventure-home .today-summary.today-mission .mission-robot{
-  max-width:100%;
+@media (max-width: 540px) {
+  .home-subjects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-subjects .home-choice { flex-direction: column; align-items: flex-start; gap: 6px; font-size: .9rem; }
+  .home-subjects .home-choice:has(:checked)::after { position: absolute; top: 8px; right: 10px; }
+  .home-actions button { flex: 1 1 auto; }
 }

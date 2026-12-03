@@ -8,11 +8,10 @@ const api = backendEnabled ? createApiClient(apiBase) : null;
 if (!main) throw new Error('UbayBian main container not found.');
 
 function setRules(panel) {
-  const session = panel?.querySelector('#question-count');
+  const session = panel?.elements.namedItem('session');
   if (!session) return;
-  const wrapper = panel.parentElement;
+  const wrapper = panel;
   const strip = wrapper?.querySelector('.rules-strip');
-  const summary = wrapper?.querySelector('.today-summary p');
   const isAssessment = session.value === 'exam';
 
   if (strip) {
@@ -37,15 +36,9 @@ function setRules(panel) {
     strip.dataset.rewardMode = isAssessment ? 'assessment' : 'practice';
   }
 
-  if (summary) {
-    summary.textContent = isAssessment
-      ? 'Assessment menghargai effort, completion, dan auto accuracy. Open response ikut dihitung pada effort dan completion; reward hanya sekali untuk first qualifying attempt.'
-      : 'Practice memberi XP/coins per jawaban benar, bonus selesai, dan bonus perfect. Soal yang salah atau dilewati otomatis masuk Review.';
-  }
-
-  if (session.dataset.auditRewardBound !== '1') {
-    session.dataset.auditRewardBound = '1';
-    session.addEventListener('change', () => queueMicrotask(() => setRules(panel)));
+  if (!panel.dataset.auditRewardBound) {
+    panel.dataset.auditRewardBound = '1';
+    panel.addEventListener('change', () => setRules(panel));
   }
 }
 
@@ -258,8 +251,8 @@ async function auditReport(card) {
 
 function scan(root = document) {
   const panels = [];
-  if (root.nodeType === 1 && root.matches?.('.controls-panel')) panels.push(root);
-  root.querySelectorAll?.('.controls-panel').forEach((panel) => panels.push(panel));
+  if (root.nodeType === 1 && root.matches?.('.home-setup')) panels.push(root);
+  root.querySelectorAll?.('.home-setup').forEach((panel) => panels.push(panel));
   panels.forEach(setRules);
 
   const reports = [];

@@ -47,7 +47,18 @@ async function openReview(profile){
 }
 function startReview(profile,subjectId){
  if(activeModal)activeModal.close(true);const target=`#/${profile.id}/home`;if(location.hash!==target)location.hash=target;else refreshApp();let tries=0;
- const timer=setInterval(()=>{tries+=1;const select=document.querySelector('#subject-select');const review=document.querySelector('.review-btn');if(select&&review){clearInterval(timer);select.value=subjectId;select.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>{if(!review.hidden)review.click();},100);}else if(tries>40)clearInterval(timer);},100);
+ const timer=setInterval(()=>{
+  tries+=1;
+  const home=document.querySelector('.home-setup');
+  if(home && document.body.dataset.profile===profile.id){
+   clearInterval(timer);
+   const subject=[...home.elements.namedItem('subject')].find((option)=>option.value===subjectId);
+   if(!subject)return;
+   subject.click();
+   const review=home.querySelector('.home-review');
+   if(!review.hidden)review.click();
+  }else if(tries>40)clearInterval(timer);
+ },100);
 }
 
 async function openSpeedMath(profile){
