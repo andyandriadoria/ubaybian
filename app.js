@@ -1,4 +1,4 @@
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.4';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.5';
 import {examAvailable,launchExam} from './assessment.js?v=0.9.4';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
@@ -147,7 +147,7 @@ function sidebar(profile,dashboard,signature=false){
  return aside;
 }
 
-function robotAsset(profile){return profile.id==='bian'?'assets/bian-cosmic-scout.svg':'assets/ubay-cosmic-spider-bot.svg';}
+function robotAsset(profile){return profile.id==='bian'?'assets/bian-cosmic-scout.svg?v=0.10.5':'assets/ubay-cosmic-spider-bot.svg?v=0.10.5';}
 function signatureMetric(cls,icon,label,value){return element('span',{class:cls},[element('span',{class:'signature-metric-label'},[signatureIcon(icon),text('span',label)]),text('strong',formatNumber(value))]);}
 function learningLayout(profile,dashboard,content){
  const signature=content.classList.contains('home-screen');

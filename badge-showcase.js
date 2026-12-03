@@ -66,35 +66,48 @@ function displayName(item) {
   return String(item?.name || 'Achievement');
 }
 
-/* A shared collectible emblem language: category determines symbol and palette;
-   actual names, rarity, tier and unlock records are never changed. */
+/* Artwork maps stable backend badge IDs, not translated names or earned criteria. */
 function collectibleEmblem(item) {
   const ns='http://www.w3.org/2000/svg';
-  const palettes={
-    consistency:['#a96a21','#ffe2a2','<path d="M24 10c6 7 0 10 4 13 3-2 4-5 4-5 8 11 2 18-8 18-12 0-14-11-7-18 0 5 3 7 3 7 5-4 2-9 4-15Z"/>'],
-    practice:['#316ba4','#d0e9ff','<path d="m24 12 4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1Z"/>'],
-    mastery:['#7354a8','#e9deff','<path d="M17 12h14v13c0 7-14 7-14 0Z M22 30h4v6h6v3H16v-3h6Z"/><path d="M17 16h-6v5q0 7 6 7m14-12h6v5q0 7-6 7" fill="none" stroke="currentColor" stroke-width="3"/>'],
-    growth:['#357e68','#cdefe3','<path d="M23 37V24C12 27 10 18 11 13q12 0 14 10 2-9 13-11c1 10-5 15-12 15v10Z"/>'],
-    assessment:['#967021','#fff0b4','<rect x="15" y="12" width="18" height="26" rx="3"/><path d="m19 25 3 3 7-9" fill="none" stroke="#fff0b4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>']
+  const shapes={
+    common:['M32 6 55 18v23q0 16-23 28Q9 57 9 41V18Z','M32 12 49 21v20q0 12-17 21-17-9-17-21V21Z','#8294a6','#e4edf4'],
+    uncommon:['M32 4 57 18v32L32 72 7 50V18Z','M32 11 50 22v25L32 64 14 47V22Z','#438e77','#d0eee3'],
+    rare:['M32 2 40 10 52 8 55 20 64 30 58 42 60 54 47 58 40 70 32 65 24 70 17 58 4 54 6 42 0 30 9 20 12 8 24 10Z','M32 12 50 23v26L32 61 14 49V23Z','#8262b7','#e6dcf7'],
+    legendary:['M32 1 42 11 55 9 57 22 64 32 57 44 59 57 46 60 32 74 18 60 5 57 7 44 0 32 7 22 9 9 22 11Z','M32 13 51 24v26L32 64 13 50V24Z','#b17b23','#ffedb1']
   };
-  const [ink,paper,symbol]=palettes[item?.category]||palettes.growth;
-  const svg=document.createElementNS(ns,'svg');
-  svg.setAttribute('viewBox','0 0 48 54');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
-  svg.innerHTML='<path d="m13 35-3 18 14-6 14 6-3-18" fill="'+ink+'" opacity=".75"/><path d="m24 1 9 5 9 2 2 9 4 8-5 8-2 9-9 2-8 5-8-5-9-2-2-9-5-8 4-8 2-9 9-2Z" fill="'+ink+'"/><path d="m24 5 8 4 7 2 2 7 3 7-4 7-2 7-7 1-7 5-7-5-7-1-2-7-4-7 3-7 2-7 7-2Z" fill="'+paper+'"/><circle cx="24" cy="25" r="16" fill="none" stroke="'+ink+'" opacity=".35"/><g fill="'+ink+'" color="'+ink+'">'+symbol+'</g>';
-  // Rarity is an outer metal finish; category remains the center symbol.
-  const rarity=item?.rarity;
-  const metal={common:'#899bad',uncommon:'#47947e',rare:'#8661ba',legendary:'#bc8528'}[rarity];
-  if(metal){
-    const ring=document.createElementNS(ns,'path');
-    ring.setAttribute('d','m24 2 9 5 8 2 2 8 4 8-5 8-2 8-8 2-8 5-8-5-8-2-2-8-5-8 4-8 2-8 8-2Z');
-    ring.setAttribute('fill','none');ring.setAttribute('stroke',metal);ring.setAttribute('stroke-width','2.1');svg.append(ring);
-    if(rarity==='rare'||rarity==='legendary'){
-      const glint=document.createElementNS(ns,'path');glint.setAttribute('d','M8 17l2-6 7-2m14 33 7-2 2-6');glint.setAttribute('fill','none');glint.setAttribute('stroke','#fff');glint.setAttribute('stroke-width','1.5');glint.setAttribute('stroke-linecap','round');svg.append(glint);
-    }
-    if(rarity==='legendary'){
-      const crown=document.createElementNS(ns,'path');crown.setAttribute('d','m17 6 3-4 4 4 4-4 3 4');crown.setAttribute('stroke','#e9b94e');crown.setAttribute('stroke-width','2');crown.setAttribute('fill','none');svg.append(crown);
-    }
-  }
+  const inkByCategory={consistency:'#a65b23',practice:'#2d679f',mastery:'#6749a3',growth:'#347a65',assessment:'#88611c'};
+  const glyph={
+    'learning-streak':'<path d="M32 13c7 9 1 13 5 18 4-2 6-6 6-6 11 15 3 26-11 26S12 38 22 25c0 6 3 9 5 9 5-7 2-12 5-21Z"/>',
+    'perfect-score':'<circle cx="32" cy="35" r="15" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="35" r="8" fill="none" stroke="currentColor" stroke-width="3"/><path d="m28 35 4 4 15-17" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+    'study-habit':'<path d="M16 22q8-4 16 3 8-7 16-3v24q-8-3-16 4-8-7-16-4Z"/><path d="M32 25v24M21 29l7 2m-7 5 7 2m9-7 7-2m-7 9 7-2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+    'questions-answered':'<path d="M27 17h10q10 0 10 9 0 6-9 10l-3 4h-7v-4q0-5 7-9 4-3 0-4h-8z"/><circle cx="32" cy="47" r="4"/><path d="M16 29v14m32-14v14" stroke="currentColor" fill="none" stroke-width="2" opacity=".5"/>',
+    'challenge-accepted':'<path d="M32 14q15 10 11 26l-7 6h-8l-7-6q-4-16 11-26Z"/><circle cx="32" cy="30" r="5" fill="#fff"/><path d="m20 34-7 11 12-3m19-8 7 11-12-3M28 48l4 8 4-8"/>',
+    'multi-subject-mastery':'<path d="m32 17 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/><path d="m15 17 2 5 6 1-4 4m30-10-2 5-6 1 4 4" fill="none" stroke="currentColor" stroke-width="2"/>',
+    'recovery':'<path d="M18 32a14 14 0 0 1 25-7l4 4v-9m0 9H37M46 40a14 14 0 0 1-25 7l-4-4v9m0-9h10" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m26 36 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.5"/>',
+    'review-clear':'<rect x="17" y="18" width="30" height="36" rx="5"/><path d="m22 29 3 3 5-6m3 4h9m-20 9 3 3 5-6m3 4h9m-20 9 3 3 5-6m3 4h9" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>',
+    'assessment-journey':'<path d="M20 16h18l8 8v29H20Z"/><path d="M38 16v10h8M26 32h14m-14 7h14m-14 7h9" stroke="#fff" fill="none" stroke-width="2"/>',
+    'assessment-performance':'<path d="m32 16 5 10 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z"/><path d="m26 34 4 4 9-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+    'semester-finisher':'<path d="m12 28 20-12 20 12-20 11zM20 36v10q12 10 24 0V36Z"/><path d="M48 31v15" stroke="currentColor" stroke-width="3" fill="none"/>',
+    fallback:'<path d="m32 18 5 11 12 2-9 9 2 12-10-6-10 6 2-12-9-9 12-2z"/>'
+  };
+  const subjectSymbols={
+    'bahasa-indonesia':glyph['study-habit'],pai:glyph['study-habit'],paibp:glyph['study-habit'],
+    math:'<rect x="21" y="16" width="22" height="38" rx="4"/><path d="M26 22h12v7H26zM26 35h4m4 0h4m-12 7h4m4 0h4m-12 7h4m4 0h4" stroke="#fff" stroke-width="2" fill="none"/>',
+    science:'<path d="M28 15h9v7h-9zm-2 7h12v8H26zm3 8h6v9h-6zM17 43h24v4H17zm-3 9h36v4H14z"/><path d="M37 29q14 4 11 16l-7 8" stroke="currentColor" stroke-width="5" fill="none"/>',
+    english:'<path d="M19 18h26q6 0 6 6v15q0 6-6 6H31l-10 9v-9h-2q-6 0-6-6V24q0-6 6-6Z"/><path d="M21 36l5-11 5 11m-8-4h6m6-7h11m-5 0v11" stroke="#fff" fill="none" stroke-width="2"/>',
+    pancasila:'<path d="M19 53V17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M23 20q9-5 25 0v13q-13-5-25 0z"/><path d="M23 33q12-5 25 0v12q-13-5-25 0z" fill="#fff" stroke="currentColor"/>',
+    informatika:'<rect x="12" y="19" width="40" height="27" rx="4"/><path d="m25 26-6 6 6 6m14-12 6 6-6 6m-5-13-4 14" stroke="#fff" fill="none" stroke-width="2"/><path d="M29 46h6v7h9v3H20v-3h9z"/>',
+    'global-citizenship':'<circle cx="32" cy="34" r="18"/><ellipse cx="32" cy="34" rx="8" ry="18" fill="none" stroke="#fff" stroke-width="1.7"/><path d="M14 34h36M17 25h30M17 43h30" stroke="#fff" stroke-width="1.5"/>'
+  };
+  const rarity=Object.hasOwn(shapes,item?.rarity)?item.rarity:'common';
+  const [outer,inner,metal,paper]=shapes[rarity];
+  const ink=inkByCategory[item?.category]||'#526b80';
+  const key=item?.badgeId;
+  const symbol=key==='subject-mastery'?(subjectSymbols[item?.subjectKey||item?.scopeKey]||glyph.fallback):glyph[key]||glyph.fallback;
+  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','-3 -3 70 84');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.dataset.artwork=key==='subject-mastery'?'subject-mastery:'+String(item?.subjectKey||item?.scopeKey||''):Object.hasOwn(glyph,key)?key:'category-fallback';svg.dataset.rarity=rarity;
+  const ribbon=rarity==='common'?'':'<path d="M16 53 11 78l21-9 21 9-5-25" fill="'+metal+'" opacity=".75"/>';
+  const ornament=rarity==='legendary'?'<path d="M17 10 13 0 25 6 32-2 39 6 51 0 47 10" fill="#f6ca65" stroke="#b17b23" stroke-width="1.5"/><path d="M9 15 4 7m51 8 5-8M4 60l-4 5m60-5 4 5" stroke="#d6a848" stroke-width="1.6" stroke-linecap="round"/>':rarity==='rare'?'<path d="m9 20 3-8 8-2m24 51 8-3 3-8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>':'';
+  svg.innerHTML=ribbon+'<path d="'+outer+'" fill="'+metal+'"/><path d="'+inner+'" fill="'+paper+'" stroke="#fff" stroke-opacity=".6"/><circle cx="32" cy="35" r="22" fill="'+ink+'" opacity=".07"/><circle cx="32" cy="35" r="22" fill="none" stroke="'+metal+'" stroke-opacity=".4"/><g fill="'+ink+'" color="'+ink+'" transform="translate(32 35) scale(.82) translate(-32 -35)">'+symbol+'</g>'+ornament;
   return svg;
 }
 function createBadgeChip(item, { spotlight = false, latest = false } = {}) {
@@ -169,7 +182,14 @@ function openTrophyRoom(badges,id) {
   const name=id==='ubay'?'Ubay':id==='bian'?'Bian':'';
   const title=node('h2','','Trophy Room');title.id='trophy-title';
   heroText.append(node('span','trophy-kicker','UBAYBIAN / ACHIEVEMENTS'),title,node('p','',name?'Koleksi pencapaian '+name+'. Setiap langkah belajar berarti.':'Koleksi pencapaian belajar.'));
-  const art=node('div','trophy-hero-art');art.append(collectibleEmblem({category:'mastery',rarity:'legendary'}));
+  const featured=[...badges].sort((a,b)=>(['common','uncommon','rare','legendary'].indexOf(b.rarity)-['common','uncommon','rare','legendary'].indexOf(a.rarity))||Number(b.priority||0)-Number(a.priority||0)||Number(b.upgradedAt||0)-Number(a.upgradedAt||0))[0];
+  const art=node('div','trophy-hero-art');
+  if(featured){
+    const feature=node('button','trophy-feature');feature.type='button';
+    const featureArt=node('span','trophy-feature-art');featureArt.append(collectibleEmblem(featured));
+    const featureCopy=node('span','trophy-feature-copy');featureCopy.append(node('span','trophy-feature-label','BADGE UNGGULAN'),node('strong','',displayName(featured)),node('span','',RARITY_LABEL[featured.rarity]||''));
+    feature.append(featureArt,featureCopy);feature.addEventListener('click',()=>showDetail(featured,feature));art.append(feature);
+  }else{art.append(collectibleEmblem({category:'mastery',rarity:'common'}));}
   hero.append(heroText,art,close);
   const metrics=node('div','trophy-metrics');
   const categories=[...CATEGORY_ORDER,...new Set(badges.map(b=>b.category||'other').filter(c=>!CATEGORY_ORDER.includes(c)))];
