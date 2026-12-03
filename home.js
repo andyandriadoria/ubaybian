@@ -1,4 +1,4 @@
-import {signatureIcon} from './signature-icons.js?v=0.10.0';
+import {signatureIcon} from './signature-icons.js?v=0.10.1';
 /* Home-only shell polish. Reuse the original profile/logout controls and handlers. */
 (function(){
   let scheduled=false;
@@ -71,12 +71,16 @@ import {signatureIcon} from './signature-icons.js?v=0.10.0';
   }
   function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(enhance);}
   document.addEventListener('click',event=>{
+    const rewards=document.querySelector('.home-rewards[open]');
+    if(rewards&&!rewards.contains(event.target))rewards.open=false;
     const menu=document.querySelector('.home-profile-menu[open]');
     if(menu && !menu.contains(event.target))menu.open=false;
   });
   document.addEventListener('keydown',event=>{
     const menu=document.querySelector('.home-profile-menu[open]');
     if(menu && event.key==='Escape'){menu.open=false;menu.querySelector('summary')?.focus();}
+    const rewards=document.querySelector('.home-rewards[open]');
+    if(rewards&&event.key==='Escape'){rewards.open=false;rewards.querySelector('summary')?.focus();}
   });
   const observer=new MutationObserver(schedule);observer.observe(document.documentElement,{childList:true,subtree:true});
   window.addEventListener('hashchange',schedule);window.addEventListener('load',schedule);schedule();

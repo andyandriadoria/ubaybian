@@ -1,4 +1,4 @@
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.0';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.1';
 import {examAvailable,launchExam} from './assessment.js?v=0.9.4';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
@@ -116,6 +116,20 @@ function sidebar(profile,dashboard,signature=false){
    text('span',`Lv. ${stats.level.level} · ${stats.level.title}`,'xp-level'),
   ]),
  ]);
+ if(signature){
+  const level=stats.level;
+  const percent=Math.max(0,Math.min(100,Number(level.progressPercent)||0));
+  const progress=element('div',{class:'signature-level-progress'},[
+   element('div',{class:'signature-level-track',role:'progressbar','aria-label':'Progres level robot','aria-valuemin':'0','aria-valuemax':'100','aria-valuenow':String(percent)},[
+    element('span',{style:`width:${percent}%`})
+   ]),
+   element('div',{class:'signature-level-caption'},[
+    text('span',level.nextXp?`${formatNumber(stats.xp)} / ${formatNumber(level.nextXp)} XP`:'Level maksimum'),
+    text('span',level.nextXp?`${Math.round(percent)}%`:'100%')
+   ])
+  ]);
+  profileCard.append(progress);
+ }
  aside.append(profileCard,badgeList(profile,dashboard));
  const reviewTile=element('div',{class:'side-tile review-tile'},[text('span','🔁','side-tile-icon'),element('div',{},[text('div','Review','side-tile-text'),text('div',stats.reviewTotal?`${stats.reviewTotal} soal perlu diulang`:'Semua aman untuk sekarang','side-tile-sub')])]);
  const games=element('div',{class:'side-tile coming-soon'},[text('span','🧠','side-tile-icon'),element('div',{},[text('div','Brain Games','side-tile-text'),text('div','Tahap berikutnya','side-tile-sub')])]);
@@ -231,9 +245,9 @@ function homeContent(profile, dashboard) {
   text('span', 'Sesi dipilih', 'home-selection-label'), selectionSubject, selectionSession
  ]);
  const actions = element('div', {class:'home-actions', hidden:true}, [
-  selection, element('div', {class:'home-action-buttons'}, [review, start])
+  selection, element('div', {class:'home-action-buttons'}, [rules, review, start])
  ]);
- panel.append(subjects, sessions, actions, status, rules);
+ panel.append(subjects, sessions, actions, status);
  wrapper.append(hero, panel);
 
  const subject = panel.elements.namedItem('subject');
