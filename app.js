@@ -1,6 +1,6 @@
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.6';
-import {examAvailable,launchExam} from './assessment.js?v=0.10.6';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.10.6';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.7';
+import {examAvailable,launchExam} from './assessment.js?v=0.10.7';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.10.7';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
 import {createApiClient,ApiError} from './api.js';
@@ -232,9 +232,9 @@ function homeContent(profile, dashboard) {
  modes.append(homeChoice('session', '5', 'Quick Practice · 5 soal'), homeChoice('session', '10', 'Practice · 10 soal'), assessment);
  sessions.append(modes);
 
- const start = element('button', {type:'submit', class:'home-start', hidden:true});
+ const start = element('button', {type:'submit', class:'home-start sig-button sig-button-primary', hidden:true});
  const status = element('p', {class:'home-status', role:'status'});
- const review = button('', 'home-review', () => begin(true));
+ const review = button('', 'home-review sig-button sig-button-secondary', () => begin(true));
  review.hidden = true;
  const rules = element('details', {class:'home-rewards', hidden:true}, [
   element('summary', {}, [signatureIcon('gift'), text('span', 'Reward sesi')]),
@@ -269,7 +269,9 @@ function homeContent(profile, dashboard) {
   rules.hidden = !hasSession;
   if (!hasSession) rules.open = false;
   review.hidden = !subject.value || !reviewCount() || session.value === 'exam';
-  review.textContent = `Ulangi ${reviewCount()} soal`;
+  review.textContent = `Review ${reviewCount()} soal`;
+  review.title = 'Ulangi soal yang sebelumnya salah atau dilewati pada pelajaran ini';
+  review.setAttribute('aria-label',`Review hingga ${reviewCount()} soal yang sebelumnya salah atau dilewati`);
   actions.hidden = start.hidden && review.hidden;
  }
  panel.addEventListener('change', (event) => {

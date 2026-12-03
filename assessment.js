@@ -1,7 +1,7 @@
 import {apiBase,backendEnabled} from './config.js';
 import {createApiClient,ApiError} from './api.js?v=0.5.82';
 import {findProfile} from './profiles.js';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.10.6';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.10.7';
 
 const main=document.querySelector('#main');
 const api=backendEnabled?createApiClient(apiBase):null;

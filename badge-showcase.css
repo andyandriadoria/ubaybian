@@ -393,3 +393,19 @@ body.badge-gallery-open{overflow:hidden;}
 .signature-celebration button:focus-visible{outline:3px solid #fff;outline-offset:3px;}
 @media(max-width:600px){.signature-trophy{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);}.signature-trophy .trophy-hero{padding:15px 54px 15px 16px;}.signature-trophy .trophy-hero h2{font-size:26px;}.trophy-controls{gap:4px;}.trophy-filters{width:100%;}.trophy-sort-wrap{margin-left:0;}.trophy-sort{min-height:40px;}.trophy-dates{grid-template-columns:1fr;gap:4px;}}
 @media(prefers-reduced-motion:reduce){.signature-celebration[open],.celebration-art svg{animation:none;}}
+
+/* Signature 0.10.7 — collection and focused detail modes. */
+.signature-trophy{border-radius:var(--ub-radius-dialog);background:var(--ub-cloud);color:var(--ub-ink);}
+.signature-trophy .trophy-controls{position:relative;z-index:2;overflow:visible;align-items:center;}
+.signature-trophy .trophy-sort-wrap{gap:8px;}
+.signature-trophy .trophy-body{position:relative;z-index:1;}
+.signature-trophy .trophy-card{border-radius:var(--ub-radius-card);}
+.signature-trophy .trophy-sort-wrap .sig-choice-options{right:0;}
+.signature-trophy.is-detail{width:min(720px,calc(100vw - 48px));}
+.signature-trophy.is-detail .trophy-hero{min-height:70px;padding:12px 68px 12px 20px;}
+.signature-trophy .trophy-header-back{margin:0;background:transparent;border:0;color:#fff;padding-inline:0;font-size:14px;}
+.signature-trophy .trophy-header-back:hover{background:#ffffff12;}
+.signature-trophy.is-detail .trophy-body{padding:20px;}
+.signature-trophy.is-detail .trophy-detail-panel{grid-template-columns:minmax(120px,1fr) minmax(0,1.7fr);gap:20px;padding:22px;}
+.signature-trophy .trophy-earned{color:var(--ub-success);font-size:13px;font-weight:600;margin:14px 0 0;}
+@media(max-width:600px){.signature-trophy.is-detail{width:calc(100vw - 16px);}.signature-trophy.is-detail .trophy-detail-panel{grid-template-columns:1fr;gap:10px;padding:15px;}.signature-trophy.is-detail .trophy-body{padding:12px;}.signature-trophy .trophy-sort-wrap .sig-choice-options{left:0;right:auto;}.signature-trophy .trophy-header-back{font-size:13px;}}
