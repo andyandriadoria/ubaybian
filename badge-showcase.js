@@ -1,5 +1,5 @@
 import { apiBase, backendEnabled } from './config.js';
-import {createChoiceMenu,controlIcon,setActionContent,setNavigationContent} from './signature-ui.js?v=0.10.8';
+import {createChoiceMenu,controlIcon,setActionContent,setNavigationContent} from './signature-ui.js?v=0.11.0';
 import { createApiClient } from './api.js?v=0.6.2';
 
 const api = backendEnabled ? createApiClient(apiBase) : null;

@@ -1,0 +1,3 @@
+# v0.11.0 — Signature Learning Foundation
+
+Development only, based on released main v0.10.9. Practice, Quick Practice, Review use a dedicated signature-learning-screen without legacy quiz-card mutation scripts. Existing immediate choice submission and API reward/scoring are retained; text submit is disabled when empty. Progress reflects completed responses and score count refreshes after response. Exit dialog and hash/unload guards reduce accidental exits; no resume support is introduced. Standard questions aim for one desktop viewport; longer content scrolls naturally. Assessment and learning result redesign remain later milestones. Preview fixture code must never be included in production. No bank or backend changes.

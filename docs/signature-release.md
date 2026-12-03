@@ -1,0 +1,3 @@
+# v0.10.9 — Signature Home production release
+
+Release of the v0.10.8 visual baseline. Production uses the existing family authentication, public API configuration, full index asset inventory and existing backend. No preview fixtures, synthetic tokens or demo controls are included. Quick Practice 5, Practice 10, Assessment random 30 published/active questions and Review up to 5 remain unchanged. No database migrations or backend deployment. Rollback reference: rollback/pre-signature-v0.10.9 (57f1d2c323833c6e08d4ff7b9aaa54d4dff7feb9). Automatic celebration is presentation-only and compares existing earned badge records; authenticated end-to-end testing on actual student accounts is not performed to avoid altering real learning records.
