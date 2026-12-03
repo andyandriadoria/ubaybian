@@ -70,6 +70,12 @@ function createBadgeChip(item, { spotlight = false, latest = false } = {}) {
   const chip = node('div', `badge-chip badge-showcase-item${spotlight ? ' is-spotlight' : ''}${latest ? ' is-latest' : ''}`);
   chip.dataset.badgeKey = badgeKey(item);
   const emoji = node('span', 'emoji', item?.emoji || '🏅');
+  // Compact Home uses a designed medallion; the full gallery retains each badge's original art.
+  if (document.querySelector('.signature-layout')) {
+    emoji.classList.add('signature-badge-medal');
+    emoji.dataset.category = CATEGORY_ORDER.includes(item?.category) ? item.category : 'growth';
+    emoji.setAttribute('aria-hidden','true');
+  }
   const copy = node('div', 'badge-text');
   const nameRow = node('div', 'badge-showcase-name-row');
   nameRow.append(node('span', 'badge-name', displayName(item)));
@@ -202,7 +208,8 @@ function renderRack(card, badges, id) {
   card.classList.remove('badge-showcase-empty');
   list.replaceChildren();
 
-  const featured = selectFeatured(badges);
+  const compact = Boolean(card.closest('.signature-layout'));
+  const featured = selectFeatured(badges).slice(0,compact?1:3);
   const latest = latestKey(badges);
   featured.forEach((item) => list.append(createBadgeChip(item, { latest: badgeKey(item) === latest })));
   const featuredKeys = new Set(featured.map(badgeKey));
@@ -211,8 +218,8 @@ function renderRack(card, badges, id) {
     .sort((a, b) => Number(b.priority || 0) - Number(a.priority || 0) || Number(b.upgradedAt || 0) - Number(a.upgradedAt || 0));
 
   let spotlight = null;
-  card.classList.toggle('has-badge-spotlight', rotating.length > 0);
-  if (rotating.length) {
+  card.classList.toggle('has-badge-spotlight', !compact && rotating.length > 0);
+  if (!compact && rotating.length) {
     spotlight = createBadgeChip(rotating[0], { spotlight: true });
     list.append(spotlight);
   }

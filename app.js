@@ -1,4 +1,4 @@
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.1';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.2';
 import {examAvailable,launchExam} from './assessment.js?v=0.9.4';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
@@ -89,12 +89,12 @@ function showProfiles(){
  main.append(intro,grid,text('p','Login keluarga tetap aktif; kamu bisa berpindah profil kapan saja.','hint'));
 }
 
-function badgeList(profile,dashboard){
+function badgeList(profile,dashboard,signature=false){
  const box=element('section',{class:'badge-card'});
- box.append(element('div',{class:'badge-title'},[text('span','🏅','icon'),text('span','Badges')]));
+ box.append(element('div',{class:'badge-title'},[signature ? signatureIcon('award') : text('span','🏅','icon'),text('span','Badges')]));
  const list=element('div',{class:'badge-list'});
  const badges=dashboard.badges||[];
- if(!badges.length)list.append(text('div','Belum ada badge. Selesaikan latihan pertama! 💪','badge-empty'));
+ if(!badges.length)list.append(text('div',signature?'Belum ada badge. Selesaikan latihan pertama!':'Belum ada badge. Selesaikan latihan pertama! 💪','badge-empty'));
  for(const item of badges.slice(0,6)){
   const name=item.subjectId?`${subjectName(profile,item.subjectId)} Master`:item.name;
   list.append(element('div',{class:'badge-chip'},[text('span',item.emoji||'🏅','emoji'),element('div',{class:'badge-text'},[text('span',name,'badge-name'),text('span',item.description||'Achievement terbuka.','badge-desc')])]));
@@ -113,13 +113,14 @@ function sidebar(profile,dashboard,signature=false){
   element('div',{class:'xp-badge'},[
    signature ? signatureMetric('xp-main','star','XP',stats.xp) : text('span',`${stats.level.emoji} ${formatNumber(stats.xp)} XP`,'xp-main'),
    signature ? signatureMetric('coin-main','coin','Coins',stats.coins) : text('span',`🪙 ${formatNumber(stats.coins)} coins`,'coin-main'),
-   text('span',`Lv. ${stats.level.level} · ${stats.level.title}`,'xp-level'),
+   signature ? null : text('span',`Lv. ${stats.level.level} · ${stats.level.title}`,'xp-level'),
   ]),
  ]);
  if(signature){
   const level=stats.level;
-  const percent=Math.max(0,Math.min(100,Number(level.progressPercent)||0));
+  const percent=level.nextXp?Math.max(0,Math.min(100,Number(level.progressPercent)||0)):100;
   const progress=element('div',{class:'signature-level-progress'},[
+   element('div',{class:'signature-level-heading'},[text('span',String(level.level).padStart(2,'0'),'signature-level-number'),element('div',{class:'signature-level-copy'},[text('span',`Level ${level.level}`,'signature-level-label'),text('strong',level.title)])]),
    element('div',{class:'signature-level-track',role:'progressbar','aria-label':'Progres level robot','aria-valuemin':'0','aria-valuemax':'100','aria-valuenow':String(percent)},[
     element('span',{style:`width:${percent}%`})
    ]),
@@ -130,7 +131,7 @@ function sidebar(profile,dashboard,signature=false){
   ]);
   profileCard.append(progress);
  }
- aside.append(profileCard,badgeList(profile,dashboard));
+ aside.append(profileCard,badgeList(profile,dashboard,signature));
  const reviewTile=element('div',{class:'side-tile review-tile'},[text('span','🔁','side-tile-icon'),element('div',{},[text('div','Review','side-tile-text'),text('div',stats.reviewTotal?`${stats.reviewTotal} soal perlu diulang`:'Semua aman untuk sekarang','side-tile-sub')])]);
  const games=element('div',{class:'side-tile coming-soon'},[text('span','🧠','side-tile-icon'),element('div',{},[text('div','Brain Games','side-tile-text'),text('div','Tahap berikutnya','side-tile-sub')])]);
  const memory=element('div',{class:'side-tile coming-soon'},[text('span','🧩','side-tile-icon'),element('div',{},[text('div','Memory Grid','side-tile-text'),text('div','Tahap berikutnya','side-tile-sub')])]);
@@ -204,7 +205,7 @@ function homeContent(profile, dashboard) {
  const hero = element('header', {class:'home-welcome'}, [
   element('div', {class:'signature-hero-copy'}, [
    text('span','RUANG BELAJAR KAMU','signature-kicker'),
-   text('h1', `Belajar hari ini, ${profile.name}!`),
+   element('h1',{},[document.createTextNode('Belajar hari ini, '),text('span',`${profile.name}!`,'signature-greeting-name')]),
    text('p','Siap untuk sesi belajar berikutnya?','signature-hero-subtitle'),
    element('div', {class:'home-welcome-stats'}, [
     element('span',{},[signatureIcon('flame'),text('span',`${stats.streak.current} hari streak`)]),
