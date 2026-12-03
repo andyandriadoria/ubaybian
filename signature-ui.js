@@ -1,5 +1,5 @@
 // Reusable accessible Signature choice menu. Options are text, never HTML.
-import {signatureIcon} from './signature-icons.js?v=0.10.8';
+import {signatureIcon} from './signature-icons.js?v=0.10.9';
 let menuSerial=0;
 export function controlIcon(name,cls='sig-icon'){
  const svg=signatureIcon(name);svg.setAttribute('class',cls);svg.setAttribute('width','20');svg.setAttribute('height','20');svg.dataset.icon=name;return svg;
