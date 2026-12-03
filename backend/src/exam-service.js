@@ -4,6 +4,7 @@ import {
   attachStimuli,
   isCorrectAnswer,
   parsePublishedQuestions,
+  randomizeChoicePositions,
   parsePublishedStimuli,
   publicQuestion,
   questionForSnapshot,
@@ -13,12 +14,10 @@ import { publicExamBlueprint } from './exam-blueprints.js';
 import {
   assessmentDefinitionForBlueprint,
   publicAssessmentDefinition,
-  listAssessmentDefinitions,
   resolveAssessmentDefinition,
 } from './assessment/registry.js';
-import { selectAssessmentQuestions } from './assessment/selectors.js';
 import { examRewardForSession } from './exam-rewards.js';
-import { randomToken } from './security.js';
+import { randomToken, sha256Base64Url } from './security.js';
 
 function questionFromDb(row) {
   return {
@@ -72,7 +71,7 @@ function assessmentContextFromSession(session) {
   if (!inferred && !session?.assessment_definition_id) return null;
   return Object.freeze({
     id: String(session?.assessment_definition_id || inferred?.id || ''),
-    profile: String(inferred?.profile || ''),
+    profile: String(inferred?.profile || (session?.assessment_type === 'assessment' ? session.blueprint_id.split('-')[0] : '')),
     grade: Number(session?.grade ?? inferred?.grade ?? 0),
     academicYear: String(session?.academic_year || inferred?.academicYear || ''),
     semester: Number(session?.semester ?? inferred?.semester ?? 0),
@@ -115,7 +114,7 @@ async function loadQuestionBank(env, profileSlug, subjectId) {
 
   if (available.some((question) => question.stimulusId)) {
     const stimulusRows = await readSheetValues(env, profileSlug, 'STIMULUS');
-    available = attachStimuli(available, parsePublishedStimuli(stimulusRows), sheetName);
+    available = attachStimuli(available, parsePublishedStimuli(stimulusRows), sheetName, { allowPartial: true });
   }
   return available;
 }
@@ -184,35 +183,23 @@ async function persistAssessmentSession(env, values, questionStatements) {
   }
 }
 
-export async function startExam(env, familyId, profile, subjectId, requestedBlueprintId = '') {
+export async function startExam(env, familyId, profile, subjectId) {
+  const defaults = resolveAssessmentDefinition({ profileSlug: profile.slug, grade: profile.grade }, subjectId);
   const available = await loadQuestionBank(env, profile.slug, subjectId);
-  const finalDefinition = !requestedBlueprintId && listAssessmentDefinitions({ profileSlug: profile.slug })
-    .find(item => item.subjectId === subjectId && item.assessmentType === 'final');
-  const finalActive = finalDefinition && available.some(q => {
-    if (String(q.semester) !== String(finalDefinition.semester)) return false;
-    const codes = profile.slug === 'bian'
-      ? { science: 'SCI', paibp: 'PAIBP', pancasila: 'PAN', 'bahasa-indonesia': 'BI' }
-      : { science: 'SCI', pancasila: 'PANC', informatika: 'INF' };
-    const code = codes[subjectId];
-    if (profile.slug === 'bian') {
-      const match = /^BIAN-G2-([A-Z]+)-FINAL-(\d{3})$/.exec(q.id);
-      return match && match[1] === code && Number(match[2]) >= 1
-        && Number(match[2]) <= (subjectId === 'science' ? 132 : 90);
-    }
-    const match = /^UBAID-G7-([A-Z]+)-(\d{4})$/.exec(q.id);
-    return match && match[1] === code && Number(match[2]) >= 121 && Number(match[2]) <= 220;
-  });
-  const blueprintId = finalActive ? finalDefinition.blueprintId : requestedBlueprintId;
-  const { definition, blueprint } = resolveAssessmentDefinition(profile.slug, subjectId, blueprintId);
-  if (Number(profile.grade) !== Number(definition.grade)) {
-    throw new HttpError(
-      409,
-      'ASSESSMENT_GRADE_MISMATCH',
-      `Assessment aktif ditujukan untuk Grade ${definition.grade}, sedangkan profil sekarang Grade ${profile.grade}.`,
-    );
-  }
-
-  const selected = selectAssessmentQuestions(available, definition, blueprint).map(questionForSnapshot);
+  const selected = randomizeChoicePositions(available).map(questionForSnapshot);
+  const ids = available.map(question => question.id).sort();
+  const fingerprint = await sha256Base64Url(JSON.stringify(ids));
+  const id = [profile.slug, subjectId, 'sheet', fingerprint].join('-');
+  const semesters = new Set(available.map(question => Number(question.semester)));
+  const semester = semesters.size === 1 ? [...semesters][0] : null;
+  const blueprint = {
+    id, title: 'Assessment', subtitle: `Grade ${profile.grade}`, semester,
+    targetQuestions: selected.length, durationMinutes: defaults.blueprint.durationMinutes,
+  };
+  const definition = {
+    ...defaults.definition, id, blueprintId: id, semester, assessmentType: 'assessment',
+    selectionStrategy: { type: 'published-sheet-rows' },
+  };
 
   const sessionId = randomToken(24);
   const now = Date.now();

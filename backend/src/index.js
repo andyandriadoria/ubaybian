@@ -209,7 +209,6 @@ async function handler(request, env, ctx) {
       session.familyId,
       profile,
       String(body?.subjectId || ''),
-      String(body?.assessmentId || body?.blueprintId || ''),
     ), 201);
   }
   const examQuestionParams = routeMatch(path, '/v1/exam/sessions/:sessionId/questions/:position');

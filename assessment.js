@@ -336,11 +336,11 @@ function renderExamResult(result){
  window.scrollTo({top:0,behavior:'instant'});
 }
 
-async function launchExam(profile,subjectId,start,status,blueprintId=''){
+async function launchExam(profile,subjectId,start,status){
  if(!api||!profile)return;
  start.disabled=true;const old=start.textContent;start.textContent='Menyiapkan Assessment…';status.textContent='';
  try{
-  activeExam=await api.startExam({profileId:profile.id,subjectId,blueprintId});
+  activeExam=await api.startExam({profileId:profile.id,subjectId});
   finishing=false;renderExam();
  }catch(error){start.disabled=false;start.textContent=old;status.textContent=errorMessage(error);}
 }
