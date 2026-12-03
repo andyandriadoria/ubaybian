@@ -70,9 +70,9 @@ document.addEventListener('click',(event)=>{
 });
 
 async function start(){
- if(!backendEnabled){await import('./app.js?v=0.10.2');return;}
+ if(!backendEnabled){await import('./app.js?v=0.10.3');return;}
  if(!getSessionToken()){showLogin();return;}
- try{const account=await api.me();installLogout(account.family);await import('./app.js?v=0.10.2');}
+ try{const account=await api.me();installLogout(account.family);await import('./app.js?v=0.10.3');}
  catch(error){clearSessionToken();showLogin(error instanceof ApiError&&error.status===401?'Sesi sudah berakhir. Silakan masuk lagi.':'Tidak dapat memverifikasi sesi keluarga.');}
 }
 

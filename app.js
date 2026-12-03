@@ -1,4 +1,4 @@
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.2';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.3';
 import {examAvailable,launchExam} from './assessment.js?v=0.9.4';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
@@ -111,7 +111,7 @@ function sidebar(profile,dashboard,signature=false){
   signature ? element('span',{class:'profile-avatar'},[element('img',{src:robotAsset(profile),alt:''})]) : text('span',profile.icon,'profile-avatar'),
   element('div',{class:'profile-info'},[text('h2',profile.name),text('p',`Grade ${profile.grade} · ${profile.level}`)]),
   element('div',{class:'xp-badge'},[
-   signature ? signatureMetric('xp-main','star','XP',stats.xp) : text('span',`${stats.level.emoji} ${formatNumber(stats.xp)} XP`,'xp-main'),
+   signature ? signatureMetric('xp-main','star','Total XP',stats.xp) : text('span',`${stats.level.emoji} ${formatNumber(stats.xp)} XP`,'xp-main'),
    signature ? signatureMetric('coin-main','coin','Coins',stats.coins) : text('span',`🪙 ${formatNumber(stats.coins)} coins`,'coin-main'),
    signature ? null : text('span',`Lv. ${stats.level.level} · ${stats.level.title}`,'xp-level'),
   ]),
@@ -120,12 +120,12 @@ function sidebar(profile,dashboard,signature=false){
   const level=stats.level;
   const percent=level.nextXp?Math.max(0,Math.min(100,Number(level.progressPercent)||0)):100;
   const progress=element('div',{class:'signature-level-progress'},[
-   element('div',{class:'signature-level-heading'},[text('span',String(level.level).padStart(2,'0'),'signature-level-number'),element('div',{class:'signature-level-copy'},[text('span',`Level ${level.level}`,'signature-level-label'),text('strong',level.title)])]),
+   element('div',{class:'signature-level-heading'},[element('span',{class:'signature-level-number'},[text('small','LEVEL'),text('strong',String(level.level))]),element('div',{class:'signature-level-copy'},[text('span','Rank saat ini','signature-level-label'),text('strong',level.title)])]),
    element('div',{class:'signature-level-track',role:'progressbar','aria-label':'Progres level robot','aria-valuemin':'0','aria-valuemax':'100','aria-valuenow':String(percent)},[
     element('span',{style:`width:${percent}%`})
    ]),
    element('div',{class:'signature-level-caption'},[
-    text('span',level.nextXp?`${formatNumber(stats.xp)} / ${formatNumber(level.nextXp)} XP`:'Level maksimum'),
+    text('span',level.nextXp?`${formatNumber(Math.max(0,Number(level.nextXp)-Number(stats.xp)))} XP menuju Level ${Number(level.level)+1}`:'Level maksimum'),
     text('span',level.nextXp?`${Math.round(percent)}%`:'100%')
    ])
   ]);
@@ -208,7 +208,7 @@ function homeContent(profile, dashboard) {
    element('h1',{},[document.createTextNode('Belajar hari ini, '),text('span',`${profile.name}!`,'signature-greeting-name')]),
    text('p','Siap untuk sesi belajar berikutnya?','signature-hero-subtitle'),
    element('div', {class:'home-welcome-stats'}, [
-    element('span',{},[signatureIcon('flame'),text('span',`${stats.streak.current} hari streak`)]),
+    element('span',{},[signatureIcon('flame'),text('span',`${stats.streak.current} hari berturut-turut`)]),
     element('span',{},[signatureIcon('check'),text('span',`${formatNumber(stats.totalSessions)} sesi selesai`)])
    ])
   ]),
@@ -237,13 +237,13 @@ function homeContent(profile, dashboard) {
  const review = button('', 'home-review', () => begin(true));
  review.hidden = true;
  const rules = element('details', {class:'home-rewards', hidden:true}, [
-  element('summary', {}, [signatureIcon('gift'), text('span', 'XP dan coins sesi ini')]),
+  element('summary', {}, [signatureIcon('gift'), text('span', 'Reward sesi')]),
   element('div', {class:'rules-strip'})
  ]);
  const selectionSubject = text('strong', '', 'home-selection-subject');
  const selectionSession = text('span', '', 'home-selection-session');
  const selection = element('div', {class:'home-selection', hidden:true, 'aria-live':'polite'}, [
-  text('span', 'Sesi dipilih', 'home-selection-label'), selectionSubject, selectionSession
+  text('span', 'Sesi yang dipilih', 'home-selection-label'), selectionSubject, selectionSession
  ]);
  const actions = element('div', {class:'home-actions', hidden:true}, [
   selection, element('div', {class:'home-action-buttons'}, [rules, review, start])

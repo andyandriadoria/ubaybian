@@ -1,0 +1,3 @@
+# v0.10.3 — Signature Experience & Personality
+
+Tinted subject surfaces retain existing SVG illustrations and selection mechanics. Existing robot artwork gains short entrance and hover motion; reduced motion disables it. Five existing badge categories use shared collectible emblems on Home and in its gallery. Level caption shows remaining XP, while the progress percent remains supplied by the backend. Microcopy and button hierarchy refined. No changes to question banks, scoring, eligibility, rewards or production. Compact layout remains a test target, including filled and empty fixtures. The preview does not run real learning sessions.

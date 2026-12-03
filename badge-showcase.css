@@ -276,3 +276,9 @@ body.badge-gallery-open{overflow:hidden;}
 @media(prefers-reduced-motion:reduce){
   .badge-showcase-item,.badge-view-all,.badge-gallery-overlay,.badge-gallery-dialog{transition:none!important;}
 }
+
+/* Signature collectible art, scoped to the Home gallery. */
+.signature-collection .badge-gallery-icon svg{width:34px;height:38px;}
+.signature-collection .badge-gallery-emblem svg{width:100%;height:100%;max-width:58px;max-height:65px;display:block;}
+.signature-collection .badge-gallery-emblem{background:#f5f7fa;padding:5px;box-sizing:border-box;}
+.signature-collection .badge-gallery-card{border-radius:12px;}

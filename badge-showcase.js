@@ -66,6 +66,23 @@ function displayName(item) {
   return String(item?.name || 'Achievement');
 }
 
+/* A shared collectible emblem language: category determines symbol and palette;
+   actual names, rarity, tier and unlock records are never changed. */
+function collectibleEmblem(item) {
+  const ns='http://www.w3.org/2000/svg';
+  const palettes={
+    consistency:['#a96a21','#ffe2a2','<path d="M24 10c6 7 0 10 4 13 3-2 4-5 4-5 8 11 2 18-8 18-12 0-14-11-7-18 0 5 3 7 3 7 5-4 2-9 4-15Z"/>'],
+    practice:['#316ba4','#d0e9ff','<path d="m24 12 4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1Z"/>'],
+    mastery:['#7354a8','#e9deff','<path d="M17 12h14v13c0 7-14 7-14 0Z M22 30h4v6h6v3H16v-3h6Z"/><path d="M17 16h-6v5q0 7 6 7m14-12h6v5q0 7-6 7" fill="none" stroke="currentColor" stroke-width="3"/>'],
+    growth:['#357e68','#cdefe3','<path d="M23 37V24C12 27 10 18 11 13q12 0 14 10 2-9 13-11c1 10-5 15-12 15v10Z"/>'],
+    assessment:['#967021','#fff0b4','<rect x="15" y="12" width="18" height="26" rx="3"/><path d="m19 25 3 3 7-9" fill="none" stroke="#fff0b4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>']
+  };
+  const [ink,paper,symbol]=palettes[item?.category]||palettes.growth;
+  const svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 48 54');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+  svg.innerHTML='<path d="m13 35-3 18 14-6 14 6-3-18" fill="'+ink+'" opacity=".75"/><path d="m24 1 9 5 9 2 2 9 4 8-5 8-2 9-9 2-8 5-8-5-9-2-2-9-5-8 4-8 2-9 9-2Z" fill="'+ink+'"/><path d="m24 5 8 4 7 2 2 7 3 7-4 7-2 7-7 1-7 5-7-5-7-1-2-7-4-7 3-7 2-7 7-2Z" fill="'+paper+'"/><circle cx="24" cy="25" r="16" fill="none" stroke="'+ink+'" opacity=".35"/><g fill="'+ink+'" color="'+ink+'">'+symbol+'</g>';
+  return svg;
+}
 function createBadgeChip(item, { spotlight = false, latest = false } = {}) {
   const chip = node('div', `badge-chip badge-showcase-item${spotlight ? ' is-spotlight' : ''}${latest ? ' is-latest' : ''}`);
   chip.dataset.badgeKey = badgeKey(item);
@@ -74,6 +91,7 @@ function createBadgeChip(item, { spotlight = false, latest = false } = {}) {
   if (document.querySelector('.signature-layout')) {
     emoji.classList.add('signature-badge-medal');
     emoji.dataset.category = CATEGORY_ORDER.includes(item?.category) ? item.category : 'growth';
+    emoji.replaceChildren(collectibleEmblem(item));
     emoji.setAttribute('aria-hidden','true');
   }
   const copy = node('div', 'badge-text');
@@ -125,7 +143,8 @@ function closeGallery(overlay) {
 
 function openGallery(badges, id) {
   document.querySelector('.badge-gallery-overlay')?.remove();
-  const overlay = node('div', 'badge-gallery-overlay');
+  const signature = Boolean(document.querySelector('.signature-layout'));
+  const overlay = node('div', 'badge-gallery-overlay'+(signature?' signature-collection':''));
   overlay.setAttribute('role', 'presentation');
   const dialog = node('section', 'badge-gallery-dialog');
   dialog.setAttribute('role', 'dialog');
@@ -134,7 +153,8 @@ function openGallery(badges, id) {
 
   const top = node('div', 'badge-gallery-top');
   const heading = node('div', 'badge-gallery-heading');
-  const icon = node('span', 'badge-gallery-icon', '🏅');
+  const icon = node('span', 'badge-gallery-icon', signature?'':'🏅');
+  if(signature)icon.append(collectibleEmblem({category:'mastery'}));
   const headingCopy = node('div');
   const kicker = node('span', 'badge-gallery-kicker', 'ACHIEVEMENT COLLECTION');
   const title = node('h2', '', 'Badge Collection');
@@ -153,11 +173,12 @@ function openGallery(badges, id) {
     const meta = CATEGORY_META[category];
     const section = node('section', 'badge-gallery-section');
     const sectionHead = node('div', 'badge-gallery-section-head');
-    sectionHead.append(node('h3', '', `${meta.icon} ${meta.label}`), node('span', '', `${items.length} badge`));
+    sectionHead.append(node('h3', '', signature?meta.label:`${meta.icon} ${meta.label}`), node('span', '', `${items.length} badge`));
     const grid = node('div', 'badge-gallery-grid');
     for (const item of items) {
       const card = node('article', `badge-gallery-card rarity-${item.rarity || 'common'}`);
-      const emblem = node('div', 'badge-gallery-emblem', item.emoji || '🏅');
+      const emblem = node('div', 'badge-gallery-emblem', signature?'':item.emoji || '🏅');
+      if(signature)emblem.append(collectibleEmblem(item));
       const copy = node('div', 'badge-gallery-card-copy');
       copy.append(node('strong', '', displayName(item)), node('p', '', String(item.description || 'Achievement terbuka.')));
       const metaLine = contextLabel(item);
@@ -225,7 +246,7 @@ function renderRack(card, badges, id) {
   }
 
   const footer = node('div', 'badge-showcase-footer');
-  const count = node('span', 'badge-showcase-total', `${badges.length} unlocked`);
+  const count = node('span', 'badge-showcase-total', compact?`${badges.length} badge diperoleh`:`${badges.length} unlocked`);
   const viewAll = node('button', 'badge-view-all', 'Lihat semua badge');
   viewAll.type = 'button';
   viewAll.addEventListener('click', () => openGallery(badges, id));
