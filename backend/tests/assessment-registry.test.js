@@ -9,11 +9,11 @@ import {
 import { selectionAdapterIds } from '../src/assessment/selectors.js';
 
 test('registry contains every current Ubay and Bian Assessment exactly once', () => {
-  assert.equal(ASSESSMENT_DEFINITIONS.length, 19);
-  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.id)).size, 19);
-  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.blueprintId)).size, 19);
+  assert.equal(ASSESSMENT_DEFINITIONS.length, 20);
+  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.id)).size, 20);
+  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.blueprintId)).size, 20);
   assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'bian').length, 10);
-  assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'ubay').length, 9);
+  assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'ubay').length, 10);
 });
 
 test('registry resolves current Assessment without subject-specific branching in exam service', () => {
@@ -105,4 +105,15 @@ test('Bian PAIBP Final resolves explicitly and keeps Midterm unchanged',()=>{
   assert.equal(f.blueprint.durationMinutes,60);
   assert.equal(resolveAssessmentDefinition('bian','paibp').blueprint.targetQuestions,17);
   assert.throws(()=>resolveAssessmentDefinition('ubay','paibp','bian-paibp-final-s1-2026'));
+});
+
+test('Ubay Pancasila Final is explicit and isolated from Bian and Midterm', () => {
+  const f = resolveAssessmentDefinition('ubay','pancasila','ubay-pancasila-final-s1-2026');
+  assert.equal(f.definition.grade,7);
+  assert.equal(f.definition.assessmentType,'final');
+  assert.equal(f.blueprint.durationMinutes,90);
+  assert.equal(f.blueprint.targetQuestions,30);
+  assert.equal(resolveAssessmentDefinition('ubay','pancasila').definition.assessmentType,'midterm');
+  assert.equal(resolveAssessmentDefinition('bian','pancasila','bian-pancasila-final-s1-2026').blueprint.durationMinutes,60);
+  assert.throws(()=>resolveAssessmentDefinition('bian','pancasila','ubay-pancasila-final-s1-2026'));
 });

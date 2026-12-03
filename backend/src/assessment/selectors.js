@@ -1,5 +1,6 @@
 import { HttpError } from '../http.js';
 import { selectExamQuestions } from '../exam-blueprints.js';
+import { selectUbayPancasilaFinalQuestions } from '../ubay-pancasila-final-assessment.js';
 import { selectUbayScienceFinalQuestions } from '../ubay-science-final-assessment.js';
 import { selectBianMathQuestions } from '../bian-math-assessment.js';
 import { selectBianScienceFinalQuestions } from '../bian-science-final-assessment.js';
@@ -14,6 +15,7 @@ import { selectBianPaibpQuestions } from '../bian-paibp-assessment.js';
 const SELECTOR_ADAPTERS = Object.freeze({
   'legacy-exam-blueprints-v1': selectExamQuestions,
   'bian-math-v1': selectBianMathQuestions,
+  'ubay-pancasila-final-v1': selectUbayPancasilaFinalQuestions,
   'ubay-science-final-v1': selectUbayScienceFinalQuestions,
   'bian-science-final-v1': selectBianScienceFinalQuestions,
   'bian-science-v1': selectBianScienceQuestions,
