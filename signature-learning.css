@@ -1,7 +1,7 @@
 /* v0.11.0 · Focused session workspace. No legacy quiz selectors. */
 body.signature-learning{margin:0!important;padding:0!important;background:var(--ub-cloud)!important;color:var(--ub-ink)!important;min-height:100vh;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
 body.signature-learning::before,body.signature-learning::after{display:none!important;}
-body.signature-learning .shell{width:100%!important;max-width:none!important;min-height:100vh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:var(--ub-cloud)!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important;}
+body.signature-learning .shell{width:100%!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:var(--ub-cloud)!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important;}
 body.signature-learning .shell>.topbar,body.signature-learning .shell>footer,body.signature-learning .home-release-footer{display:none!important;}
 body.signature-learning #main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;min-height:0!important;}
 .signature-learning-screen{width:100%;color:var(--ub-ink);}
