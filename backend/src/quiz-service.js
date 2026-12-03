@@ -93,6 +93,10 @@ export async function startQuiz(env, familyId, profile, subjectId, requestedLimi
   if (profileSlug === 'bian' && subjectId === 'pancasila' && mode !== 'review') {
     available = reindexStimulusContext(available.filter(q => !/^BIAN-G2-PAN-FINAL-/.test(q.id)));
   }
+  // Final PAIBP forms are reserved for assessment, except queued objective review items.
+  if (profileSlug === 'bian' && subjectId === 'paibp' && mode !== 'review') {
+    available = reindexStimulusContext(available.filter(q => !/^BIAN-G2-PAIBP-FINAL-/i.test(q.id)));
+  }
   if (mode === 'review') {
     const ids = await reviewQuestionIds(env, familyId, profile.id, subjectId);
     available = reindexStimulusContext(available.filter((question) => ids.has(question.id)));

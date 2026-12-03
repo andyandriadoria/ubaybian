@@ -8,6 +8,7 @@ import { selectBianBahasaIndonesiaFinalQuestions } from '../bian-bahasa-indonesi
 import { selectBianBahasaIndonesiaQuestions } from '../bian-bahasa-indonesia-assessment.js';
 import { selectBianPancasilaFinalQuestions } from '../bian-pancasila-final-assessment.js';
 import { selectBianPancasilaQuestions } from '../bian-pancasila-assessment.js';
+import { selectBianPaibpFinalQuestions } from '../bian-paibp-final-assessment.js';
 import { selectBianPaibpQuestions } from '../bian-paibp-assessment.js';
 
 const SELECTOR_ADAPTERS = Object.freeze({
@@ -21,6 +22,7 @@ const SELECTOR_ADAPTERS = Object.freeze({
   'bian-pancasila-final-v1': selectBianPancasilaFinalQuestions,
   'bian-pancasila-v1': selectBianPancasilaQuestions,
   'bian-paibp-v1': selectBianPaibpQuestions,
+  'bian-paibp-final-v1': selectBianPaibpFinalQuestions,
 });
 
 export function selectionAdapterIds() {

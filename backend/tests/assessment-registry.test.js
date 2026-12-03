@@ -9,10 +9,10 @@ import {
 import { selectionAdapterIds } from '../src/assessment/selectors.js';
 
 test('registry contains every current Ubay and Bian Assessment exactly once', () => {
-  assert.equal(ASSESSMENT_DEFINITIONS.length, 18);
-  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.id)).size, 18);
-  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.blueprintId)).size, 18);
-  assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'bian').length, 9);
+  assert.equal(ASSESSMENT_DEFINITIONS.length, 19);
+  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.id)).size, 19);
+  assert.equal(new Set(ASSESSMENT_DEFINITIONS.map((item) => item.blueprintId)).size, 19);
+  assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'bian').length, 10);
   assert.equal(ASSESSMENT_DEFINITIONS.filter((item) => item.profileSlug === 'ubay').length, 9);
 });
 
@@ -96,4 +96,13 @@ test('Bian Pancasila Final is explicit and remains isolated from both Midterms',
   assert.equal(f.blueprint.durationMinutes,60);
   assert.equal(resolveAssessmentDefinition('bian','pancasila').blueprint.targetQuestions,26);
   assert.throws(()=>resolveAssessmentDefinition('ubay','pancasila','bian-pancasila-final-s1-2026'));
+});
+
+test('Bian PAIBP Final resolves explicitly and keeps Midterm unchanged',()=>{
+  const f=resolveAssessmentDefinition('bian','paibp','bian-paibp-final-s1-2026');
+  assert.equal(f.definition.assessmentType,'final');
+  assert.equal(f.blueprint.targetQuestions,30);
+  assert.equal(f.blueprint.durationMinutes,60);
+  assert.equal(resolveAssessmentDefinition('bian','paibp').blueprint.targetQuestions,17);
+  assert.throws(()=>resolveAssessmentDefinition('ubay','paibp','bian-paibp-final-s1-2026'));
 });

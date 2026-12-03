@@ -8,6 +8,7 @@ import { getBianBahasaIndonesiaFinalBlueprint } from '../bian-bahasa-indonesia-f
 import { getBianBahasaIndonesiaBlueprint } from '../bian-bahasa-indonesia-assessment.js';
 import { getBianPancasilaFinalBlueprint } from '../bian-pancasila-final-assessment.js';
 import { getBianPancasilaBlueprint } from '../bian-pancasila-assessment.js';
+import { getBianPaibpFinalBlueprint } from '../bian-paibp-final-assessment.js';
 import { getBianPaibpBlueprint } from '../bian-paibp-assessment.js';
 
 function strategy(type, adapter) {
@@ -91,6 +92,13 @@ export const ASSESSMENT_DEFINITIONS = Object.freeze([
   }),
 
   definition({
+    id: 'bian-g2-2026-2027-s1-final-paibp',
+    profileSlug: 'bian', grade: 2, academicYear: '2026/2027', semester: 1,
+    assessmentType: 'final', subjectId: 'paibp', blueprintId: 'bian-paibp-final-s1-2026',
+    blueprintSource: 'bian-paibp-final',
+    selectionStrategy: { type: 'validated-variant', adapter: 'bian-paibp-final-v1' },
+  }),
+  definition({
     id: 'ubay-g7-2026-2027-s1-midterm-english',
     profileSlug: 'ubay', grade: 7, academicYear: '2026/2027', semester: 1,
     assessmentType: 'midterm', subjectId: 'english', blueprintId: 'ubay-english-mid-s1-2026',
@@ -165,6 +173,7 @@ const BLUEPRINT_LOADERS = Object.freeze({
   'bian-bahasa-indonesia': (_item, requestedId) => getBianBahasaIndonesiaBlueprint(requestedId),
   'bian-pancasila-final': (_item, requestedId) => getBianPancasilaFinalBlueprint(requestedId),
   'bian-pancasila': (_item, requestedId) => getBianPancasilaBlueprint(requestedId),
+  'bian-paibp-final': (_item, requestedId) => getBianPaibpFinalBlueprint(requestedId),
   'bian-paibp': (_item, requestedId) => getBianPaibpBlueprint(requestedId),
 });
 
