@@ -97,8 +97,8 @@ export function createApiClient(baseUrl,fetchImpl=globalThis.fetch){
    if(profileId)invalidateDashboardCache(profileId);
    return normalizeAnswerResult(data);
   },
-  async startExam({profileId,subjectId,blueprintId=''}){
-   const data=await call('/v1/exam/sessions',{method:'POST',body:JSON.stringify({profileId,subjectId,blueprintId})});
+  async startExam({profileId,subjectId}){
+   const data=await call('/v1/exam/sessions',{method:'POST',body:JSON.stringify({profileId,subjectId})});
    const normalized=normalizeExamState(data);
    if(normalized?.sessionId)examSessionProfiles.set(String(normalized.sessionId),String(profileId));
    return normalized;

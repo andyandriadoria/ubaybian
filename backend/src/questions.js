@@ -113,7 +113,7 @@ export function parsePublishedStimuli(rows) {
   return stimuli;
 }
 
-export function attachStimuli(questions, stimuli, sheetName) {
+export function attachStimuli(questions, stimuli, sheetName, { allowPartial = false } = {}) {
   const stimulusMap = new Map(stimuli.map((stimulus) => [stimulus.id, stimulus]));
   const groups = new Map();
   const attached = questions.map((question) => {
@@ -131,7 +131,8 @@ export function attachStimuli(questions, stimuli, sheetName) {
   for (const [stimulusId, group] of groups) {
     const ordered = [...group].sort((a, b) => a.stimulusOrder - b.stimulusOrder);
     ordered.forEach((question, index) => {
-      if (question.stimulusOrder !== index + 1) throw new HttpError(422, 'STIMULUS_ORDER_INVALID', `Urutan soal untuk stimulus ${stimulusId} harus lengkap mulai 1 tanpa duplikat/lompatan.`);
+      if (allowPartial ? question.stimulusOrder === ordered[index - 1]?.stimulusOrder : question.stimulusOrder !== index + 1) throw new HttpError(422, 'STIMULUS_ORDER_INVALID', `Urutan soal untuk stimulus ${stimulusId} harus lengkap mulai 1 tanpa duplikat/lompatan.`);
+      question.stimulus.order = index + 1;
     });
     const total = ordered.length;
     for (const question of group) question.stimulus.total = total;
