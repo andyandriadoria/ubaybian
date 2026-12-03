@@ -1,0 +1,3 @@
+# v0.10.5 — Signature Artwork & Character Identity
+
+Original layered SVG character artwork retains the red/blue Spider Bot and purple/gold Scout identities. Subject illustrations share a compact 52-unit canvas, outlines, highlights and shadows. Badge artwork maps the 12 stable badge IDs from backend/src/achievements.js, with subject-specific symbols for subject-mastery and a safe generic fallback. Four rarity silhouettes use the existing rarity field. Trophy Room features an earned badge selected by rarity, then existing priority and upgrade date. No changes to backend achievement conditions, names, academic records or rewards. Artwork is 2D SVG, not a 3D model or full Robot Lab redesign.

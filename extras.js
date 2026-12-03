@@ -116,7 +116,7 @@ function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(syncSidebar
 async function syncSidebar(){
  const profile=profileFromHash();if(!profile)return;const brain=tileByName('Brain Games'),memory=tileByName('Memory Grid'),reward=tileByName('Reward Shop');if(!brain&&!memory&&!reward)return;
  let data=cache.get(profile.id);if(!data||Date.now()-data.at>15000){try{const [games,shop]=await Promise.all([call(`/v1/games/${profile.id}/status`),call(`/v1/rewards/${profile.id}`)]);data={games,shop,at:Date.now()};cache.set(profile.id,data);}catch{return;}}
- subtitle(brain,`Best ${data.games.games?.['speed-math']?.best||0} · XP hari ini ${data.games.dailyXp}/${data.games.dailyXpCap}`);subtitle(memory,`Best ${data.games.games?.['memory-grid']?.best||0}/5`);subtitle(reward,`🪙 ${number(data.shop.balance)} coins${data.shop.reserved?` · ${number(data.shop.reserved)} pending`:''}`);
+ subtitle(brain,`${brain?.closest('.signature-layout')?'Rekor':'Best'} ${data.games.games?.['speed-math']?.best||0} · XP hari ini ${data.games.dailyXp}/${data.games.dailyXpCap}`);subtitle(memory,`${memory?.closest('.signature-layout')?'Rekor':'Best'} ${data.games.games?.['memory-grid']?.best||0}/5`);subtitle(reward,`🪙 ${number(data.shop.balance)} coins${data.shop.reserved?` · ${number(data.shop.reserved)} pending`:''}`);
 }
 
 const observer=new MutationObserver(enhanceTiles);observer.observe(document.documentElement,{childList:true,subtree:true});window.addEventListener('hashchange',()=>setTimeout(enhanceTiles,80));enhanceTiles();

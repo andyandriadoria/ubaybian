@@ -1,4 +1,7 @@
-import {examAvailable,launchExam} from './assessment.js?v=0.9.4';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.9';
+import {controlIcon,setActionContent} from './signature-ui.js?v=0.10.9';
+import {examAvailable,launchExam} from './assessment.js?v=0.10.9';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.10.9';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
 import {createApiClient,ApiError} from './api.js';
@@ -82,18 +85,18 @@ function showProfiles(){
  const grid=element('div',{class:'profile-grid'});
  for(const profile of profiles){
   const card=button('',`profile-card ${profile.color}`,()=>chooseProfile(profile.id));
-  card.append(text('span',profile.icon,'avatar'),text('span',profile.name,'profile-name'),text('span',`Grade ${profile.grade} · ${profile.level}`,'profile-meta'),text('span',`${profile.subjects.length} mata pelajaran`,'profile-count'),text('span','Masuk →','profile-enter'));
+  card.append(text('span',profile.icon,'avatar'),text('span',profile.name,'profile-name'),text('span',`Grade ${profile.grade} · ${profile.level}`,'profile-meta'),text('span',`${profile.subjects.length} mata pelajaran`,'profile-count'),element('span',{class:'profile-enter'},[text('span','Masuk'),controlIcon('chevron','sig-icon')]));
   grid.append(card);
  }
  main.append(intro,grid,text('p','Login keluarga tetap aktif; kamu bisa berpindah profil kapan saja.','hint'));
 }
 
-function badgeList(profile,dashboard){
+function badgeList(profile,dashboard,signature=false){
  const box=element('section',{class:'badge-card'});
- box.append(element('div',{class:'badge-title'},[text('span','🏅','icon'),text('span','Badges')]));
+ box.append(element('div',{class:'badge-title'},[signature ? signatureIcon('award') : text('span','🏅','icon'),text('span','Badges')]));
  const list=element('div',{class:'badge-list'});
  const badges=dashboard.badges||[];
- if(!badges.length)list.append(text('div','Belum ada badge. Selesaikan latihan pertama! 💪','badge-empty'));
+ if(!badges.length)list.append(text('div',signature?'Belum ada badge. Selesaikan latihan pertama!':'Belum ada badge. Selesaikan latihan pertama! 💪','badge-empty'));
  for(const item of badges.slice(0,6)){
   const name=item.subjectId?`${subjectName(profile,item.subjectId)} Master`:item.name;
   list.append(element('div',{class:'badge-chip'},[text('span',item.emoji||'🏅','emoji'),element('div',{class:'badge-text'},[text('span',name,'badge-name'),text('span',item.description||'Achievement terbuka.','badge-desc')])]));
@@ -103,29 +106,57 @@ function badgeList(profile,dashboard){
  return box;
 }
 
-function sidebar(profile,dashboard){
+function sidebar(profile,dashboard,signature=false){
  const stats=dashboard.stats;
  const aside=element('aside',{class:'side-menu'});
  const profileCard=element('section',{class:`side-profile ${profile.color}`},[
-  text('span',profile.icon,'profile-avatar'),
+  signature ? element('span',{class:'profile-avatar'},[element('img',{src:robotAsset(profile),alt:''})]) : text('span',profile.icon,'profile-avatar'),
   element('div',{class:'profile-info'},[text('h2',profile.name),text('p',`Grade ${profile.grade} · ${profile.level}`)]),
   element('div',{class:'xp-badge'},[
-   text('span',`${stats.level.emoji} ${formatNumber(stats.xp)} XP`,'xp-main'),
-   text('span',`🪙 ${formatNumber(stats.coins)} coins`,'coin-main'),
-   text('span',`Lv. ${stats.level.level} · ${stats.level.title}`,'xp-level'),
+   signature ? signatureMetric('xp-main','star','Total XP',stats.xp) : text('span',`${stats.level.emoji} ${formatNumber(stats.xp)} XP`,'xp-main'),
+   signature ? signatureMetric('coin-main','coin','Coins',stats.coins) : text('span',`🪙 ${formatNumber(stats.coins)} coins`,'coin-main'),
+   signature ? null : text('span',`Lv. ${stats.level.level} · ${stats.level.title}`,'xp-level'),
   ]),
  ]);
- aside.append(profileCard,badgeList(profile,dashboard));
+ if(signature){
+  const level=stats.level;
+  const percent=level.nextXp?Math.max(0,Math.min(100,Number(level.progressPercent)||0)):100;
+  const progress=element('div',{class:'signature-level-progress'},[
+   element('div',{class:'signature-level-heading'},[element('span',{class:'signature-level-number'},[text('small','LEVEL'),text('strong',String(level.level))]),element('div',{class:'signature-level-copy'},[text('span','Rank saat ini','signature-level-label'),text('strong',level.title)])]),
+   element('div',{class:'signature-level-track',role:'progressbar','aria-label':'Progres level robot','aria-valuemin':'0','aria-valuemax':'100','aria-valuenow':String(percent)},[
+    element('span',{style:`width:${percent}%`})
+   ]),
+   element('div',{class:'signature-level-caption'},[
+    text('span',level.nextXp?`${formatNumber(Math.max(0,Number(level.nextXp)-Number(stats.xp)))} XP menuju Level ${Number(level.level)+1}`:'Level maksimum'),
+    text('span',level.nextXp?`${Math.round(percent)}%`:'100%')
+   ])
+  ]);
+  profileCard.append(progress);
+ }
+ aside.append(profileCard,badgeList(profile,dashboard,signature));
  const reviewTile=element('div',{class:'side-tile review-tile'},[text('span','🔁','side-tile-icon'),element('div',{},[text('div','Review','side-tile-text'),text('div',stats.reviewTotal?`${stats.reviewTotal} soal perlu diulang`:'Semua aman untuk sekarang','side-tile-sub')])]);
  const games=element('div',{class:'side-tile coming-soon'},[text('span','🧠','side-tile-icon'),element('div',{},[text('div','Brain Games','side-tile-text'),text('div','Tahap berikutnya','side-tile-sub')])]);
  const memory=element('div',{class:'side-tile coming-soon'},[text('span','🧩','side-tile-icon'),element('div',{},[text('div','Memory Grid','side-tile-text'),text('div','Tahap berikutnya','side-tile-sub')])]);
  const rewards=element('div',{class:'side-tile coming-soon'},[text('span','🎁','side-tile-icon'),element('div',{},[text('div','Reward Shop','side-tile-text'),text('div','Tahap berikutnya','side-tile-sub')])]);
- aside.append(reviewTile,games,memory,rewards);
+ if(signature){
+  const activity = element('section',{class:'signature-activities'},[text('h2','Aktivitas lainnya')]);
+  for(const [tile,icon] of [[reviewTile,'review'],[games,'brain'],[memory,'memory'],[rewards,'gift']]){
+   tile.querySelector('.side-tile-icon').replaceChildren(signatureIcon(icon));
+   tile.append(controlIcon('chevron','sig-icon sig-tile-chevron'));
+   activity.append(tile);
+  }
+  aside.append(activity);
+ }else aside.append(reviewTile,games,memory,rewards);
  return aside;
 }
 
+function robotAsset(profile){return profile.id==='bian'?'assets/bian-cosmic-scout.svg?v=0.10.5':'assets/ubay-cosmic-spider-bot.svg?v=0.10.5';}
+function signatureMetric(cls,icon,label,value){return element('span',{class:cls},[element('span',{class:'signature-metric-label'},[signatureIcon(icon),text('span',label)]),text('strong',formatNumber(value))]);}
 function learningLayout(profile,dashboard,content){
- return element('div',{class:'app-main-grid'},[sidebar(profile,dashboard),element('section',{class:'main-col'},[content])]);
+ const signature=content.classList.contains('home-screen');
+ const side=sidebar(profile,dashboard,signature);
+ const column=element('section',{class:'main-col'},[content]);
+ return element('div',{class:signature?'app-main-grid signature-layout':'app-main-grid'},signature?[column,side]:[side,column]);
 }
 
 function subjectStat(dashboard,subjectId){return (dashboard.subjects||[]).find((item)=>item.subjectId===subjectId)||{attempted:0,correct:0,review:0};}
@@ -155,7 +186,7 @@ function homeSessionIcon(value) {
 function homeChoice(group, value, label, icon) {
  const radio = element('input', {type:'radio', name:group, value});
  const card = element('label', {class:'home-choice', 'data-choice':value}, [radio]);
- if (icon) card.append(element('span', {class:'home-choice-icon', 'aria-hidden':'true', text:icon}));
+ if (group === 'subject') card.append(element('span', {class:'home-choice-icon','aria-hidden':'true'},[subjectIllustration(value)]));
  if (group === 'session') {
   const [name, count] = label.split(' · ');
   card.append(element('span', {class:'home-session-icon'}, [homeSessionIcon(value)]));
@@ -168,6 +199,7 @@ function homeChoice(group, value, label, icon) {
  } else {
   card.append(text('span', label, 'home-choice-name'));
  }
+ card.append(element('span',{class:'sig-selection-mark','aria-hidden':'true'},[controlIcon('tick')]));
  return card;
 }
 
@@ -175,48 +207,51 @@ function homeContent(profile, dashboard) {
  const wrapper = element('div', {class:'home-screen'});
  const stats = dashboard.stats;
  const hero = element('header', {class:'home-welcome'}, [
-  element('div', {}, [
-   text('h1', `Belajar hari ini, ${profile.name}!`),
+  element('div', {class:'signature-hero-copy'}, [
+   text('span','RUANG BELAJAR KAMU','signature-kicker'),
+   element('h1',{},[document.createTextNode('Belajar hari ini, '),text('span',`${profile.name}!`,'signature-greeting-name')]),
+   text('p','Siap untuk sesi belajar berikutnya?','signature-hero-subtitle'),
    element('div', {class:'home-welcome-stats'}, [
-    text('span', `🔥 ${stats.streak.current} hari streak`),
-    text('span', `✅ ${formatNumber(stats.totalSessions)} sesi selesai`)
+    element('span',{},[signatureIcon('flame'),text('span',`${stats.streak.current} hari berturut-turut`)]),
+    element('span',{},[signatureIcon('check'),text('span',`${formatNumber(stats.totalSessions)} sesi selesai`)])
    ])
   ]),
   element('div', {class:'home-mascot', 'aria-hidden':'true'}, [
-   element('img', {src:profile.id === 'bian' ? 'assets/bian-cosmic-scout.svg' : 'assets/ubay-cosmic-spider-bot.svg', alt:'', width:96, height:96})
+   element('div',{class:'signature-orbit'},[orbitArt()]),
+   element('img',{src:robotAsset(profile),alt:'',width:178,height:178})
   ])
  ]);
  const panel = element('form', {class:'home-setup'});
- const subjects = element('fieldset', {}, [text('legend', 'Pilih pelajaran')]);
+ const subjects = element('fieldset', {}, [element('legend',{},[text('span','1','signature-step'),text('span','Pilih pelajaran')])]);
  const cards = element('div', {class:'home-subjects'});
  for (const [id, name, icon] of profile.subjects) {
   const label = /^(PAI|PAIBP)$/.test(name) ? name : name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
   cards.append(homeChoice('subject', id, label, id === 'pancasila' ? '🇮🇩' : icon));
  }
  subjects.append(cards);
- const sessions = element('fieldset', {hidden:true}, [text('legend', 'Pilih sesi')]);
+ const sessions = element('fieldset', {hidden:true}, [element('legend',{},[text('span','2','signature-step'),text('span','Pilih sesi')])]);
  const modes = element('div', {class:'home-modes'});
  const assessment = homeChoice('session', 'exam', 'Assessment · 30 soal');
  modes.append(homeChoice('session', '5', 'Quick Practice · 5 soal'), homeChoice('session', '10', 'Practice · 10 soal'), assessment);
  sessions.append(modes);
 
- const start = element('button', {type:'submit', class:'home-start', hidden:true});
+ const start = element('button', {type:'submit', class:'home-start sig-button sig-button-primary sig-play-button', hidden:true});
  const status = element('p', {class:'home-status', role:'status'});
- const review = button('', 'home-review', () => begin(true));
+ const review = button('', 'home-review sig-button sig-button-secondary', () => begin(true));
  review.hidden = true;
  const rules = element('details', {class:'home-rewards', hidden:true}, [
-  element('summary', {}, [element('span', {'aria-hidden':'true', text:'🎁'}), text('span', 'XP dan coins sesi ini')]),
+  element('summary', {}, [signatureIcon('gift'), text('span', 'Reward sesi'),controlIcon('chevron-down','sig-icon sig-reward-chevron')]),
   element('div', {class:'rules-strip'})
  ]);
  const selectionSubject = text('strong', '', 'home-selection-subject');
  const selectionSession = text('span', '', 'home-selection-session');
  const selection = element('div', {class:'home-selection', hidden:true, 'aria-live':'polite'}, [
-  text('span', 'Sesi dipilih', 'home-selection-label'), selectionSubject, selectionSession
+  text('span', 'Sesi yang dipilih', 'home-selection-label'), selectionSubject, selectionSession
  ]);
  const actions = element('div', {class:'home-actions', hidden:true}, [
-  selection, element('div', {class:'home-action-buttons'}, [start, review])
+  selection, element('div', {class:'home-action-buttons'}, [rules, review, start])
  ]);
- panel.append(subjects, sessions, actions, status, rules);
+ panel.append(subjects, sessions, actions, status);
  wrapper.append(hero, panel);
 
  const subject = panel.elements.namedItem('subject');
@@ -232,12 +267,14 @@ function homeContent(profile, dashboard) {
    const count = card.querySelector('.home-choice-count').textContent;
    selectionSubject.textContent = panel.querySelector('input[name="subject"]:checked').parentElement.querySelector('.home-choice-name').textContent;
    selectionSession.textContent = `${label} · ${count}`;
-   start.textContent = `Mulai ${label}`;
+   setActionContent(start,`Mulai ${label}`,'play',{trailing:true,well:true});
   }
   rules.hidden = !hasSession;
   if (!hasSession) rules.open = false;
   review.hidden = !subject.value || !reviewCount() || session.value === 'exam';
-  review.textContent = `Ulangi ${reviewCount()} soal`;
+  setActionContent(review,`Review ${reviewCount()} soal`,'review');
+  review.title = 'Ulangi soal yang sebelumnya salah atau dilewati pada pelajaran ini';
+  review.setAttribute('aria-label',`Review hingga ${reviewCount()} soal yang sebelumnya salah atau dilewati`);
   actions.hidden = start.hidden && review.hidden;
  }
  panel.addEventListener('change', (event) => {
@@ -271,13 +308,15 @@ function homeContent(profile, dashboard) {
 async function startQuizFromHome(profile,dashboard,settings,startButton,status){
  const token=++viewToken;
  startButton.disabled=true;status.textContent='';
- const old=startButton.textContent;startButton.textContent='Menyiapkan…';
+ const old=[...startButton.childNodes];startButton.textContent='Menyiapkan…';startButton.setAttribute('aria-busy','true');
  try{
+  const achievementBaseline=await captureAchievementBaseline(profile.id);
+  if(token!==viewToken)return;
   const session=await api.startQuiz({profileId:profile.id,...settings});
   if(token!==viewToken)return;
-  activeQuiz={profile,dashboard,settings,session,correct:0,skipped:0,locked:false,lastResult:null};
+  activeQuiz={profile,dashboard,settings,session,achievementBaseline,correct:0,skipped:0,locked:false,lastResult:null};
   renderQuiz();
- }catch(error){if(token!==viewToken)return;startButton.disabled=false;startButton.textContent=old;status.textContent=errorMessage(error);}
+ }catch(error){if(token!==viewToken)return;startButton.disabled=false;startButton.replaceChildren(...old);startButton.removeAttribute('aria-busy');status.textContent=errorMessage(error);}
 }
 
 function progressNode(session,answered=false){
@@ -374,6 +413,8 @@ function showResult(state,summary){
  const again=button('Ulangi sesi 🔄','primary',async()=>{const fake=text('p','','start-status');await startQuizFromHome(profile,state.dashboard,state.settings,again,fake);});
  const home=button('Kembali Home','secondary',()=>{activeQuiz=null;renderHome(profile,true);});actions.append(again,home);card.append(actions);
  main.replaceChildren(learningLayout(profile,state.dashboard,card));
+ const baseline=state.achievementBaseline;state.achievementBaseline=null;
+ celebrateSessionAchievements(profile.id,baseline,card);
  api.dashboard(profile.id).then((fresh)=>{state.dashboard=fresh;}).catch(()=>{});
 }
 

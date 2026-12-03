@@ -1,3 +1,4 @@
+import {signatureIcon} from './signature-icons.js?v=0.10.9';
 /* Home-only shell polish. Reuse the original profile/logout controls and handlers. */
 (function(){
   let scheduled=false;
@@ -45,15 +46,41 @@
     const isHome=Boolean(document.querySelector('.home-screen'));
     document.body.classList.toggle('adventure-home',isHome);
     syncProfileMenu(isHome);
+    const brand=document.querySelector('.signature-brand');
+    if(brand)brand.hidden=!isHome;
+    for(const [id,label,original,icon] of [['nav-home','Home','🏠 Home','home'],['nav-report','Report','📊 Report','report'],['nav-robot','Robot Lab','🤖 Robot Lab','robot']]){
+      const button=document.getElementById(id);
+      if(!button)continue;
+      if(isHome && !button.querySelector('svg')){
+        const span=document.createElement('span');span.textContent=label;
+        button.replaceChildren(signatureIcon(icon),span);
+      }else if(!isHome && button.querySelector('svg'))button.textContent=original;
+    }
+    const summary=document.querySelector('.home-profile-menu summary');
+    if(isHome && summary){
+      const profile=document.body.dataset.profile;
+      const name=profile==='bian'?'Bian':profile==='ubay'?'Ubay':'Profil';
+      if(summary.dataset.signatureProfile!==profile){
+        const avatar=document.createElement('img');
+        avatar.src=profile==='bian'?'assets/bian-cosmic-scout.svg':'assets/ubay-cosmic-spider-bot.svg';
+        avatar.alt='';const label=document.createElement('span');label.textContent=name;
+        summary.replaceChildren(avatar,label,signatureIcon('chevron-down'));
+        summary.dataset.signatureProfile=profile;
+      }
+    }
   }
   function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(enhance);}
   document.addEventListener('click',event=>{
+    const rewards=document.querySelector('.home-rewards[open]');
+    if(rewards&&!rewards.contains(event.target))rewards.open=false;
     const menu=document.querySelector('.home-profile-menu[open]');
     if(menu && !menu.contains(event.target))menu.open=false;
   });
   document.addEventListener('keydown',event=>{
     const menu=document.querySelector('.home-profile-menu[open]');
     if(menu && event.key==='Escape'){menu.open=false;menu.querySelector('summary')?.focus();}
+    const rewards=document.querySelector('.home-rewards[open]');
+    if(rewards&&event.key==='Escape'){rewards.open=false;rewards.querySelector('summary')?.focus();}
   });
   const observer=new MutationObserver(schedule);observer.observe(document.documentElement,{childList:true,subtree:true});
   window.addEventListener('hashchange',schedule);window.addEventListener('load',schedule);schedule();
