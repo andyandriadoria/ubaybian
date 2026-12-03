@@ -9,6 +9,7 @@ import {
   publicQuestion,
   questionForSnapshot,
   sheetConfig,
+  shuffleQuestions,
 } from './questions.js';
 import { publicExamBlueprint } from './exam-blueprints.js';
 import {
@@ -183,14 +184,25 @@ async function persistAssessmentSession(env, values, questionStatements) {
   }
 }
 
+const assessmentSize = 30;
+
+export function drawAssessmentQuestions(available) {
+  if (available.length < assessmentSize) {
+    throw new HttpError(422, 'EXAM_BANK_INCOMPLETE',
+      `Assessment membutuhkan ${assessmentSize} soal Aktif/Published. Saat ini tersedia ${available.length} soal.`);
+  }
+  const draw = shuffleQuestions(available).slice(0, assessmentSize);
+  return randomizeChoicePositions(draw).map(questionForSnapshot);
+}
+
 export async function startExam(env, familyId, profile, subjectId) {
   const defaults = resolveAssessmentDefinition({ profileSlug: profile.slug, grade: profile.grade }, subjectId);
   const available = await loadQuestionBank(env, profile.slug, subjectId);
-  const selected = randomizeChoicePositions(available).map(questionForSnapshot);
+  const selected = drawAssessmentQuestions(available);
   const ids = available.map(question => question.id).sort();
   const fingerprint = await sha256Base64Url(JSON.stringify(ids));
   const id = [profile.slug, subjectId, 'sheet', fingerprint].join('-');
-  const semesters = new Set(available.map(question => Number(question.semester)));
+  const semesters = new Set(selected.map(question => Number(question.semester)));
   const semester = semesters.size === 1 ? [...semesters][0] : null;
   const blueprint = {
     id, title: 'Assessment', subtitle: `Grade ${profile.grade}`, semester,
@@ -198,7 +210,7 @@ export async function startExam(env, familyId, profile, subjectId) {
   };
   const definition = {
     ...defaults.definition, id, blueprintId: id, semester, assessmentType: 'assessment',
-    selectionStrategy: { type: 'published-sheet-rows' },
+    selectionStrategy: { type: 'random-30-published-sheet-rows' },
   };
 
   const sessionId = randomToken(24);
