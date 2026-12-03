@@ -2,7 +2,7 @@ name: UbayBian quality
 
 on:
   push:
-    branches: [main]
+    branches: [main, signature-design]
   pull_request:
     branches: [main]
 
