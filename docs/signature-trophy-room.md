@@ -1,0 +1,3 @@
+# v0.10.4 — Signature Universe & Trophy Room
+
+Home uses a native dialog with internal scrolling, category filters, badge details, actual rarity labels, collection metrics and empty states. Category emblem and rarity finish are independent; no earned badge records or criteria are changed. The original gallery remains for non-Signature screens. Native modal traps focus, Escape returns from detail or closes, and focus returns to the opener. Home retains compact sizing. Robot staging is refined with existing art (not a full character redesign). Verify both profiles, empty/filled states and responsive layouts in isolated preview before production merge.

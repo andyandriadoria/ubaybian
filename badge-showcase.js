@@ -81,6 +81,20 @@ function collectibleEmblem(item) {
   const svg=document.createElementNS(ns,'svg');
   svg.setAttribute('viewBox','0 0 48 54');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
   svg.innerHTML='<path d="m13 35-3 18 14-6 14 6-3-18" fill="'+ink+'" opacity=".75"/><path d="m24 1 9 5 9 2 2 9 4 8-5 8-2 9-9 2-8 5-8-5-9-2-2-9-5-8 4-8 2-9 9-2Z" fill="'+ink+'"/><path d="m24 5 8 4 7 2 2 7 3 7-4 7-2 7-7 1-7 5-7-5-7-1-2-7-4-7 3-7 2-7 7-2Z" fill="'+paper+'"/><circle cx="24" cy="25" r="16" fill="none" stroke="'+ink+'" opacity=".35"/><g fill="'+ink+'" color="'+ink+'">'+symbol+'</g>';
+  // Rarity is an outer metal finish; category remains the center symbol.
+  const rarity=item?.rarity;
+  const metal={common:'#899bad',uncommon:'#47947e',rare:'#8661ba',legendary:'#bc8528'}[rarity];
+  if(metal){
+    const ring=document.createElementNS(ns,'path');
+    ring.setAttribute('d','m24 2 9 5 8 2 2 8 4 8-5 8-2 8-8 2-8 5-8-5-8-2-2-8-5-8 4-8 2-8 8-2Z');
+    ring.setAttribute('fill','none');ring.setAttribute('stroke',metal);ring.setAttribute('stroke-width','2.1');svg.append(ring);
+    if(rarity==='rare'||rarity==='legendary'){
+      const glint=document.createElementNS(ns,'path');glint.setAttribute('d','M8 17l2-6 7-2m14 33 7-2 2-6');glint.setAttribute('fill','none');glint.setAttribute('stroke','#fff');glint.setAttribute('stroke-width','1.5');glint.setAttribute('stroke-linecap','round');svg.append(glint);
+    }
+    if(rarity==='legendary'){
+      const crown=document.createElementNS(ns,'path');crown.setAttribute('d','m17 6 3-4 4 4 4-4 3 4');crown.setAttribute('stroke','#e9b94e');crown.setAttribute('stroke-width','2');crown.setAttribute('fill','none');svg.append(crown);
+    }
+  }
   return svg;
 }
 function createBadgeChip(item, { spotlight = false, latest = false } = {}) {
@@ -141,7 +155,93 @@ function closeGallery(overlay) {
   setTimeout(() => overlay.remove(), reduceMotion ? 0 : 160);
 }
 
+// Signature Trophy Room: a native modal, with a single scrollable collection surface.
+function openTrophyRoom(badges,id) {
+  const previous=document.querySelector('.signature-trophy');
+  if(previous?.open)previous.close();
+  previous?.remove();
+  const opener=document.activeElement;
+  const modal=node('dialog','signature-trophy');
+  modal.setAttribute('aria-labelledby','trophy-title');
+  const close=node('button','trophy-close','×');close.type='button';close.setAttribute('aria-label','Tutup Trophy Room');
+  const hero=node('header','trophy-hero');
+  const heroText=node('div','trophy-hero-copy');
+  const name=id==='ubay'?'Ubay':id==='bian'?'Bian':'';
+  const title=node('h2','','Trophy Room');title.id='trophy-title';
+  heroText.append(node('span','trophy-kicker','UBAYBIAN / ACHIEVEMENTS'),title,node('p','',name?'Koleksi pencapaian '+name+'. Setiap langkah belajar berarti.':'Koleksi pencapaian belajar.'));
+  const art=node('div','trophy-hero-art');art.append(collectibleEmblem({category:'mastery',rarity:'legendary'}));
+  hero.append(heroText,art,close);
+  const metrics=node('div','trophy-metrics');
+  const categories=[...CATEGORY_ORDER,...new Set(badges.map(b=>b.category||'other').filter(c=>!CATEGORY_ORDER.includes(c)))];
+  const categoryName=c=>CATEGORY_META[c]?.label||(c==='other'?'Lainnya':String(c));
+  const rareCount=badges.filter(b=>b.rarity==='rare'||b.rarity==='legendary').length;
+  const catCount=new Set(badges.map(b=>b.category||'other')).size;
+  for(const [value,label] of [[badges.length,'Badge diperoleh'],[rareCount,'Rare & Legendary'],[catCount,'Kategori diperoleh']]){
+    const metric=node('div','trophy-metric');metric.append(node('strong','',String(value)),node('span','',label));metrics.append(metric);
+  }
+  const controls=node('div','trophy-controls');
+  const filters=node('div','trophy-filters');filters.setAttribute('role','group');filters.setAttribute('aria-label','Filter kategori badge');
+  const count=node('span','trophy-count');count.setAttribute('aria-live','polite');
+  controls.append(filters,count);
+  const body=node('div','trophy-body');
+  const grid=node('div','trophy-grid');
+  const detail=node('section','trophy-detail');detail.hidden=true;
+  body.append(grid,detail);
+  modal.append(hero,metrics,controls,body);
+  let selected='all',lastCard=null;
+  const filterButtons=new Map();
+  function rarity(item){return Object.hasOwn(RARITY_LABEL,item?.rarity)?item.rarity:'unknown';}
+  function rarityText(item){return RARITY_LABEL[rarity(item)]||(item?.rarity?String(item.rarity):'');}
+  function showGrid(){
+    detail.hidden=true;grid.hidden=false;controls.hidden=false;
+    if(lastCard?.isConnected)lastCard.focus();else filterButtons.get(selected)?.focus();
+  }
+  function showDetail(item,card){
+    lastCard=card;grid.hidden=true;controls.hidden=true;detail.hidden=false;detail.replaceChildren();
+    const back=node('button','trophy-back','← Kembali ke koleksi');back.type='button';back.addEventListener('click',showGrid);
+    const panel=node('div','trophy-detail-panel rarity-'+rarity(item));
+    const emblem=node('div','trophy-detail-art');emblem.append(collectibleEmblem(item));
+    const copy=node('div','trophy-detail-copy');
+    copy.append(node('span','trophy-card-category',categoryName(item.category||'other')));
+    const label=rarityText(item);if(label)copy.append(node('span','trophy-rarity',label));
+    copy.append(node('h3','',displayName(item)),node('p','',String(item.description||'Badge telah diperoleh.')));
+    const context=contextLabel(item);if(context)copy.append(node('p','trophy-context',context));
+    panel.append(emblem,copy);detail.append(back,panel);body.scrollTop=0;back.focus();
+  }
+  function render(){
+    grid.replaceChildren();detail.hidden=true;grid.hidden=false;controls.hidden=false;
+    const items=selected==='all'?badges:badges.filter(b=>(b.category||'other')===selected);
+    count.textContent=items.length+' badge';
+    for(const [key,button] of filterButtons)button.setAttribute('aria-pressed',String(key===selected));
+    if(!items.length){const empty=node('div','trophy-empty');empty.append(collectibleEmblem({category:selected==='all'?'growth':selected}),node('h3','','Belum ada badge'),node('p','','Lanjutkan belajar untuk mengisi koleksi pencapaianmu.'));grid.append(empty);}
+    for(const item of items){
+      const card=node('button','trophy-card rarity-'+rarity(item));card.type='button';
+      const emblem=node('div','trophy-card-art');emblem.append(collectibleEmblem(item));
+      const label=rarityText(item);
+      const meta=node('div','trophy-card-meta');
+      if(label)meta.append(node('span','trophy-rarity',label));
+      meta.append(node('span','trophy-card-category',categoryName(item.category||'other')));
+      card.append(emblem,node('strong','',displayName(item)),meta);
+      card.addEventListener('click',()=>showDetail(item,card));grid.append(card);
+    }
+    body.scrollTop=0;
+  }
+  for(const c of ['all',...categories]){
+    const n=c==='all'?badges.length:badges.filter(b=>(b.category||'other')===c).length;
+    const button=node('button','trophy-filter',(c==='all'?'Semua':categoryName(c))+' · '+n);button.type='button';
+    filterButtons.set(c,button);button.addEventListener('click',()=>{selected=c;render();});filters.append(button);
+  }
+  function dismiss(){if(modal.open)modal.close();}
+  close.addEventListener('click',dismiss);
+  modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss();}});
+  modal.addEventListener('cancel',e=>{if(!detail.hidden){e.preventDefault();showGrid();}});
+  const onRoute=()=>dismiss();window.addEventListener('hashchange',onRoute);
+  modal.addEventListener('close',()=>{window.removeEventListener('hashchange',onRoute);document.body.classList.remove('badge-gallery-open');modal.remove();if(opener?.isConnected)opener.focus();},{once:true});
+  render();document.body.append(modal);modal.showModal();document.body.classList.add('badge-gallery-open');close.focus();
+}
+
 function openGallery(badges, id) {
+  if(document.querySelector('.signature-layout')){openTrophyRoom(badges,id);return;}
   document.querySelector('.badge-gallery-overlay')?.remove();
   const signature = Boolean(document.querySelector('.signature-layout'));
   const overlay = node('div', 'badge-gallery-overlay'+(signature?' signature-collection':''));
@@ -224,6 +324,9 @@ function renderRack(card, badges, id) {
   if (!badges.length) {
     card.classList.add('badge-showcase-empty');
     card.classList.remove('has-badge-spotlight');
+    if(card.closest('.signature-layout')){
+      const footer=node('div','badge-showcase-footer');const button=node('button','badge-view-all','Buka Trophy Room');button.type='button';button.addEventListener('click',()=>openGallery([],id));footer.append(node('span','badge-showcase-total','0 badge diperoleh'),button);card.append(footer);
+    }
     return;
   }
   card.classList.remove('badge-showcase-empty');
@@ -247,7 +350,7 @@ function renderRack(card, badges, id) {
 
   const footer = node('div', 'badge-showcase-footer');
   const count = node('span', 'badge-showcase-total', compact?`${badges.length} badge diperoleh`:`${badges.length} unlocked`);
-  const viewAll = node('button', 'badge-view-all', 'Lihat semua badge');
+  const viewAll = node('button', 'badge-view-all', compact?'Buka Trophy Room':'Lihat semua badge');
   viewAll.type = 'button';
   viewAll.addEventListener('click', () => openGallery(badges, id));
   footer.append(count, viewAll);

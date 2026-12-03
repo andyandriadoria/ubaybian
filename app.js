@@ -1,4 +1,4 @@
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.3';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.4';
 import {examAvailable,launchExam} from './assessment.js?v=0.9.4';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';

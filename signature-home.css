@@ -515,3 +515,16 @@ body.adventure-home .badge-card .badge-showcase-total{font-size:12px;}
 @media(prefers-reduced-motion:reduce){
  body.adventure-home .home-mascot img,body.adventure-home .home-choice:has(:checked)::after{animation:none!important;}
 }
+
+/* v0.10.4 — stronger selection and companion staging, no layout-height increase. */
+body.adventure-home .home-subjects .home-choice:has(:checked){border-color:#185ba0;background:linear-gradient(0deg,#185ba00b,#185ba00b),var(--tile-surface);box-shadow:inset 0 0 0 1px #185ba0,0 3px 0 #185ba016;}
+body.adventure-home .home-subjects .home-choice:has(:checked) .home-choice-name{font-weight:650;color:#123b65;}
+body.adventure-home .home-subjects .home-choice:hover:has(:checked){border-color:#185ba0;}
+body.adventure-home .home-subjects .home-choice-icon svg{width:46px;height:46px;}
+body.adventure-home .home-mascot::before{inset:-12px -12px;background:radial-gradient(ellipse at 50% 48%,#75b4df27,transparent 65%);}
+body.adventure-home .home-mascot::after{left:24%;right:24%;bottom:7px;height:16px;background:radial-gradient(ellipse,#071b3070,transparent 70%);}
+body.adventure-home .home-mascot img{filter:drop-shadow(0 8px 5px #071e3b80) drop-shadow(0 0 8px #9edbff28);}
+body.adventure-home .home-mascot .signature-orbit{max-width:320px;opacity:.85;}
+body.adventure-home .badge-card .badge-view-all{font-size:11px;}
+@media(min-width:951px) and (max-height:849px){body.adventure-home .home-subjects .home-choice-icon svg{width:38px;height:38px;}body.adventure-home .badge-card.badge-showcase-empty .badge-showcase-footer{margin-top:5px;padding-top:5px;}}
+@media(max-width:700px){body.adventure-home .home-subjects .home-choice-icon svg{width:39px;height:39px;}}

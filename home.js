@@ -1,4 +1,4 @@
-import {signatureIcon} from './signature-icons.js?v=0.10.3';
+import {signatureIcon} from './signature-icons.js?v=0.10.4';
 /* Home-only shell polish. Reuse the original profile/logout controls and handlers. */
 (function(){
   let scheduled=false;
