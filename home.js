@@ -1,4 +1,4 @@
-import {signatureIcon} from './signature-icons.js?v=0.10.7';
+import {signatureIcon} from './signature-icons.js?v=0.10.8';
 /* Home-only shell polish. Reuse the original profile/logout controls and handlers. */
 (function(){
   let scheduled=false;
@@ -64,7 +64,7 @@ import {signatureIcon} from './signature-icons.js?v=0.10.7';
         const avatar=document.createElement('img');
         avatar.src=profile==='bian'?'assets/bian-cosmic-scout.svg':'assets/ubay-cosmic-spider-bot.svg';
         avatar.alt='';const label=document.createElement('span');label.textContent=name;
-        summary.replaceChildren(avatar,label,signatureIcon('chevron'));
+        summary.replaceChildren(avatar,label,signatureIcon('chevron-down'));
         summary.dataset.signatureProfile=profile;
       }
     }

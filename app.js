@@ -1,6 +1,7 @@
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.7';
-import {examAvailable,launchExam} from './assessment.js?v=0.10.7';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.10.7';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.10.8';
+import {controlIcon,setActionContent} from './signature-ui.js?v=0.10.8';
+import {examAvailable,launchExam} from './assessment.js?v=0.10.8';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.10.8';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
 import {createApiClient,ApiError} from './api.js';
@@ -84,7 +85,7 @@ function showProfiles(){
  const grid=element('div',{class:'profile-grid'});
  for(const profile of profiles){
   const card=button('',`profile-card ${profile.color}`,()=>chooseProfile(profile.id));
-  card.append(text('span',profile.icon,'avatar'),text('span',profile.name,'profile-name'),text('span',`Grade ${profile.grade} · ${profile.level}`,'profile-meta'),text('span',`${profile.subjects.length} mata pelajaran`,'profile-count'),text('span','Masuk →','profile-enter'));
+  card.append(text('span',profile.icon,'avatar'),text('span',profile.name,'profile-name'),text('span',`Grade ${profile.grade} · ${profile.level}`,'profile-meta'),text('span',`${profile.subjects.length} mata pelajaran`,'profile-count'),element('span',{class:'profile-enter'},[text('span','Masuk'),controlIcon('chevron','sig-icon')]));
   grid.append(card);
  }
  main.append(intro,grid,text('p','Login keluarga tetap aktif; kamu bisa berpindah profil kapan saja.','hint'));
@@ -141,6 +142,7 @@ function sidebar(profile,dashboard,signature=false){
   const activity = element('section',{class:'signature-activities'},[text('h2','Aktivitas lainnya')]);
   for(const [tile,icon] of [[reviewTile,'review'],[games,'brain'],[memory,'memory'],[rewards,'gift']]){
    tile.querySelector('.side-tile-icon').replaceChildren(signatureIcon(icon));
+   tile.append(controlIcon('chevron','sig-icon sig-tile-chevron'));
    activity.append(tile);
   }
   aside.append(activity);
@@ -197,6 +199,7 @@ function homeChoice(group, value, label, icon) {
  } else {
   card.append(text('span', label, 'home-choice-name'));
  }
+ card.append(element('span',{class:'sig-selection-mark','aria-hidden':'true'},[controlIcon('tick')]));
  return card;
 }
 
@@ -232,12 +235,12 @@ function homeContent(profile, dashboard) {
  modes.append(homeChoice('session', '5', 'Quick Practice · 5 soal'), homeChoice('session', '10', 'Practice · 10 soal'), assessment);
  sessions.append(modes);
 
- const start = element('button', {type:'submit', class:'home-start sig-button sig-button-primary', hidden:true});
+ const start = element('button', {type:'submit', class:'home-start sig-button sig-button-primary sig-play-button', hidden:true});
  const status = element('p', {class:'home-status', role:'status'});
  const review = button('', 'home-review sig-button sig-button-secondary', () => begin(true));
  review.hidden = true;
  const rules = element('details', {class:'home-rewards', hidden:true}, [
-  element('summary', {}, [signatureIcon('gift'), text('span', 'Reward sesi')]),
+  element('summary', {}, [signatureIcon('gift'), text('span', 'Reward sesi'),controlIcon('chevron-down','sig-icon sig-reward-chevron')]),
   element('div', {class:'rules-strip'})
  ]);
  const selectionSubject = text('strong', '', 'home-selection-subject');
@@ -264,12 +267,12 @@ function homeContent(profile, dashboard) {
    const count = card.querySelector('.home-choice-count').textContent;
    selectionSubject.textContent = panel.querySelector('input[name="subject"]:checked').parentElement.querySelector('.home-choice-name').textContent;
    selectionSession.textContent = `${label} · ${count}`;
-   start.textContent = `Mulai ${label}`;
+   setActionContent(start,`Mulai ${label}`,'play',{trailing:true,well:true});
   }
   rules.hidden = !hasSession;
   if (!hasSession) rules.open = false;
   review.hidden = !subject.value || !reviewCount() || session.value === 'exam';
-  review.textContent = `Review ${reviewCount()} soal`;
+  setActionContent(review,`Review ${reviewCount()} soal`,'review');
   review.title = 'Ulangi soal yang sebelumnya salah atau dilewati pada pelajaran ini';
   review.setAttribute('aria-label',`Review hingga ${reviewCount()} soal yang sebelumnya salah atau dilewati`);
   actions.hidden = start.hidden && review.hidden;
@@ -305,7 +308,7 @@ function homeContent(profile, dashboard) {
 async function startQuizFromHome(profile,dashboard,settings,startButton,status){
  const token=++viewToken;
  startButton.disabled=true;status.textContent='';
- const old=startButton.textContent;startButton.textContent='Menyiapkan…';
+ const old=[...startButton.childNodes];startButton.textContent='Menyiapkan…';startButton.setAttribute('aria-busy','true');
  try{
   const achievementBaseline=await captureAchievementBaseline(profile.id);
   if(token!==viewToken)return;
@@ -313,7 +316,7 @@ async function startQuizFromHome(profile,dashboard,settings,startButton,status){
   if(token!==viewToken)return;
   activeQuiz={profile,dashboard,settings,session,achievementBaseline,correct:0,skipped:0,locked:false,lastResult:null};
   renderQuiz();
- }catch(error){if(token!==viewToken)return;startButton.disabled=false;startButton.textContent=old;status.textContent=errorMessage(error);}
+ }catch(error){if(token!==viewToken)return;startButton.disabled=false;startButton.replaceChildren(...old);startButton.removeAttribute('aria-busy');status.textContent=errorMessage(error);}
 }
 
 function progressNode(session,answered=false){

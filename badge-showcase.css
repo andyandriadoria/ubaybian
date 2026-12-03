@@ -409,3 +409,14 @@ body.badge-gallery-open{overflow:hidden;}
 .signature-trophy.is-detail .trophy-detail-panel{grid-template-columns:minmax(120px,1fr) minmax(0,1.7fr);gap:20px;padding:22px;}
 .signature-trophy .trophy-earned{color:var(--ub-success);font-size:13px;font-weight:600;margin:14px 0 0;}
 @media(max-width:600px){.signature-trophy.is-detail{width:calc(100vw - 16px);}.signature-trophy.is-detail .trophy-detail-panel{grid-template-columns:1fr;gap:10px;padding:15px;}.signature-trophy.is-detail .trophy-body{padding:12px;}.signature-trophy .trophy-sort-wrap .sig-choice-options{left:0;right:auto;}.signature-trophy .trophy-header-back{font-size:13px;}}
+
+/* v0.10.8 — focused navigation and semantic controls. */
+.signature-trophy .trophy-header-back.sig-nav-button{padding:0;gap:10px;font-weight:500;min-height:44px;justify-content:flex-start;}
+.signature-trophy .trophy-header-back.sig-nav-button:hover{background:transparent;}
+.sig-nav-button:hover .sig-nav-well{background:#ffffff26;}
+.trophy-close .sig-icon,.celebration-close .sig-icon,.badge-gallery-close .sig-icon{width:21px;height:21px;}
+.celebration-close{display:grid;place-items:center;}
+.celebration-next{display:flex;align-items:center;justify-content:center;gap:10px;}
+.signature-trophy .trophy-earned{display:flex;align-items:center;gap:6px;}
+.signature-trophy .trophy-earned .sig-icon{width:17px;height:17px;}
+.signature-trophy .sig-choice-trigger{gap:8px;font-weight:600;}

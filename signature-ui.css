@@ -29,3 +29,26 @@
 .sig-choice-check{visibility:hidden;color:var(--ub-blue);font-weight:700;}
 .sig-choice-option[aria-checked=true] .sig-choice-check{visibility:visible;}
 @media(prefers-reduced-motion:reduce){.sig-button{transition:none;}}
+
+/* v0.10.8 · Signature controls, one SVG family. */
+.sig-icon{width:20px;height:20px;display:inline-block;flex:0 0 auto;vertical-align:middle;pointer-events:none;}
+.sig-action-label{min-width:0;}
+.sig-icon-well,.sig-nav-well{display:grid;place-items:center;flex:none;border-radius:7px;}
+.sig-icon-well{width:30px;height:30px;background:#ffffff24;}
+.sig-icon-well .sig-icon{width:19px;height:19px;}
+.sig-nav-well{width:40px;height:40px;border:1px solid #ffffff35;background:#ffffff0d;}
+.sig-nav-copy{display:grid;gap:2px;text-align:left;}
+.sig-nav-copy small{font-size:11px;line-height:1.2;font-weight:500;color:#c6dbea;}
+.sig-nav-copy strong{font-size:15px;line-height:1.25;font-weight:650;color:white;}
+.sig-button{transition:background .16s,border-color .16s,box-shadow .16s,transform .16s;}
+.sig-button:not(:disabled):active{transform:translateY(1px);}
+.sig-button[hidden]{display:none!important;}
+.sig-choice-trigger .sig-sort-mark{width:17px;height:17px;color:var(--ub-muted);}
+.sig-choice-trigger .sig-choice-chevron{width:16px;height:16px;transition:transform .16s;}
+.sig-choice-trigger[aria-expanded=true] .sig-choice-chevron{transform:rotate(180deg);}
+.sig-choice-option .sig-choice-icon{width:20px;height:20px;}
+.sig-choice-option .sig-choice-check{width:17px;height:17px;}
+.profile-enter .sig-icon{width:16px;height:16px;margin-left:3px;}
+.exam-primary,.exam-secondary{align-items:center;}
+.exam-primary .sig-icon,.exam-secondary .sig-icon{width:17px;height:17px;margin-inline:3px;}
+@media(prefers-reduced-motion:reduce){.sig-button,.sig-choice-chevron{transition:none!important;transform:none!important;}}

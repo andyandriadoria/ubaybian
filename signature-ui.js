@@ -1,17 +1,35 @@
 // Reusable accessible Signature choice menu. Options are text, never HTML.
+import {signatureIcon} from './signature-icons.js?v=0.10.8';
 let menuSerial=0;
+export function controlIcon(name,cls='sig-icon'){
+ const svg=signatureIcon(name);svg.setAttribute('class',cls);svg.setAttribute('width','20');svg.setAttribute('height','20');svg.dataset.icon=name;return svg;
+}
+export function setActionContent(button,label,icon,{trailing=false,well=false}={}){
+ const copy=document.createElement('span');copy.className='sig-action-label';copy.textContent=label;
+ const mark=controlIcon(icon);
+ let visual=mark;
+ if(well){visual=document.createElement('span');visual.className='sig-icon-well';visual.append(mark);}
+ button.replaceChildren(...(trailing?[copy,visual]:[visual,copy]));
+}
+export function setNavigationContent(button,destination){
+ const well=document.createElement('span');well.className='sig-nav-well';well.append(controlIcon('chevron-left'));
+ const copy=document.createElement('span');copy.className='sig-nav-copy';
+ const small=document.createElement('small');small.textContent='Kembali ke';
+ const strong=document.createElement('strong');strong.textContent=destination;copy.append(small,strong);
+ button.replaceChildren(well,copy);button.setAttribute('aria-label','Kembali ke '+destination);
+}
 export function createChoiceMenu({label,options,value,onChange}){
  const root=document.createElement('div');root.className='sig-choice-menu';
  const trigger=document.createElement('button');trigger.type='button';trigger.className='sig-button sig-button-secondary sig-choice-trigger';trigger.setAttribute('aria-haspopup','menu');trigger.setAttribute('aria-expanded','false');
- const caption=document.createElement('span'),chevron=document.createElement('span');chevron.textContent='⌄';chevron.setAttribute('aria-hidden','true');trigger.append(caption,chevron);
+ const caption=document.createElement('span');trigger.append(controlIcon('sort','sig-icon sig-sort-mark'),caption,controlIcon('chevron-down','sig-icon sig-choice-chevron'));
  const menu=document.createElement('div');menu.className='sig-choice-options';menu.id='signature-choice-'+(++menuSerial);menu.hidden=true;menu.setAttribute('role','menu');menu.setAttribute('aria-label',label);trigger.setAttribute('aria-controls',menu.id);
  let selected=options.some(o=>o.value===value)?value:options[0]?.value;
  const buttons=options.map(option=>{
   const button=document.createElement('button');button.type='button';button.className='sig-choice-option';button.setAttribute('role','menuitemradio');button.tabIndex=-1;
-  const icon=document.createElement('span');icon.className='sig-choice-icon';icon.textContent=option.icon||'•';icon.setAttribute('aria-hidden','true');
+  const icon=controlIcon(option.icon||'sort','sig-icon sig-choice-icon');
   const copy=document.createElement('span');copy.className='sig-choice-copy';const title=document.createElement('strong');title.textContent=option.label;copy.append(title);
   if(option.description){const desc=document.createElement('small');desc.textContent=option.description;copy.append(desc);}
-  const check=document.createElement('span');check.className='sig-choice-check';check.textContent='✓';check.setAttribute('aria-hidden','true');
+  const check=controlIcon('tick','sig-icon sig-choice-check');
   button.append(icon,copy,check);button.addEventListener('click',()=>{setValue(option.value);close(true);});menu.append(button);return button;
  });
  function sync(){const option=options.find(o=>o.value===selected);caption.textContent=option?.label||label;trigger.setAttribute('aria-label',label+': '+caption.textContent);buttons.forEach((b,i)=>b.setAttribute('aria-checked',String(options[i].value===selected)));}

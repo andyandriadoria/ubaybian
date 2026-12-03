@@ -1,7 +1,8 @@
 import {apiBase,backendEnabled} from './config.js';
 import {createApiClient,ApiError} from './api.js?v=0.5.82';
 import {findProfile} from './profiles.js';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.10.7';
+import {setActionContent} from './signature-ui.js?v=0.10.8';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.10.8';
 
 const main=document.querySelector('#main');
 const api=backendEnabled?createApiClient(apiBase):null;
@@ -170,8 +171,8 @@ function renderExam(){
  body.append(answer);
 
  const saveState=text('span',activeExam.savedAnswer?(writing?'Tersimpan · open response akan direview ✓':'Tersimpan ✓'):'Jawaban belum disimpan','exam-save-state');saveState.id='exam-save-state';
- const previous=button('← Previous','exam-secondary',()=>goToPosition(current-2));previous.disabled=current<=1;
- const next=button('Next →','exam-primary',()=>goToPosition(current));next.disabled=current>=total;
+ const previous=button('Previous','exam-secondary',()=>goToPosition(current-2));setActionContent(previous,'Previous','chevron-left');previous.disabled=current<=1;
+ const next=button('Next','exam-primary',()=>goToPosition(current));setActionContent(next,'Next','chevron',{trailing:true});next.disabled=current>=total;
  const finish=button('Finish Assessment','exam-finish-btn',()=>finishExam(false));
  const nav=el('div',{class:'exam-nav'},[el('div',{class:'exam-save-wrap'},[saveState]),el('div',{class:'exam-nav-actions'},[previous,next,finish])]);
 
@@ -287,7 +288,7 @@ function renderExamResult(result){
 
 export async function launchExam(profile,subjectId,start,status){
  if(!api||!profile)return;
- start.disabled=true;const old=start.textContent;start.textContent='Menyiapkan Assessment…';status.textContent='';
+ start.disabled=true;const old=[...start.childNodes];start.textContent='Menyiapkan Assessment…';start.setAttribute('aria-busy','true');status.textContent='';
  try{
   const baseline=await captureAchievementBaseline(profile.id);
   if(!start.isConnected)return;
@@ -295,5 +296,5 @@ export async function launchExam(profile,subjectId,start,status){
   if(!start.isConnected)return;
   activeExam=exam;achievementBaseline=baseline;
   finishing=false;renderExam();
- }catch(error){start.disabled=false;start.textContent=old;status.textContent=errorMessage(error);}
+ }catch(error){start.disabled=false;start.replaceChildren(...old);start.removeAttribute('aria-busy');status.textContent=errorMessage(error);}
 }

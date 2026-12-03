@@ -1,5 +1,5 @@
 import { apiBase, backendEnabled } from './config.js';
-import {createChoiceMenu} from './signature-ui.js?v=0.10.7';
+import {createChoiceMenu,controlIcon,setActionContent,setNavigationContent} from './signature-ui.js?v=0.10.8';
 import { createApiClient } from './api.js?v=0.6.2';
 
 const api = backendEnabled ? createApiClient(apiBase) : null;
@@ -204,13 +204,13 @@ export function showAchievementCelebration(items,{anchor=null,before=[]}={}){
  const kicker=node('p','celebration-kicker'),art=node('div','celebration-art'),title=node('h2','');title.id='celebration-title';
  const rarity=node('p','celebration-rarity'),description=node('p','celebration-description'),counter=node('p','celebration-counter');
  const next=node('button','celebration-next');next.type='button';
- const close=node('button','celebration-close','×');close.type='button';close.setAttribute('aria-label','Tutup perayaan');
+ const close=node('button','celebration-close');close.append(controlIcon('close'));close.type='button';close.setAttribute('aria-label','Tutup perayaan');
  function render(){
   const item=items[index];modal.dataset.rarity=Object.hasOwn(RARITY_LABEL,item.rarity)?item.rarity:'common';
   kicker.textContent=old.has(badgeKey(item))?'BADGE NAIK TINGKAT':'BADGE BARU DIPEROLEH';art.replaceChildren(collectibleEmblem(item));
   title.textContent=displayName(item);rarity.textContent=RARITY_LABEL[item.rarity]||'';description.textContent=String(item.description||'Selamat atas pencapaianmu!');
   counter.textContent=items.length>1?(index+1)+' / '+items.length+' penghargaan':'';
-  next.textContent=index+1<items.length?'Lanjut →':'Luar biasa!';
+  setActionContent(next,index+1<items.length?'Lanjut':'Luar biasa!',index+1<items.length?'chevron':'tick',{trailing:true});
  }
  function dismiss(){if(modal.open)modal.close();}
  next.addEventListener('click',()=>{if(++index<items.length)render();else dismiss();});close.addEventListener('click',dismiss);
@@ -227,7 +227,7 @@ function openTrophyRoom(badges,id) {
   const opener=document.activeElement;
   const modal=node('dialog','signature-trophy');
   modal.setAttribute('aria-labelledby','trophy-title');
-  const close=node('button','trophy-close','×');close.type='button';close.setAttribute('aria-label','Tutup Trophy Room');
+  const close=node('button','trophy-close');close.append(controlIcon('close'));close.type='button';close.setAttribute('aria-label','Tutup Trophy Room');
   const hero=node('header','trophy-hero');
   const heroText=node('div','trophy-hero-copy');
   const name=id==='ubay'?'Ubay':id==='bian'?'Bian':'';
@@ -241,7 +241,7 @@ function openTrophyRoom(badges,id) {
     const featureCopy=node('span','trophy-feature-copy');featureCopy.append(node('span','trophy-feature-label','BADGE UNGGULAN'),node('strong','',displayName(featured)),node('span','',RARITY_LABEL[featured.rarity]||''));
     feature.append(featureArt,featureCopy);feature.addEventListener('click',()=>showDetail(featured,feature));art.append(feature);
   }else{art.append(collectibleEmblem({category:'mastery',rarity:'common'}));}
-  const back=node('button','trophy-back trophy-header-back sig-button sig-button-tertiary','← Kembali ke Trophy Room');back.type='button';back.hidden=true;back.addEventListener('click',showGrid);
+  const back=node('button','trophy-back trophy-header-back sig-button sig-button-tertiary sig-nav-button');setNavigationContent(back,'Trophy Room');back.type='button';back.hidden=true;back.addEventListener('click',showGrid);
   hero.append(heroText,art,back,close);
   const metrics=node('div','trophy-metrics');
   const categories=[...CATEGORY_ORDER,...new Set(badges.map(b=>b.category||'other').filter(c=>!CATEGORY_ORDER.includes(c)))];
@@ -255,7 +255,7 @@ function openTrophyRoom(badges,id) {
   const filters=node('div','trophy-filters');filters.setAttribute('role','group');filters.setAttribute('aria-label','Filter kategori badge');
   const count=node('span','trophy-count');count.setAttribute('aria-live','polite');
   const sortWrap=node('div','trophy-sort-wrap');
-  const sort=createChoiceMenu({label:'Urutkan badge',value:'rarity',options:[{value:'rarity',label:'Rarity tertinggi',icon:'◇',description:'Penghargaan paling langka'},{value:'newest',label:'Terbaru',icon:'◷',description:'Pencapaian terbaru'},{value:'name',label:'Nama A–Z',icon:'A',description:'Urutan alfabetis'}],onChange:render});
+  const sort=createChoiceMenu({label:'Urutkan badge',value:'rarity',options:[{value:'rarity',label:'Rarity tertinggi',icon:'gem',description:'Penghargaan paling langka'},{value:'newest',label:'Terbaru',icon:'clock',description:'Pencapaian terbaru'},{value:'name',label:'Nama A–Z',icon:'alphabet',description:'Urutan alfabetis'}],onChange:render});
   sortWrap.append(count,sort.element);controls.append(filters,sortWrap);
   modal.addEventListener('pointerdown',e=>{if(!sort.element.contains(e.target))sort.close();});
   const body=node('div','trophy-body');
@@ -287,7 +287,7 @@ function openTrophyRoom(badges,id) {
     const dates=node('dl','trophy-dates');
     for(const [label,value] of [['Diperoleh',item.unlockedAt],['Ditingkatkan',Number(item.upgradedAt)>Number(item.unlockedAt)?item.upgradedAt:null]]){const time=Number(value);if(Number.isFinite(time)&&time>0&&time<=8640000000000000){dates.append(node('dt','',label),node('dd','',new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'}).format(new Date(time))));}}
     if(dates.childElementCount)copy.append(dates);
-    copy.append(node('p','trophy-earned','✓ Penghargaan diperoleh'));
+    const earned=node('p','trophy-earned');earned.append(controlIcon('check'),node('span','','Penghargaan diperoleh'));copy.append(earned);
     panel.append(emblem,copy);detail.append(panel);body.scrollTop=0;back.focus();
   }
   function render(){
@@ -343,7 +343,7 @@ function openGallery(badges, id) {
   title.id = 'badge-gallery-title';
   headingCopy.append(kicker, title, node('p', '', `${badges.length} badge sudah terbuka untuk ${id === 'ubay' ? 'Ubay' : id === 'bian' ? 'Bian' : 'profil ini'}.`));
   heading.append(icon, headingCopy);
-  const close = node('button', 'badge-gallery-close', '×');
+  const close = node('button', 'badge-gallery-close');close.append(controlIcon('close'));
   close.type = 'button';
   close.setAttribute('aria-label', 'Tutup koleksi badge');
   top.append(heading, close);

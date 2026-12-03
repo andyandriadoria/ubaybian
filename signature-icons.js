@@ -24,7 +24,17 @@ const glyphs={
  coin:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 9v6"/>',
  award:'<circle cx="12" cy="9" r="6"/><path d="m8 14-2 7 6-3 6 3-2-7"/>',
  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
- chevron:'<path d="m9 6 6 6-6 6"/>'
+ chevron:'<path d="m9 6 6 6-6 6"/>',
+ 'chevron-left':'<path d="m15 6-6 6 6 6"/>',
+ 'chevron-down':'<path d="m6 9 6 6 6-6"/>',
+ play:'<path d="M8 5.8q-1-.6-1 .6v11.2q0 1.2 1 .6l10-5.6q1-.6 0-1.2Z" fill="currentColor" stroke="none"/>',
+ close:'<path d="m6 6 12 12M18 6 6 18"/>',
+ tick:'<path d="m5 12 4 4 10-10"/>',
+ gem:'<path d="m3 8 4-5h10l4 5-9 13zM3 8h18M7 3l5 18 5-18"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ alphabet:'<path d="M3 11 6 3l3 8M4 8h4M3 14h6l-6 7h6M17 4v16m-4-4 4 4 4-4"/>',
+ sort:'<path d="M4 5h16M4 10h12M4 15h8M4 20h4"/>',
+ logout:'<path d="M10 4H4v16h6m-1-8h12m-4-4 4 4-4 4"/>'
 };
 function svg(viewBox,markup,outline=false){
  const node=document.createElementNS(ns,'svg');

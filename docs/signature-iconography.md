@@ -1,0 +1,3 @@
+# v0.10.8 — Signature Iconography & Interaction Design
+
+Shared signature-icons.js uses 24-unit SVG, 1.8 stroke and rounded joins. signature-ui.js exports controlIcon, setActionContent and setNavigationContent. Home replaces start arrow, Review, reward and profile dropdown, selected marks and sidebar chevrons with SVG; primary play uses a translucent icon well. Trophy Room uses semantic sort icons, compact navigation and SVG close/earned marks. Celebration and Assessment Previous/Next use the same family. Loading failures restore original DOM children. Existing reward, review and exam routing unchanged. Legacy screens are not fully migrated. Reduced motion and focus indicators retained.
