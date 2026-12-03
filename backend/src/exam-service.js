@@ -13,6 +13,7 @@ import { publicExamBlueprint } from './exam-blueprints.js';
 import {
   assessmentDefinitionForBlueprint,
   publicAssessmentDefinition,
+  listAssessmentDefinitions,
   resolveAssessmentDefinition,
 } from './assessment/registry.js';
 import { selectAssessmentQuestions } from './assessment/selectors.js';
@@ -184,7 +185,25 @@ async function persistAssessmentSession(env, values, questionStatements) {
 }
 
 export async function startExam(env, familyId, profile, subjectId, requestedBlueprintId = '') {
-  const { definition, blueprint } = resolveAssessmentDefinition(profile.slug, subjectId, requestedBlueprintId);
+  const available = await loadQuestionBank(env, profile.slug, subjectId);
+  const finalDefinition = !requestedBlueprintId && listAssessmentDefinitions({ profileSlug: profile.slug })
+    .find(item => item.subjectId === subjectId && item.assessmentType === 'final');
+  const finalActive = finalDefinition && available.some(q => {
+    if (String(q.semester) !== String(finalDefinition.semester)) return false;
+    const codes = profile.slug === 'bian'
+      ? { science: 'SCI', paibp: 'PAIBP', pancasila: 'PAN', 'bahasa-indonesia': 'BI' }
+      : { science: 'SCI', pancasila: 'PANC', informatika: 'INF' };
+    const code = codes[subjectId];
+    if (profile.slug === 'bian') {
+      const match = /^BIAN-G2-([A-Z]+)-FINAL-(\d{3})$/.exec(q.id);
+      return match && match[1] === code && Number(match[2]) >= 1
+        && Number(match[2]) <= (subjectId === 'science' ? 132 : 90);
+    }
+    const match = /^UBAID-G7-([A-Z]+)-(\d{4})$/.exec(q.id);
+    return match && match[1] === code && Number(match[2]) >= 121 && Number(match[2]) <= 220;
+  });
+  const blueprintId = finalActive ? finalDefinition.blueprintId : requestedBlueprintId;
+  const { definition, blueprint } = resolveAssessmentDefinition(profile.slug, subjectId, blueprintId);
   if (Number(profile.grade) !== Number(definition.grade)) {
     throw new HttpError(
       409,
@@ -193,7 +212,6 @@ export async function startExam(env, familyId, profile, subjectId, requestedBlue
     );
   }
 
-  const available = await loadQuestionBank(env, profile.slug, subjectId);
   const selected = selectAssessmentQuestions(available, definition, blueprint).map(questionForSnapshot);
 
   const sessionId = randomToken(24);

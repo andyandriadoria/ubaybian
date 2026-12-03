@@ -57,9 +57,7 @@ function setSessionOptions(panel){
   el('option',{value:'10',text:'📚 Practice'}),
  );
  if(examAvailable(profile,subject.value)){
-  const hasFinal=(profile.id==='ubay'&&['science','pancasila','informatika'].includes(subject.value))||(profile.id==='bian'&&['science','bahasa-indonesia','pancasila','paibp'].includes(subject.value));
-  session.append(el('option',{value:'exam',text:hasFinal?'📝 Midterm Assessment':'📝 Assessment'}));
-  if(hasFinal)session.append(el('option',{value:'exam-final',text:'📝 Final Assessment S1'}));
+  session.append(el('option',{value:'exam',text:'📝 Assessment'}));
  }
  if([...session.options].some((option)=>option.value===previous))session.value=previous;
  else session.value=profile.id==='bian'?'5':'10';
@@ -68,7 +66,7 @@ function setSessionOptions(panel){
  const sessionLabel=session.closest('label')?.querySelector('.control-label');if(sessionLabel)sessionLabel.textContent='Session';
 
  const sync=()=>{
-  const isExam=['exam','exam-final'].includes(session.value);
+  const isExam=session.value==='exam';
   start.textContent=isExam?'Mulai Assessment 📝':'Mulai Latihan ⚡';
   start.classList.toggle('exam-start-btn',isExam);
   start.title=isExam?'Mulai Assessment':'Mulai sesi belajar';
@@ -352,16 +350,16 @@ document.addEventListener('click',(event)=>{
  if(start){
   const panel=start.closest('.controls-panel');
   const session=panel?.querySelector('#question-count');
-  if(['exam','exam-final'].includes(session?.value)){
+  if(session?.value==='exam'){
    event.preventDefault();event.stopImmediatePropagation();
    const profile=currentProfile();const subject=panel.querySelector('#subject-select');const status=panel.querySelector('.start-status');
-   launchExam(profile,subject?.value||'',start,status,session.value==='exam-final'?(profile?.id==='bian'&&subject?.value==='paibp'?'bian-paibp-final-s1-2026':profile?.id==='bian'&&subject?.value==='pancasila'?'bian-pancasila-final-s1-2026':profile?.id==='bian'&&subject?.value==='bahasa-indonesia'?'bian-bahasa-indonesia-final-s1-2026':profile?.id==='ubay'&&subject?.value==='informatika'?'ubay-informatika-final-s1-2026':profile?.id==='ubay'&&subject?.value==='pancasila'?'ubay-pancasila-final-s1-2026':profile?.id==='ubay'?'ubay-science-final-s1-2026':'bian-science-final-s1-2026'):'');
+   launchExam(profile,subject?.value||'',start,status);
   }
  }
  const review=event.target.closest('.review-btn');
  if(review){
   const session=review.closest('.controls-panel')?.querySelector('#question-count');
-  if(['exam','exam-final'].includes(session?.value))session.value='5';
+  if(session?.value==='exam')session.value='5';
  }
 },true);
 
