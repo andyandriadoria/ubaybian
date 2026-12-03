@@ -134,7 +134,15 @@ function homeChoice(group, value, label, icon) {
  const radio = element('input', {type:'radio', name:group, value});
  const card = element('label', {class:'home-choice'}, [radio]);
  if (icon) card.append(element('span', {class:'home-choice-icon', 'aria-hidden':'true', text:icon}));
- card.append(text('span', label));
+ if (group === 'session') {
+  const [name, count] = label.split(' · ');
+  card.append(text('span', name, 'home-choice-name'));
+  if (count) card.append(text('span', count, 'home-choice-count'));
+  const description = value === 'exam' ? 'Uji pemahaman' : value === '5' ? 'Latihan singkat' : 'Perdalam materi';
+  card.append(text('span', description, 'home-choice-description'));
+ } else {
+  card.append(text('span', label, 'home-choice-name'));
+ }
  return card;
 }
 
@@ -151,11 +159,14 @@ function homeContent(profile, dashboard) {
  const panel = element('form', {class:'home-setup'});
  const subjects = element('fieldset', {}, [text('legend', 'Pilih pelajaran')]);
  const cards = element('div', {class:'home-subjects'});
- for (const [id, name, icon] of profile.subjects) cards.append(homeChoice('subject', id, name, icon));
+ for (const [id, name, icon] of profile.subjects) {
+  const label = /^(PAI|PAIBP)$/.test(name) ? name : name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  cards.append(homeChoice('subject', id, label, icon));
+ }
  subjects.append(cards);
  const sessions = element('fieldset', {hidden:true}, [text('legend', 'Pilih sesi')]);
  const modes = element('div', {class:'home-modes'});
- const assessment = homeChoice('session', 'exam', 'Assessment');
+ const assessment = homeChoice('session', 'exam', 'Assessment · 30 soal');
  modes.append(homeChoice('session', '5', 'Quick Practice · 5 soal'), homeChoice('session', '10', 'Practice · 10 soal'), assessment);
  sessions.append(modes);
 
@@ -176,7 +187,7 @@ function homeContent(profile, dashboard) {
   const hasSession = Boolean(session.value);
   start.hidden = !hasSession;
   if (hasSession) {
-   const label = panel.querySelector('input[name="session"]:checked').parentElement.textContent.split(' · ')[0];
+   const label = panel.querySelector('input[name="session"]:checked').parentElement.querySelector('.home-choice-name').textContent;
    start.textContent = `Mulai ${label}`;
   }
   rules.hidden = !hasSession;

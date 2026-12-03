@@ -3,7 +3,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.9.4';
+  const VERSION = '0.9.5';
   const CHANNEL = 'family';
   const LABEL = `v${VERSION} · ${CHANNEL}`;
 
