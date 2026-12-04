@@ -20,6 +20,11 @@ export function historyGroups(rows,filter='all',limit=Infinity){
  for(const r of sorted.slice(0,limit)){const d=timestamp(r.completedAt),label=d?historyDate.format(d):'Tanggal belum tersedia';if(!groups.has(label))groups.set(label,[]);groups.get(label).push(r);}
  return {groups:[...groups].map(([label,rows])=>({label,rows})),total:sorted.length,shown:Math.min(sorted.length,limit)};
 }
+export function academicDetailModel(model){
+ const practice=historyGroups(model.rows,'practice').total;
+ const assessment=historyGroups(model.rows,'assessment').total;
+ return {sessions:model.rows.length,practice,assessment,other:model.rows.length-practice-assessment,finals:model.finals.length,temporary:model.pending,unclassified:model.rows.length-model.finals.length-model.pending,average:model.average,best:model.best,bestRow:model.bestRow,review:model.review};
+}
 export function historyScoreStatus(row){if(row.score===null)return 'Nilai belum tersedia';if(row.temporary||row.scoreStatus==='auto')return 'Nilai sementara';if(row.scoreStatus&&row.scoreStatus!=='final')return 'Status belum diketahui';return 'Nilai final';}
 const names={'bahasa-indonesia':'Bahasa Indonesia','global-citizenship':'Global Citizenship',math:'Math',science:'Science',english:'English',informatika:'Informatika',pancasila:'Pancasila',pai:'PAI',paibp:'PAIBP'};
 const subject=(profile,id)=>names[id]||profile.subjects.find(s=>s[0]===id)?.[1]||id||'Pelajaran';
@@ -104,7 +109,33 @@ export function renderSignatureReport(profile,dashboard){
  for(const [id,label] of [['all','Semua sesi'],['practice','Practice'],['assessment','Assessment']]){const b=btn(label,'sr-filter',()=>{historyFilter=id;historyLimit=5;draw();});b.dataset.value=id;filters.append(b);}
  footer.append(count,more);p.append(filters,list,footer);draw();content.append(p);
  }
- function detail(){const p=panel('Detail hasil belajar');p.append(el('p','sr-note','Ringkasan dari maksimal 10 sesi terakhir.'));for(const [label,value] of [['Sesi tercatat di rapor',m.rows.length],['Sesi dengan nilai final',m.finals.length],['Rata-rata nilai final',m.average===null?'—':m.average+' / 100'],['Nilai final terbaik',m.best===null?'—':m.best+' / 100'],['Sesi dengan nilai sementara',m.pending],['Soal di Review',m.review??'—']]){const row=el('div','sr-detail-row');row.append(el('span','',label),el('strong','',String(value)));p.append(row);}p.append(el('p','sr-explainer','Nilai sementara berasal dari soal yang dinilai otomatis. Nilai final dapat berbeda setelah jawaban yang perlu diperiksa selesai dinilai. Rata-rata hanya menghitung nilai final yang tersedia.'));content.append(p);}
+ function detail(){
+ const d=academicDetailModel(m),wrap=el('div','sr-academic');
+ const intro=el('header','sr-academic-intro');intro.append(el('h2','','Detail hasil belajar'),el('p','','Ringkasan dari maksimal 10 sesi terakhir di rapor.'));wrap.append(intro);
+ const grid=el('div','sr-academic-grid');
+ function academicCard(title,icon,tone,label,value,unit,note){
+  const card=el('section','sr-panel sr-academic-card');card.dataset.tone=tone;
+  const head=el('div','sr-academic-heading'),mark=el('span','sr-academic-icon');mark.append(controlIcon(icon));head.append(mark,el('h3','',title));
+  const focus=el('div','sr-academic-focus'),number=el('div','sr-academic-number');number.append(el('strong','',value==null?'—':String(value)));if(value!=null)number.append(el('span','sr-unit',unit));focus.append(el('p','sr-academic-label',label),number,el('small','',note));
+  const list=el('dl','sr-academic-list');card.append(head,focus,list);grid.append(card);
+  return list;
+ }
+ function line(list,label,value,tone='',note=''){const row=el('div','sr-academic-line'),term=el('dt','',label),val=el('dd',tone? 'sr-academic-'+tone:'',value==null?'—':String(value));if(note)val.append(el('small','',note));row.append(term,val);list.append(row);}
+ const scores=academicCard('Ringkasan nilai','report','blue','Rata-rata nilai final',d.average,'/100',d.finals?'Dari '+d.finals+' sesi dengan nilai final':'Belum ada nilai final');
+ line(scores,'Nilai final terbaik',d.best,'',d.bestRow?subject(profile,d.bestRow.subjectId):'');
+ line(scores,'Sesi dengan nilai final',d.finals);
+ line(scores,'Sesi dengan nilai sementara',d.temporary,'temporary');
+ if(d.unclassified)line(scores,'Sesi tanpa nilai final atau sementara',d.unclassified);
+ const activity=academicCard('Aktivitas belajar','book','mint','Sesi terakhir di rapor',d.sessions,'sesi',d.sessions?'Practice dan Assessment yang tercatat.':'Belum ada sesi belajar di rapor.');
+ line(activity,'Practice',d.practice);line(activity,'Assessment',d.assessment);if(d.other)line(activity,'Sesi lainnya',d.other);
+ line(activity,'Soal di Review',d.review,'',d.review===null?'Jumlah belum tersedia':'Jumlah seluruh soal yang perlu diulang');
+ wrap.append(grid);
+ const info=el('section','sr-academic-info'),icon=el('span','sr-academic-info-icon'),words=el('div');icon.append(controlIcon('info'));
+ words.append(el('h3','','Bagaimana nilai dihitung?'),el('p','','Rata-rata dan nilai terbaik hanya dihitung dari nilai final. Nilai sementara Assessment berasal dari soal yang dinilai otomatis dan dapat berubah setelah pemeriksaan jawaban selesai.'));
+ info.append(icon,words);wrap.append(info);
+ const scope=el('p','sr-academic-scope','Riwayat Practice juga mencakup Quick Practice yang tercatat sebagai Practice. Jumlah soal di Review tidak dibatasi 10 sesi terakhir.');wrap.append(scope);
+ content.append(wrap);
+ }
  function render(){nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===current)));content.replaceChildren();if(current==='overview')overview();else if(current==='history')history();else detail();}
  for(const [id,label] of labels){const b=btn(label,'sr-tab',()=>{current=id;render();});b.dataset.tab=id;nav.append(b);}render();return root;
 }

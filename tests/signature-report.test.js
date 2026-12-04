@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {reportModel,chartRows,historyGroups,historyScoreStatus} from '../signature-report.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {reportModel,chartRows,historyGroups,historyScoreStatus,academicDetailModel} from '../signature-report.js';
 test('separates temporary scores, preserves zero and excludes null',()=>{const m=reportModel({report:[{score:80,scoreStatus:'final'},{score:90,scoreStatus:'auto'},{score:0,scoreStatus:'final'},{score:null,scoreStatus:'final'}]});assert.equal(m.average,40);assert.equal(m.best,80);assert.equal(m.pending,1);assert.equal(m.rows.length,4);});
 test('empty and auto-only have no final score',()=>{assert.equal(reportModel({}).average,null);assert.equal(reportModel({report:[{score:100,scoreStatus:'auto'}]}).best,null);});
 test('maximum ten rows and unknown status not final',()=>{const m=reportModel({report:Array.from({length:12},()=>({score:50,scoreStatus:'pending'}))});assert.equal(m.rows.length,10);assert.equal(m.average,null);});
@@ -11,4 +11,14 @@ test('history groups by Jakarta calendar day, newest first, with accurate limits
 });
 test('history shows zero score, missing score and temporary status honestly',()=>{
  assert.equal(historyScoreStatus({score:0,scoreStatus:'final'}),'Nilai final');assert.equal(historyScoreStatus({score:0,scoreStatus:'auto'}),'Nilai sementara');assert.equal(historyScoreStatus({score:null,scoreStatus:'auto'}),'Nilai belum tersedia');assert.equal(historyScoreStatus({score:75,scoreStatus:'pending'}),'Status belum diketahui');assert.equal(historyGroups([{kind:'quick'},{kind:'review'}],'practice').total,1);
+});
+
+test('academic detail keeps score status and activity counts within report window',()=>{
+ const m=reportModel({report:[{kind:'practice',score:80,scoreStatus:'final'},{kind:'quick',score:0,scoreStatus:'final'},{kind:'assessment',score:100,scoreStatus:'auto'},{kind:'assessment',score:null,scoreStatus:'final'},{kind:'review',score:70,scoreStatus:'pending'}],stats:{reviewTotal:128}});
+ const d=academicDetailModel(m);assert.equal(d.sessions,5);assert.equal(d.practice,2);assert.equal(d.assessment,2);assert.equal(d.other,1);assert.equal(d.finals,2);assert.equal(d.temporary,1);assert.equal(d.unclassified,2);assert.equal(d.average,40);assert.equal(d.best,80);assert.equal(d.review,128);
+});
+test('academic detail preserves empty, zero, auto-only and maximum-ten states',()=>{
+ let d=academicDetailModel(reportModel({}));assert.equal(d.sessions,0);assert.equal(d.average,null);assert.equal(d.best,null);assert.equal(d.review,null);
+ d=academicDetailModel(reportModel({report:[{kind:'assessment',score:0,scoreStatus:'auto'}],stats:{reviewTotal:0}}));assert.equal(d.average,null);assert.equal(d.temporary,1);assert.equal(d.review,0);
+ d=academicDetailModel(reportModel({report:Array.from({length:12},()=>({kind:'practice',score:0,scoreStatus:'final'}))}));assert.equal(d.sessions,10);assert.equal(d.practice,10);assert.equal(d.average,0);assert.equal(d.best,0);
 });
