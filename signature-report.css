@@ -62,3 +62,40 @@ body.adventure-home:has(.signature-report) #main{max-width:1320px;padding-top:18
 @media(max-width:850px){.sr-overview{grid-template-columns:1fr}.sr-art{width:120px}.sr-art img{width:100px;height:100px}}
 @media(max-width:520px){.signature-report{gap:12px}.sr-hero{padding:16px;min-height:124px}.sr-art{width:80px}.sr-art img{width:76px;height:76px}.sr-art:before,.sr-art:after{width:82px;height:42px}.sr-metrics{gap:6px}.sr-metric{padding:9px}.sr-metric-label{font-size:12px;gap:4px;flex-wrap:wrap}.sr-metric-label svg{width:15px;height:15px}.sr-number{font-size:26px}.sr-panel{padding:13px}.sr-bars{gap:3px}.sr-bar-date{font-size:9px!important;white-space:normal}.sr-bar-value{font-size:11px}.sr-tab{padding-inline:9px}.sr-intro{font-size:13px}}
 @media(min-width:851px) and (max-height:780px){.signature-report{gap:12px}.sr-hero{min-height:120px;padding-block:12px}.sr-art img{height:100px;width:100px}.sr-panel{padding:14px}.sr-bar-track{height:110px}.sr-guide{padding-top:10px}.sr-guidance{gap:10px}}
+
+/* v0.12.1 — Simple Learning Visualization */
+
+.sr-metric{gap:7px;align-content:start;padding:16px}
+.sr-metric-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#e5eff8;color:#185b9d}
+.sr-metric-icon svg{width:21px;height:21px}
+.sr-metric:nth-child(2) .sr-metric-icon{background:#fcf0d0;color:#98701b}
+.sr-metric:nth-child(3) .sr-metric-icon{background:#e2f1eb;color:#337e6d}
+.sr-metric-value{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.sr-unit{font-size:13px;color:#53677a;font-weight:500}
+.sr-metric-progress{height:7px;border-radius:8px;overflow:hidden;background:#e5edf4;margin:3px 0}
+.sr-metric-progress span{display:block;height:100%;background:#286699;border-radius:inherit}
+.sr-metric-subject{font-size:14px;color:#886218;overflow-wrap:anywhere}
+.sr-metric-effort{font-size:14px;color:#337e6d}
+.sr-chart-hint{font-size:13px;color:#53677a;margin-top:5px!important}
+.sr-filter{min-height:44px!important}
+.sr-plot{overflow-x:auto;padding:22px 4px 5px}
+.sr-bars{min-width:calc(var(--sr-columns) * 44px);gap:6px;padding:3px}
+.signature-report .sr-bar{display:grid;grid-template-columns:1fr;gap:7px;border:0!important;background:transparent!important;color:#112e43;padding:0!important;border-radius:5px;box-shadow:none;min-width:0;text-align:center;align-items:stretch;justify-content:stretch;width:100%;transform:none}
+.sr-bar-track{height:132px}
+.sr-bar[aria-pressed=true] .sr-bar-fill{outline:2px solid #112e43;outline-offset:1px}
+.sr-bar[aria-pressed=true]:not(.sr-temporary) .sr-bar-fill{background:#347e70}
+.sr-bar[aria-pressed=true] .sr-bar-date{font-weight:700;color:#112e43}
+.sr-bar:hover .sr-bar-fill{outline:2px solid #286699;outline-offset:1px}
+.sr-legend .sr-legend-temp:before{background:repeating-linear-gradient(135deg,#e1d6f1 0,#e1d6f1 4px,#d1bfe8 4px,#d1bfe8 7px)}
+.sr-chart-detail{margin-top:15px;padding:14px;border:1px solid #e0e8ee;background:#f2f6f9;border-radius:10px;display:grid;gap:9px}
+.sr-chart-detail-row{display:flex;align-items:center;gap:12px;min-width:0}
+.sr-subject-art{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;background:white;flex:none}
+.sr-subject-art svg{width:40px;height:40px}
+.sr-chart-detail-copy{display:grid;gap:3px;min-width:0;flex:1;overflow-wrap:anywhere}
+.sr-chart-detail-score{display:grid;gap:2px;text-align:right;flex:none}
+.sr-chart-detail-score strong{font-size:24px;line-height:1.1}
+.sr-chart-detail p{color:#40576a;font-size:13px}
+.sr-guide-copy{flex:1;min-width:0}
+.signature-report .sr-review-action{display:flex;align-items:center;justify-content:center;gap:9px;background:#185b9d!important;border:1px solid #185b9d!important;color:#fff!important;border-radius:9px;padding:9px 12px;width:100%;margin-top:10px;font-weight:650}
+.sr-review-action svg{width:18px;height:18px}
+@media(max-width:520px){.sr-metrics{grid-template-columns:1fr;gap:8px}.sr-metric{grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:12px}.sr-metric-icon{grid-row:1 / span 2}.sr-metric-label{grid-column:2}.sr-metric-value{grid-column:3;grid-row:1 / span 2;justify-content:end}.sr-metric small{grid-column:2 / -1}.sr-metric-progress,.sr-metric-subject,.sr-metric-effort{grid-column:2}.sr-chart-detail{padding:10px}.sr-chart-detail-row{gap:7px}.sr-chart-detail-score strong{font-size:20px}.sr-bar-date{font-size:10px!important}.sr-bar-track{height:115px}}
