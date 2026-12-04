@@ -5,3 +5,7 @@ Release of the v0.10.8 visual baseline. Production uses the existing family auth
 ## v0.12.5 — Signature Report Production Release
 
 Promotes the v0.12.0–v0.12.4 child-first Report: Ringkasan, Riwayat belajar, Detail nilai. Maximum 10 recent sessions; average and best use final scores only, temporary assessment scores remain separate, Review count is independent of report window. Harden malformed/missing scores and Review counts; preserve zero. Keep existing production cache/import fixes and family authentication. Frontend only; no migrations, bank edits or backend deployment. Previous production rollback commit: 90e780a158b4ea579bb64c93ed24f7f4d499a974. Authenticated student-account smoke test must be performed without altering learning records.
+
+## v0.13.0 — Signature Robot Lab
+
+Standalone Signature shell, existing six robot forms, read-only XP progress and evolution collection, child-friendly Indonesian labels, responsive layouts and Home CTA. Existing backend and thresholds unchanged. Legacy Robot Lab mutation scripts are no longer loaded; their files are retained for maintenance history. No student records or bank changes. Production rollback baseline: 5804c391ddc411963e585b33b46c06ef2132cf84.

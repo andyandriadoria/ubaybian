@@ -1,3 +1,4 @@
+import {renderRobotLab} from './robot-lab.js?v=0.13.0';
 import {renderSignatureReport} from './signature-report.js?v=0.12.5';
 import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.4';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
@@ -20,14 +21,6 @@ const api=backendEnabled?createApiClient(apiBase):null;
 let viewToken=0;
 let activeQuiz=null;
 
-const LEVELS=[
- {level:1,minXp:0,title:'Rookie Bot',emoji:'🤖'},
- {level:2,minXp:100,title:'Curious Bot',emoji:'🔎'},
- {level:3,minXp:300,title:'Smart Explorer',emoji:'🧠'},
- {level:4,minXp:700,title:'Knowledge Ranger',emoji:'🚀'},
- {level:5,minXp:1500,title:'Brain Commander',emoji:'⚡'},
- {level:6,minXp:3000,title:'UbayBian Legend',emoji:'🌟'},
-];
 
 function preference(value){
  try{if(value===undefined)return localStorage.getItem(preferenceKey);if(value===null)localStorage.removeItem(preferenceKey);else localStorage.setItem(preferenceKey,value);}catch{/* Storage preference is optional. */}
@@ -529,19 +522,14 @@ function showResult(state,summary){
 
 function reportContent(profile,dashboard){return renderSignatureReport(profile,dashboard);}
 
-function robotContent(profile,dashboard){
- const stats=dashboard.stats;const level=stats.level;const card=element('section',{class:'robotlab-card'},[text('h2','🤖 Robot Lab'),text('p','XP menaikkan level robot. Level tidak pernah turun.'),text('div',level.emoji,'robotlab-robot-emoji'),text('div',`Lv. ${level.level} — ${level.title}`,'robotlab-level-title')]);
- const label=level.nextXp?`${formatNumber(stats.xp)} / ${formatNumber(level.nextXp)} XP`:`${formatNumber(stats.xp)} XP · Max level`;
- card.append(element('div',{class:'robotlab-xpbar'},[element('div',{class:'robotlab-xpbar-label'},[text('span',label),text('span',level.nextXp?`Next: ${level.nextXp} XP`:'Legend!')]),element('div',{class:'robotlab-xpbar-track'},[element('span',{class:'robotlab-xpbar-fill',style:`width:${level.progressPercent}%`})])]),element('div',{class:'robotlab-stats'},[element('div',{class:'robotlab-stat'},[text('strong',formatNumber(stats.xp),'stat-number'),text('span','Total XP','stat-label')]),element('div',{class:'robotlab-stat'},[text('strong',String(stats.totalSessions),'stat-number'),text('span','Sesi','stat-label')]),element('div',{class:'robotlab-stat'},[text('strong',String(stats.perfectSessions),'stat-number'),text('span','Perfect','stat-label')])]));
- const list=element('div',{class:'robotlab-upgrade-list'});for(const item of LEVELS){const unlocked=stats.xp>=item.minXp;list.append(element('div',{class:`robotlab-upgrade-item ${unlocked?'':'upgrade-locked'}`},[text('span',item.emoji,'upgrade-icon'),element('div',{class:'upgrade-info'},[text('div',`Lv. ${item.level} — ${item.title}`,'upgrade-name'),text('div',unlocked?'Unlocked ✔':`Locked — ${item.minXp} XP needed`,'upgrade-status')]) ]));}card.append(text('h3','Robot upgrades','robotlab-upgrade-title'),list);return card;
-}
+function robotContent(profile,dashboard){return renderRobotLab(profile,dashboard);}
 
 async function loadDashboardPage(profile,page,force=false){
  const token=++viewToken;setTopbar(profile,page);preference(profile.id);main.replaceChildren(loadingCard());
  try{
   const dashboard=await api.dashboard(profile.id);if(token!==viewToken)return;
   const content=page==='report'?reportContent(profile,dashboard):page==='robot'?robotContent(profile,dashboard):homeContent(profile,dashboard);
-  main.replaceChildren(page==='report'?content:learningLayout(profile,dashboard,content));
+  main.replaceChildren(page==='report'||page==='robot'?content:learningLayout(profile,dashboard,content));
  }catch(error){if(token!==viewToken)return;main.replaceChildren(element('section',{class:'loading-card error-state'},[text('span','🛠️','loading-icon'),text('strong','Ruang belajar belum bisa dibuka'),text('p',errorMessage(error))]));}
 }
 function renderHome(profile){const hash=`#/${profile.id}/home`;if(location.hash===hash)render();else location.hash=hash;}
