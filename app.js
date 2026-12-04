@@ -1,4 +1,4 @@
-import {renderSignatureReport} from './signature-report.js?v=0.12.1';
+import {renderSignatureReport} from './signature-report.js?v=0.12.2';
 import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.4';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
 import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.11.6';

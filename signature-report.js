@@ -10,6 +10,17 @@ export function reportModel(dashboard={}){
 }
 export function chartRows(model,filter='all'){return (filter==='final'?model.finals:model.rows.filter(r=>r.temporary||model.finals.includes(r))).filter(r=>r.score!==null).slice().reverse();}
 const date=(value,time=false)=>{if(value==null||value==='')return '—';const d=new Date(value);return Number.isNaN(d.getTime())?'—':new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',...(time?{hour:'2-digit',minute:'2-digit'}:{}),timeZone:'Asia/Jakarta'}).format(d);};
+const historyDate=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'});
+const historyTime=new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
+const timestamp=value=>{if(value==null||value==='')return null;const d=new Date(value);return Number.isFinite(d.getTime())?d:null;};
+export function historyGroups(rows,filter='all',limit=Infinity){
+ const matches=(Array.isArray(rows)?rows:[]).filter(r=>filter==='all'||r.kind===filter||(filter==='practice'&&['quick','quick-practice','quick_practice'].includes(r.kind)));
+ const sorted=matches.slice().sort((a,b)=>(timestamp(b.completedAt)?.getTime()??-Infinity)-(timestamp(a.completedAt)?.getTime()??-Infinity));
+ const groups=new Map();
+ for(const r of sorted.slice(0,limit)){const d=timestamp(r.completedAt),label=d?historyDate.format(d):'Tanggal belum tersedia';if(!groups.has(label))groups.set(label,[]);groups.get(label).push(r);}
+ return {groups:[...groups].map(([label,rows])=>({label,rows})),total:sorted.length,shown:Math.min(sorted.length,limit)};
+}
+export function historyScoreStatus(row){if(row.score===null)return 'Nilai belum tersedia';if(row.temporary||row.scoreStatus==='auto')return 'Nilai sementara';if(row.scoreStatus&&row.scoreStatus!=='final')return 'Status belum diketahui';return 'Nilai final';}
 const names={'bahasa-indonesia':'Bahasa Indonesia','global-citizenship':'Global Citizenship',math:'Math',science:'Science',english:'English',informatika:'Informatika',pancasila:'Pancasila',pai:'PAI',paibp:'PAIBP'};
 const subject=(profile,id)=>names[id]||profile.subjects.find(s=>s[0]===id)?.[1]||id||'Pelajaran';
 const kind=r=>r.kind==='assessment'?'Assessment':r.kind==='quick'||r.kind==='quick-practice'||r.kind==='quick_practice'?'Quick Practice':r.kind==='practice'?'Practice':r.kind==='review'?'Review':'Sesi belajar';
@@ -24,7 +35,7 @@ export function renderSignatureReport(profile,dashboard){
  copy.append(el('p','sr-kicker','PERJALANAN BELAJARKU'),heading,el('p','sr-intro','Setiap latihan membantumu menjadi lebih baik.'),el('p','sr-profile','Grade '+profile.grade+' · '+profile.level));
  const art=el('div','sr-art'),img=el('img');img.src=profile.id==='bian'?'assets/bian-cosmic-scout.svg':'assets/ubay-cosmic-spider-bot.svg';img.alt='';art.append(img);hero.append(copy,art);root.append(hero);
  const nav=el('nav','sr-tabs');nav.setAttribute('aria-label','Bagian rapor');const content=el('div','sr-content');root.append(nav,content);
- const labels=[['overview','Ringkasan'],['history','Riwayat belajar'],['detail','Detail nilai']];let current='overview',filter='all',selected=null;
+ const labels=[['overview','Ringkasan'],['history','Riwayat belajar'],['detail','Detail nilai']];let current='overview',filter='all',selected=null,historyFilter='all',historyLimit=5;
  const empty=()=>el('p','sr-empty','Belum ada sesi belajar dalam rapor ini. Yuk, mulai latihan!');
  function chart(){
  const p=panel('Perkembangan nilaiku','sr-chart');p.append(el('p','sr-chart-hint','Pilih batang grafik untuk melihat hasil belajarmu.'));
@@ -63,7 +74,36 @@ export function renderSignatureReport(profile,dashboard){
  guidance.append(guide('review','Tantangan kecil hari ini',m.review===null?'Yuk, lihat soal yang bisa kamu pelajari lagi.':m.review>0?'Yuk, coba ulangi beberapa soal yang belum kamu kuasai.':'Belum ada soal yang perlu diulang. Teruskan semangatmu!',m.review===0?null:go));
  guidance.append(guide('clock','Nilai Assessment',m.pending?'Ada '+m.pending+' hasil Assessment dengan nilai sementara.':'Tidak ada nilai sementara dalam rapor ini.'));grid.append(left,guidance);content.append(grid);
  }
- function history(){const p=panel('Riwayat belajarku');p.append(el('p','sr-note','Maksimal 10 sesi terakhir yang tersedia di rapor.'));if(!m.rows.length)p.append(empty());for(const r of m.rows){const row=el('div','sr-history-row'),name=el('div','sr-history-name'),result=el('div','sr-history-score'+(r.temporary?' sr-temp-text':''));name.append(el('strong','',subject(profile,r.subjectId)),el('small','',kind(r)+' · '+date(r.completedAt,true)));result.append(el('strong','',r.score===null?'—':r.score+' / 100'),el('small','',r.temporary?'Nilai sementara':r.score===null?'Belum tersedia':r.scoreStatus&&!['final','auto'].includes(r.scoreStatus)?'Status belum diketahui':'Nilai final'));row.append(name,result);p.append(row);}content.append(p);}
+ function history(){
+ const p=panel('Riwayat belajarku','sr-history');p.append(el('p','sr-history-intro','Lihat kembali pelajaran yang sudah kamu kerjakan.'));
+ const filters=el('div','sr-history-filters');filters.setAttribute('role','group');filters.setAttribute('aria-label','Jenis sesi belajar');
+ const list=el('div','sr-history-list');const footer=el('div','sr-history-footer');const count=el('p','sr-history-count');count.setAttribute('aria-live','polite');count.setAttribute('aria-atomic','true');
+ const more=btn('','sr-history-more',()=>{historyLimit=Infinity;draw();const next=list.querySelector('[data-new-history="true"]');if(next){next.tabIndex=-1;next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'});}});more.append(el('span','','Lihat sesi lainnya'),controlIcon('chevron-down'));
+ function draw(){
+  filters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===historyFilter)));
+  list.replaceChildren();const data=historyGroups(m.rows,historyFilter,historyLimit);let index=0;
+  if(!data.total)list.append(m.rows.length?el('p','sr-empty','Belum ada sesi '+(historyFilter==='assessment'?'Assessment':'Practice')+' dalam riwayat ini.'):empty());
+  for(const group of data.groups){
+   const section=el('section','sr-history-day');const heading=el('h3','sr-history-date');heading.append(controlIcon('clock'),el('span','',group.label));section.append(heading);
+   const entries=el('ul','sr-history-entries');
+   for(const r of group.rows){
+    const row=el('li','sr-history-row');if(index++===5)row.dataset.newHistory='true';
+    const mark=el('span','sr-history-art');mark.dataset.subject=r.subjectId||'';
+    mark.append(profile.subjects.some(s=>s[0]===r.subjectId)?subjectIllustration(r.subjectId):controlIcon('book'));
+    const name=el('div','sr-history-name');name.append(el('strong','',subject(profile,r.subjectId)));
+    const meta=el('div','sr-history-meta'),session=el('span','sr-history-kind',kind(r));session.dataset.kind=r.kind||'';
+    const d=timestamp(r.completedAt);meta.append(session);if(d)meta.append(el('span','sr-history-time',historyTime.format(d)));name.append(meta);
+    const result=el('div','sr-history-score'+(r.temporary?' sr-temp-text':'')),value=el('strong','sr-history-value',r.score===null?'—':String(r.score));if(r.score!==null)value.append(el('span','sr-unit',' /100'));
+    const label=el('small','sr-history-status',historyScoreStatus(r));if(r.temporary&&r.score!==null)label.prepend(controlIcon('clock'));
+    result.append(value,label);row.append(mark,name,result);entries.append(row);
+   }section.append(entries);list.append(section);
+  }
+  count.textContent=data.total?'Menampilkan '+data.shown+' dari '+data.total+' sesi':'Tidak ada sesi yang ditampilkan.';
+  more.hidden=data.shown>=data.total;
+ }
+ for(const [id,label] of [['all','Semua sesi'],['practice','Practice'],['assessment','Assessment']]){const b=btn(label,'sr-filter',()=>{historyFilter=id;historyLimit=5;draw();});b.dataset.value=id;filters.append(b);}
+ footer.append(count,more);p.append(filters,list,footer);draw();content.append(p);
+ }
  function detail(){const p=panel('Detail hasil belajar');p.append(el('p','sr-note','Ringkasan dari maksimal 10 sesi terakhir.'));for(const [label,value] of [['Sesi tercatat di rapor',m.rows.length],['Sesi dengan nilai final',m.finals.length],['Rata-rata nilai final',m.average===null?'—':m.average+' / 100'],['Nilai final terbaik',m.best===null?'—':m.best+' / 100'],['Sesi dengan nilai sementara',m.pending],['Soal di Review',m.review??'—']]){const row=el('div','sr-detail-row');row.append(el('span','',label),el('strong','',String(value)));p.append(row);}p.append(el('p','sr-explainer','Nilai sementara berasal dari soal yang dinilai otomatis. Nilai final dapat berbeda setelah jawaban yang perlu diperiksa selesai dinilai. Rata-rata hanya menghitung nilai final yang tersedia.'));content.append(p);}
  function render(){nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===current)));content.replaceChildren();if(current==='overview')overview();else if(current==='history')history();else detail();}
  for(const [id,label] of labels){const b=btn(label,'sr-tab',()=>{current=id;render();});b.dataset.tab=id;nav.append(b);}render();return root;
