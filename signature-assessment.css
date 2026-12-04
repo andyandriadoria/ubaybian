@@ -22,3 +22,21 @@ body.signature-assessment .learn-topbar{padding-inline:max(24px,calc((100vw - 12
 
 /* Compact landscape review; long academic content may scroll naturally. */
 @media(min-width:850px) and (max-height:849px){.sa-review-screen{gap:8px;padding:12px 16px}.sa-review-number{min-height:36px}.sa-review-heading h1{font-size:24px}.sa-review-explanation{padding:10px 12px}.sa-answer-compare{padding:10px 12px}.sa-review-detail{padding-top:10px}}
+
+/* v0.11.5.1 — adaptive review grid; preserve touch targets and filtered alignment. */
+.sa-review-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.sa-review-number{min-height:44px}
+@media(min-width:960px) and (orientation:landscape){
+ .sa-review-grid{grid-template-columns:repeat(10,minmax(0,1fr))}
+}
+@media(min-width:1200px){
+ .sa-review-grid{grid-template-columns:repeat(10,minmax(0,1fr))}
+}
+@media(max-width:599px){
+ .sa-review-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ .sa-result-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .sa-result-actions button{width:100%;min-height:46px;justify-content:center;white-space:normal}
+ .sa-result-actions .sig-button-primary{grid-row:1}
+}

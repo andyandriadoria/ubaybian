@@ -2,7 +2,7 @@ import {apiBase,backendEnabled} from './config.js';
 import {createApiClient,ApiError} from './api.js?v=0.5.82';
 import {createCompanion} from './learning-companion.js?v=0.11.4';
 import {findProfile,findSubject} from './profiles.js';
-import {setActionContent,controlIcon} from './signature-ui.js?v=0.11.4';
+import {setActionContent,controlIcon} from './signature-ui.js?v=0.11.5.1';
 import {subjectIllustration} from './signature-icons.js?v=0.11.4';
 import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.11.4';
 
@@ -88,7 +88,7 @@ function resultReward(reward,s){
 }
 function createReview(items,subject,goBack){
  const root=el('section',{class:'sa-review sa-review-screen','aria-label':'Review jawaban'});
- let filter='all',selected=(items.find(i=>reviewState(i)==='wrong')||items.find(i=>reviewState(i)==='pending')||items[0])?.position;
+ let filter='all',selected=(items.find(i=>reviewState(i)==='wrong')||items.find(i=>reviewState(i)==='empty')||items.find(i=>reviewState(i)==='pending')||items[0])?.position;
  const filters=[['all','Semua'],...Object.entries(reviewStates).map(([k,v])=>[k,v.label])];
  const filterBar=el('div',{class:'sa-review-filters','aria-label':'Filter status'});
  const grid=el('div',{class:'sa-review-grid','aria-label':'Nomor soal'});
@@ -116,6 +116,13 @@ function createReview(items,subject,goBack){
  const legend=el('div',{class:'sa-review-legend'},Object.entries(reviewStates).map(([id,state])=>el('span',{class:id},[controlIcon(state.icon),text('span',state.label)])));
  root.append(heading,el('div',{class:'sa-review-filter-row'},[filterBar,count]),grid,legend,detail,nav);render();return root;
 }
+// Prioritize actionable learning, not the numeric score or ungraded writing.
+export function resultActionPriority(summary, itemCount){
+ if(!itemCount)return {reviewPrimary:false,reviewLabel:'Review jawaban'};
+ const needsStudy=Number(summary.wrong)>0||Number(summary.unanswered)>0;
+ const pending=Number(summary.reviewPending)>0;
+ return {reviewPrimary:needsStudy||pending,reviewLabel:needsStudy?'Pelajari jawaban':'Review jawaban'};
+}
 function renderExamResult(result){
  const s=result.summary,items=[...(result.results||[])].sort((a,b)=>a.position-b.position),hasWriting=Number(s.writingTotal)>0,hasFinal=s.score!=null,score=hasFinal?s.score:s.autoScore,subject=subjectName(),profile=currentProfile(),pending=Number(s.reviewPending)||0;
  const stats=[['Benar',s.correct,'correct'],['Salah',s.wrong,'wrong'],['Belum dijawab',s.unanswered,'empty'],...(hasWriting?[['Menunggu review',pending,'pending']]:[])];
@@ -127,8 +134,10 @@ function renderExamResult(result){
  const workspace=el('div',{class:'sa-result-workspace'},[card]);
  function showSummary(){workspace.replaceChildren(card);window.scrollTo(0,0);card.querySelector('.sa-open-review')?.focus({preventScroll:true});}
  function showReview(){workspace.replaceChildren(createReview(items,subject,showSummary));window.scrollTo(0,0);workspace.querySelector('.sa-review-filter')?.focus({preventScroll:true});}
- const review=button('Review jawaban',secondary,showReview,'review');review.classList.add('sa-open-review');review.disabled=!items.length;
- card.append(el('div',{class:'sa-result-actions'},[review,button('Kembali Home',primary,leaveExam,'home',{trailing:true})]));
+ const priority=resultActionPriority(s,items.length);
+ const review=button(priority.reviewLabel,priority.reviewPrimary?primary:secondary,showReview,'book',{trailing:priority.reviewPrimary});review.classList.add('sa-open-review');review.disabled=!items.length;
+ const returnHome=button('Kembali Home',priority.reviewPrimary?secondary:primary,leaveExam,'home',{trailing:!priority.reviewPrimary});
+ card.append(el('div',{class:'sa-result-actions'},priority.reviewPrimary?[returnHome,review]:[review,returnHome]));
  const home=button('Kembali Home',secondary,leaveExam,'home');main.replaceChildren(el('section',{class:'signature-learning-screen'},[topbar(home),workspace]));activeExam=null;busy=false;finishing=false;window.scrollTo(0,0);
 }
 export async function launchExam(profile,subjectId,start,status){if(!api||!profile)return;start.disabled=true;const old=[...start.childNodes];start.textContent='Menyiapkan Assessment…';start.setAttribute('aria-busy','true');status.textContent='';try{const baseline=await captureAchievementBaseline(profile.id);if(!start.isConnected)return;const exam=await api.startExam({profileId:profile.id,subjectId});if(!start.isConnected)return;activeExam=exam;achievementBaseline=baseline;answered=new Set(exam.savedAnswer?[exam.progress.current]:[]);flagged=new Set();busy=false;finishing=false;autoAttempted=false;clearInterval(examTimer);renderExam();examTimer=setInterval(tick,1000);}catch(e){start.disabled=false;start.replaceChildren(...old);start.removeAttribute('aria-busy');status.textContent=errorMessage(e);}}
