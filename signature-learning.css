@@ -223,7 +223,7 @@ body[data-profile=bian] .learn-active-workspace .learn-question-text{font-size:2
 @media(prefers-reduced-motion:reduce){.learn-companion img,.learn-companion-spark{animation:none!important;transition:none!important;transform:none!important}}
 
 /* v0.11.6 — Adaptive session canvas, readable zoom and keyboard focus. */
-body.signature-learning .signature-learning-screen{min-height:100dvh;min-width:0;overflow-wrap:anywhere}
+body.signature-learning .signature-learning-screen{min-height:0;min-width:0;overflow-wrap:anywhere}
 body.signature-learning .signature-learning-screen button{min-height:44px;touch-action:manipulation}
 body.signature-learning .signature-learning-screen :is(button,input,textarea,[tabindex]):focus-visible,body.signature-learning dialog button:focus-visible{outline:3px solid #a97619!important;outline-offset:2px;scroll-margin:16px}
 body.signature-learning .signature-learning-screen :is(button,input,textarea):focus-visible{box-shadow:0 0 0 2px #fff}
