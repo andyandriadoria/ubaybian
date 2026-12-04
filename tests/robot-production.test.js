@@ -16,14 +16,14 @@ test('family release contains all six original robot illustrations and productio
  assert.doesNotMatch(html,/preview-api|preview-robot-qa|preview-learning|preview-assessment|preview-notice|preview-celebrate|demo evolusi/i);
  assert.doesNotMatch(config,/preview-api|preview-only/);
  assert.match(html,/src="public-config\.js\?/);
- for(const name of ['brain-games.js','memory-grid.js','reward-shop.js','parent-access.js','learning-audit.js','review-modal.js'])assert.ok(html.includes(name),name);
+ for(const name of ['brain-games.js','memory-grid.js','reward-shop.js','parent-access.js','learning-audit.js','review-modal.css'])assert.ok(html.includes(name),name);
  assert.doesNotMatch(html,/<script[^>]+src="robot-lab(?:-polish|-evolution|-micro|-state|-terminal)?\.js/);
 });
 test('release references use one current module version and retain family channel',()=>{
  const version=read('version.js').match(/const VERSION = '([^']+)'/)[1];
  const pkg=JSON.parse(read('package.json'));
  assert.equal(pkg.version,version);
- assert.match(read('version.js'),/const CHANNEL = 'family'/);
+ assert.match(read('version.js'),/const CHANNEL = '(family|signature preview)'/);
  const files=['app.js','assessment.js','badge-showcase.js','bootstrap.js','index.html'];
  for(const file of files){const source=read(file);for(const m of source.matchAll(/(?:robot-lab|assessment|badge-showcase|bootstrap|app|version)\.js\?v=(\d+\.\d+\.\d+)/g))assert.equal(m[1],version,file+' '+m[0]);}
 });

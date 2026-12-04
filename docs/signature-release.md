@@ -25,3 +25,7 @@ Polish card alignment, dialog accessibility and compact viewport behavior. Uncon
 ## v0.13.4 — Signature Robot Lab Production Release
 
 Promotes the reviewed v0.13.0–v0.13.3 Robot Lab to the family production channel: six original robot illustrations, compact responsive workspace, read-only detail dialogs, confirmed level-up celebration for quiz and assessment results, and maximum-level experience. Retains the full production asset inventory and existing authentication/API configuration. No preview fixtures or demo buttons, no backend deployment, no migrations, no bank changes or XP rule changes. Production regression tests assert matching backend thresholds, asset references and release wiring. Previous production rollback commit: 5804c391ddc411963e585b33b46c06ef2132cf84. Authenticated student smoke test and real session level-up verification remain manual, to avoid modifying actual learning records.
+
+## v0.14.0 — Signature Review Experience
+
+Native accessible Review selector shared by Home and Report, existing subject illustrations, separate queue total and up-to-five session count, empty/loading/error states and direct existing quiz start. No bank or queue rules changed. Preview first.

@@ -1,9 +1,9 @@
-import {renderRobotLab} from './robot-lab.js?v=0.13.4';
+import {renderRobotLab} from './robot-lab.js?v=0.14.0';
 import {renderSignatureReport} from './signature-report.js?v=0.12.5';
 import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.4';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.13.4';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.13.4';
+import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.14.0';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.14.0';
 import {createCompanion,updateCompanion} from './learning-companion.js?v=0.11.7';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
@@ -300,20 +300,27 @@ function homeContent(profile, dashboard) {
  return wrapper;
 }
 
-async function startQuizFromHome(profile,dashboard,settings,startButton,status){
+async function startQuizFromHome(profile,dashboard,settings,startButton,status,onReady=null){
  const token=++viewToken;
  startButton.disabled=true;status.textContent='';
  const old=[...startButton.childNodes];startButton.textContent='Menyiapkan…';startButton.setAttribute('aria-busy','true');
  try{
   const achievementBaseline=await captureAchievementBaseline(profile.id);
-  if(token!==viewToken)return;
+  if(token!==viewToken||!startButton.isConnected)return false;
   const session=await api.startQuiz({profileId:profile.id,...settings});
-  if(token!==viewToken)return;
+  if(token!==viewToken||!startButton.isConnected)return false;
+  onReady?.();
   activeQuiz={profile,dashboard,settings,session,achievementBaseline,correct:0,skipped:0,answerHistory:[],locked:false,lastResult:null};
-  renderQuiz();
- }catch(error){if(token!==viewToken)return;startButton.disabled=false;startButton.replaceChildren(...old);startButton.removeAttribute('aria-busy');status.textContent=errorMessage(error);}
+  renderQuiz();return true;
+ }catch(error){if(token!==viewToken)return false;startButton.disabled=false;startButton.replaceChildren(...old);startButton.removeAttribute('aria-busy');status.textContent=errorMessage(error);return false;}
 }
 
+document.addEventListener('ubaybian:start-review',event=>{
+ const d=event.detail,route=routeState();if(!d||typeof d.resolve!=='function'||route.profile?.id!==d.profileId||!['home','report'].includes(route.page)||activeQuiz||examInProgress()||!d.button?.isConnected||!findProfile(d.profileId)?.subjects.some(s=>s[0]===d.subjectId))return;
+ event.preventDefault();
+ const profile=route.profile;
+ startQuizFromHome(profile,d.dashboard,{subjectId:d.subjectId,limit:5,mode:'review'},d.button,d.status,()=>{d.onReady();history.replaceState(null,'','#/'+profile.id+'/home');}).then(d.resolve,()=>d.resolve(false));
+});
 function progressNode(session,answered=false){
  const current=Math.max(1,Number(session.progress.current)||1),total=Math.max(1,Number(session.progress.total)||1);
  const done=Math.min(total,answered?current:current-1),pct=Math.round(done/total*100);

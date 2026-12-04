@@ -3,8 +3,8 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.13.4';
-  const CHANNEL = 'family';
+  const VERSION = '0.14.0';
+  const CHANNEL = 'signature preview';
   const LABEL = `v${VERSION} · ${CHANNEL}`;
 
   const asset = (path) => {

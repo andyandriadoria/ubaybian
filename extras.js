@@ -1,3 +1,4 @@
+import {openSignatureReview} from './review-modal.js?v=0.14.0';
 import {apiBase,backendEnabled} from './config.js';
 import {findProfile} from './profiles.js';
 
@@ -36,29 +37,12 @@ function modal(title,icon='🤖'){
  activeModal={overlay,box,close,setCanClose:(fn)=>{canClose=fn;},setCleanup:(fn)=>{cleanup=fn;}};return activeModal;
 }
 
-async function openReview(profile){
- const {box}=modal('Review','🔁');const loading=status('Menyiapkan daftar soal yang perlu diulang…');box.append(loading);
- try{
-  const dashboard=await call(`/v1/dashboard/${encodeURIComponent(profile.id)}`);loading.remove();box.append(el('p','ub-modal-copy','Pilih mata pelajaran. Review hanya mengambil soal yang terakhir masih salah atau dilewati.'));
-  const list=el('div','ub-review-list');const rows=(dashboard.subjects||[]).filter((item)=>Number(item.review)>0);
-  if(!rows.length)list.append(status('Tidak ada soal Review. Semua sudah aman untuk sekarang 🎉','success'));
-  for(const row of rows){const subject=profile.subjects.find((item)=>item[0]===row.subjectId);if(!subject)continue;const item=button('','ub-review-item',()=>startReview(profile,row.subjectId));item.append(el('span','ub-review-icon',subject[2]),el('span','ub-review-name',subject[1]),el('span','ub-review-count',`${row.review} soal`));list.append(item);}box.append(list);
- }catch(error){loading.textContent=error.message;loading.classList.add('error');}
-}
-function startReview(profile,subjectId){
- if(activeModal)activeModal.close(true);const target=`#/${profile.id}/home`;if(location.hash!==target)location.hash=target;else refreshApp();let tries=0;
- const timer=setInterval(()=>{
-  tries+=1;
-  const home=document.querySelector('.home-setup');
-  if(home && document.body.dataset.profile===profile.id){
-   clearInterval(timer);
-   const subject=[...home.elements.namedItem('subject')].find((option)=>option.value===subjectId);
-   if(!subject)return;
-   subject.click();
-   const review=home.querySelector('.home-review');
-   if(!review.hidden)review.click();
-  }else if(tries>40)clearInterval(timer);
- },100);
+function openReview(profile){
+ if(activeModal)activeModal.close(true);
+ openSignatureReview(profile,{load:()=>call('/v1/dashboard/'+encodeURIComponent(profile.id)),start:args=>new Promise(resolve=>{
+  const event=new CustomEvent('ubaybian:start-review',{cancelable:true,detail:{profileId:profile.id,...args,resolve}});
+  if(document.dispatchEvent(event))resolve(false);
+ })});
 }
 
 async function openSpeedMath(profile){
