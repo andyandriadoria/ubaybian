@@ -333,3 +333,21 @@ body.signature-learning .learn-celebration-workspace .learn-celebration-card{pad
 @media(max-width:600px){body.signature-learning .learn-celebration-workspace .learn-celebration-card{padding:12px;gap:10px}.learn-result-hero{grid-template-columns:minmax(0,1fr) 94px;gap:8px;padding:13px}.learn-result-ring{width:91px}.learn-ring-copy strong{font-size:30px}.learn-ring-copy small{font-size:10px}.learn-result-course h1{font-size:20px}.learn-result-course>svg,.learn-result-course>img{width:30px;height:30px}.learn-celebration-card .learn-result-hero h2{font-size:19px}.learn-result-kicker{font-size:10px}.learn-celebration-card .learn-result-hero .result-message{font-size:13px}.learn-result-strip{grid-template-columns:repeat(5,minmax(0,1fr))}.learn-result-reward{padding:9px;gap:7px}.learn-result-reward strong{font-size:19px}.learn-result-reward>svg{width:20px;height:20px}.learn-celebration-card .result-stats small{font-size:11px}.learn-celebration-card .learn-result-companion{padding:8px}.learn-celebration-card .learn-companion-art{width:46px;height:46px}.learn-celebration-card .learn-result-companion img{width:44px;height:44px}}
 @media(max-width:340px){.learn-result-hero{grid-template-columns:1fr}.learn-result-ring{justify-self:start}}
 @media(prefers-reduced-motion:reduce){.learn-ring-fill,.learn-result-reward,.learn-result-spark{animation:none!important}}
+
+/* v0.14.1 — Review learning session. Scoped to Review only. */
+.signature-review-session .learn-session-header{background:linear-gradient(110deg,#15364e,#23574f)}
+.signature-review-session .learn-count{border:0;padding-right:0}
+.signature-review-session .learn-mode{color:#b8e3d5}
+.signature-review-session .learn-progress-track .done{background:#91d5be}
+.signature-review-session .review-phase{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:#eef5f2;color:#47665d;border-radius:8px;padding:8px 11px;font-size:12px;line-height:1.4}
+.signature-review-session .review-phase svg{width:15px;height:15px;flex:none;color:#347e70}
+.signature-review-session .review-phase strong{color:#215d4f;font-weight:700}
+.signature-review-session .review-phase[data-phase=reflect]{background:#e4f1ea}
+.signature-review-session .learn-option.review-selected:not(:disabled){background:#eaf4f0;border-color:#347e70;box-shadow:inset 0 0 0 1px #347e70}
+.signature-review-session .learn-option.review-selected .learn-option-letter{background:#347e70;color:#fff}
+.signature-review-session .learn-feedback.ready{background:#f0f5f3;color:#405c53}
+.signature-review-session .learn-feedback.wrong{background:#fff8e9;color:#805b19}
+.signature-review-session .learn-feedback:focus{outline:2px solid #347e70;outline-offset:2px;scroll-margin:16px}
+.signature-review-session .learn-check{background:#347e70!important;border-color:#347e70!important;color:#fff!important}
+.signature-review-session .learn-check:disabled{opacity:.55!important}
+@media(max-width:600px){body.signature-learning .signature-review-session .learn-session-heading{grid-template-columns:minmax(0,1fr) auto}.signature-review-session .review-phase{font-size:11px;gap:5px;padding:8px}.signature-review-session .review-phase svg{width:13px;height:13px}}

@@ -29,3 +29,7 @@ Promotes the reviewed v0.13.0–v0.13.3 Robot Lab to the family production chann
 ## v0.14.0 — Signature Review Experience
 
 Native accessible Review selector shared by Home and Report, existing subject illustrations, separate queue total and up-to-five session count, empty/loading/error states and direct existing quiz start. No bank or queue rules changed. Preview first.
+
+## v0.14.1 — Signature Review Learning Session
+
+Review-only deliberate choice confirmation, calm teal session accents, completed-question progress, focus on server-provided feedback, and supportive microcopy. Practice, Assessment, question snapshots, grading, queue selection and reward rules unchanged. Preview first.
