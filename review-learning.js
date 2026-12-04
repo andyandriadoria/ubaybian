@@ -10,3 +10,23 @@ export function reviewInstruction(type){
 export function reviewOutcome(result){
  return result?.skipped?'Soal dilewati':result?.correct?'Berhasil memperbaiki jawaban!':'Belum tepat, mari pelajari kembali.';
 }
+
+const count=v=>(typeof v==='number'||(typeof v==='string'&&v.trim()!==''))&&Number.isSafeInteger(Number(v))&&Number(v)>=0?Number(v):null;
+export function reviewRecovery(summary){
+ const total=count(summary?.total),correct=count(summary?.correct),wrong=count(summary?.wrong),skipped=count(summary?.skipped);
+ const valid=total!==null&&total>0&&correct!==null&&wrong!==null&&skipped!==null&&correct+wrong+skipped===total;
+ const raw=summary?.score,score=(typeof raw==='number'||(typeof raw==='string'&&raw.trim()!==''))&&Number.isFinite(Number(raw))&&Number(raw)>=0&&Number(raw)<=100?Number(raw):null;
+ return {total,correct:valid?correct:null,wrong:valid?wrong:null,skipped:valid?skipped:null,remaining:valid?wrong+skipped:null,score,complete:valid&&correct===total};
+}
+export function reviewAnswer(question,value){
+ if(value==null||String(value).trim()==='')return null;
+ const key=String(value),choice=question?.choices?.find(c=>String(c.id)===key);
+ return {text:choice?.text?key+'. '+choice.text:key,imageUrl:choice?.imageUrl||''};
+}
+export function reviewQueueCount(dashboard,profileId,subjectId){
+ if(dashboard?.profileId!==profileId||!Array.isArray(dashboard.subjects))return null;
+ const matching=dashboard.subjects.filter(s=>s?.subjectId===subjectId);
+ if(matching.length===1)return count(matching[0].review);
+ if(matching.length===0&&count(dashboard.stats?.reviewTotal)===0)return 0;
+ return null;
+}

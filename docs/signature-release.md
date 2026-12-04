@@ -33,3 +33,7 @@ Native accessible Review selector shared by Home and Report, existing subject il
 ## v0.14.1 — Signature Review Learning Session
 
 Review-only deliberate choice confirmation, calm teal session accents, completed-question progress, focus on server-provided feedback, and supportive microcopy. Practice, Assessment, question snapshots, grading, queue selection and reward rules unchanged. Preview first.
+
+## v0.14.2 — Review Feedback & Recovery
+
+Review-specific answer comparison and server-provided explanations, supportive reflection, recovery-first completion summary, secondary score, and a separately refreshed subject queue count. Continue Review requests a new session via the existing engine. Missing data remains unknown; successful session answers are not claims of permanent mastery. No grading, XP, queue, backend or bank changes. Preview first.
