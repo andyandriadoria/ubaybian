@@ -43,7 +43,7 @@ import {signatureIcon} from './signature-icons.js?v=0.11.4';
   }
   function enhance(){
     scheduled=false;
-    const isHome=Boolean(document.querySelector('.home-screen'));
+    const isHome=Boolean(document.querySelector('.home-screen,.signature-report'));
     document.body.classList.toggle('adventure-home',isHome);
     syncProfileMenu(isHome);
     const brand=document.querySelector('.signature-brand');

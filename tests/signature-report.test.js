@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {reportModel} from '../signature-report.js';
+test('separates temporary scores, preserves zero and excludes null',()=>{const m=reportModel({report:[{score:80,scoreStatus:'final'},{score:90,scoreStatus:'auto'},{score:0,scoreStatus:'final'},{score:null,scoreStatus:'final'}]});assert.equal(m.average,40);assert.equal(m.best,80);assert.equal(m.pending,1);assert.equal(m.rows.length,4);});
+test('empty and auto-only have no final score',()=>{assert.equal(reportModel({}).average,null);assert.equal(reportModel({report:[{score:100,scoreStatus:'auto'}]}).best,null);});
+test('maximum ten rows and unknown status not final',()=>{const m=reportModel({report:Array.from({length:12},()=>({score:50,scoreStatus:'pending'}))});assert.equal(m.rows.length,10);assert.equal(m.average,null);});
