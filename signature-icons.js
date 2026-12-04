@@ -30,6 +30,8 @@ const glyphs={
  play:'<path d="M8 5.8q-1-.6-1 .6v11.2q0 1.2 1 .6l10-5.6q1-.6 0-1.2Z" fill="currentColor" stroke="none"/>',
  close:'<path d="m6 6 12 12M18 6 6 18"/>',
  tick:'<path d="m5 12 4 4 10-10"/>',
+ skip:'<path d="m5 5 11 7-11 7zM19 5v14"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
  gem:'<path d="m3 8 4-5h10l4 5-9 13zM3 8h18M7 3l5 18 5-18"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  alphabet:'<path d="M3 11 6 3l3 8M4 8h4M3 14h6l-6 7h6M17 4v16m-4-4 4 4 4-4"/>',

@@ -23,10 +23,11 @@
     const hasLoadingTransition = Boolean(
       document.body.dataset.profile && main.querySelector('.loading-card:not(.error-state)')
     );
-    const hasAdventureShell = hasInternalScreen || hasLoadingTransition;
+    const focused = document.body.classList.contains('signature-learning');
+    const hasAdventureShell = !focused && (hasInternalScreen || hasLoadingTransition);
 
     document.body.classList.toggle('adventure-shell', hasAdventureShell);
-    document.body.classList.toggle('adventure-transition-shell', hasLoadingTransition);
+    document.body.classList.toggle('adventure-transition-shell', !focused && hasLoadingTransition);
 
     if (hasInternalScreen) classifyTiles();
   }
