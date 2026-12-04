@@ -1,7 +1,7 @@
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.2';
-import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.2';
-import {examAvailable,launchExam} from './assessment.js?v=0.11.2';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.11.2';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.3';
+import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.3';
+import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.11.3';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.11.3';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
 import {createApiClient,ApiError} from './api.js';
@@ -368,7 +368,8 @@ function learningFeedback(nodes,question,result){
   const key=String(result.correctAnswer);
   const choice=question.choices?.find(c=>String(c.id)===key);
   const answer=choice?.text?key+'. '+choice.text:key;
-  content.append(element('div',{class:'learn-correct-answer'},[text('span','Jawaban yang benar'),text('strong',answer)]));
+  const correct=element('div',{class:'learn-correct-answer'},[text('span','Jawaban yang benar'),text('strong',answer)]);
+  if(nodes.input&&kind==='wrong'){content.append(element('div',{class:'learn-answer-comparison'},[element('div',{class:'learn-own-answer'},[text('span','Jawaban kamu'),text('strong',nodes.input.value)]),correct]));}else content.append(correct);
  }
  if(result.explanation)content.append(element('div',{class:'learn-explanation'},[text('span','Pembahasan'),text('p',String(result.explanation))]));
  nodes.feedback.className='learn-feedback '+kind;
@@ -527,7 +528,7 @@ async function loadDashboardPage(profile,page,force=false){
 function renderHome(profile){const hash=`#/${profile.id}/home`;if(location.hash===hash)render();else location.hash=hash;}
 
 function render(){
- document.body.classList.remove('signature-learning');activeQuiz=null;const state=routeState();
+ document.body.classList.remove('signature-learning','signature-assessment');activeQuiz=null;const state=routeState();
  if(state.page==='profiles'){showProfiles();return;}
  loadDashboardPage(state.profile,state.page);
  document.title=`${state.profile.name} · UbayBian`;
@@ -539,7 +540,7 @@ if(navHome)navHome.addEventListener('click',()=>navTo('home'));
 if(navReport)navReport.addEventListener('click',()=>navTo('report'));
 if(navRobot)navRobot.addEventListener('click',()=>navTo('robot'));
 const brand=document.querySelector('.brand');if(brand)brand.addEventListener('click',(event)=>{event.preventDefault();const state=routeState();if(state.profile)navTo('home');else location.hash='';});
-window.addEventListener('hashchange',()=>{if(activeQuiz&&document.body.classList.contains('signature-learning')){history.replaceState(null,'',`#/${activeQuiz.profile.id}/home`);requestQuizExit();return;}render();});
-window.addEventListener('beforeunload',event=>{if(activeQuiz&&document.body.classList.contains('signature-learning')&&!activeQuiz.lastResult?.sessionComplete){event.preventDefault();event.returnValue='';}});
+window.addEventListener('hashchange',()=>{if(guardExamNavigation())return;if(activeQuiz&&document.body.classList.contains('signature-learning')){history.replaceState(null,'',`#/${activeQuiz.profile.id}/home`);requestQuizExit();return;}render();});
+window.addEventListener('beforeunload',event=>{if(examInProgress()||(activeQuiz&&document.body.classList.contains('signature-learning')&&!activeQuiz.lastResult?.sessionComplete)){event.preventDefault();event.returnValue='';}});
 if(!location.hash){const saved=findProfile(preference());if(saved)history.replaceState(null,'',`#/${saved.id}/home`);}
 render();

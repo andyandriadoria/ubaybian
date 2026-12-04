@@ -1,214 +1,70 @@
 import {apiBase,backendEnabled} from './config.js';
 import {createApiClient,ApiError} from './api.js?v=0.5.82';
-import {findProfile} from './profiles.js';
-import {setActionContent} from './signature-ui.js?v=0.11.2';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.11.2';
+import {findProfile,findSubject} from './profiles.js';
+import {setActionContent,controlIcon} from './signature-ui.js?v=0.11.3';
+import {subjectIllustration} from './signature-icons.js?v=0.11.3';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.11.3';
 
-const main=document.querySelector('#main');
-const api=backendEnabled?createApiClient(apiBase):null;
-let activeExam=null;
-let examTimer=null;
-let finishing=false;
-let achievementBaseline=null;
-
-function el(tag,attrs={},children=[]){
- const node=document.createElement(tag);
- for(const [key,value] of Object.entries(attrs)){
-  if(value===undefined||value===null)continue;
-  if(key==='class')node.className=value;
-  else if(key==='text')node.textContent=value;
-  else if(key==='hidden')node.hidden=Boolean(value);
-  else if(key==='disabled')node.disabled=Boolean(value);
-  else node.setAttribute(key,value);
- }
- for(const child of children)if(child)node.append(child);
- return node;
+const main=document.querySelector('#main'),api=backendEnabled?createApiClient(apiBase):null;
+let activeExam=null,examTimer=null,busy=false,finishing=false,achievementBaseline=null,autoAttempted=false;
+let answered=new Set(),flagged=new Set();
+function el(tag,attrs={},children=[]){const n=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(v==null)continue;if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else if(k==='disabled'||k==='hidden')n[k]=Boolean(v);else n.setAttribute(k,v);}for(const child of children)if(child)n.append(child);return n;}
+const text=(tag,value,cls)=>el(tag,{text:value,class:cls});
+function button(label,cls,handler,icon,opts){const n=el('button',{type:'button',class:cls,text:label});if(icon)setActionContent(n,label,icon,opts);n.addEventListener('click',handler);return n;}
+const primary='sig-button sig-button-primary',secondary='sig-button sig-button-secondary';
+const currentProfile=()=>findProfile(document.body.dataset.profile||'');
+const errorMessage=e=>e instanceof ApiError?e.message:'Koneksi bermasalah. Silakan coba kembali.';
+export function examAvailable(profile,subjectId){return Boolean(findSubject(profile,subjectId));}
+const writing=q=>q.type==='open-response',isText=q=>q.type==='text'||writing(q);
+const subjectName=()=>{const name=findSubject(currentProfile(),activeExam?.subjectId)?.[1]||'Assessment';return /^(PAI|PAIBP)$/.test(name)?name:name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());};
+const clock=s=>String(Math.floor(Math.max(0,s)/60)).padStart(2,'0')+':'+String(Math.max(0,s)%60).padStart(2,'0');
+const remaining=()=>Math.max(0,Math.ceil((Number(activeExam?.deadlineAt||0)-Date.now())/1000));
+function focusShell(){document.body.classList.remove('adventure-shell','adventure-transition-shell','adventure-home');document.body.classList.add('signature-learning','signature-assessment');}
+function topbar(action){const p=currentProfile();return el('header',{class:'learn-topbar'},[el('div',{class:'learn-brand'},[el('img',{src:'assets/ubaybian-signature-mark.svg',alt:'',width:42,height:42}),el('div',{},[el('span',{class:'learn-wordmark'},[text('span','ubay'),text('b','bian')]),text('small','LEARN · PLAY · GROW')])]),el('div',{class:'learn-profile'},[el('img',{src:p?.id==='bian'?'assets/bian-cosmic-scout.svg':'assets/ubay-cosmic-spider-bot.svg',alt:'',width:34,height:34}),el('div',{},[text('strong',p?.name||''),text('small','Grade '+(p?.grade||''))])]),action]);}
+function setStatus(message,error=false){const s=document.querySelector('#exam-save-state');if(s){s.textContent=message;s.dataset.error=String(error);}}
+function answerValue(){if(!activeExam)return '';return isText(activeExam.question)?document.querySelector('#exam-text-answer')?.value.trim()||'':document.querySelector('.sa-option.selected')?.dataset.choice||'';}
+function updateStatus(){if(!activeExam)return;const {current,total}=activeExam.progress;const count=activeExam.answeredCount;const n=document.querySelector('#exam-answered');if(n)n.textContent=count+' / '+total;const bar=document.querySelector('.sa-progress');if(bar){bar.setAttribute('aria-valuenow',String(count));bar.firstElementChild.style.width=(count/total*100)+'%';}
+ document.querySelectorAll('.sa-number').forEach(b=>{const pos=Number(b.dataset.position);b.classList.toggle('answered',answered.has(pos));b.classList.toggle('flagged',flagged.has(pos));b.classList.toggle('current',pos===current);if(pos===current)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.setAttribute('aria-label','Soal '+pos+(answered.has(pos)?', terjawab':', belum terjawab')+(flagged.has(pos)?', ditandai':''));});
+ const countLabel=document.querySelector('.sa-count-label');if(countLabel)countLabel.textContent=(total-count)+' belum dijawab · '+flagged.size+' ditandai';
+ const mark=document.querySelector('.sa-flag');if(mark){mark.setAttribute('aria-pressed',String(flagged.has(current)));setActionContent(mark,flagged.has(current)?'Hapus tanda':'Tandai soal','flag');}
 }
-const text=(tag,value,cls)=>el(tag,{text:value,...(cls?{class:cls}:{})});
-function button(label,cls,handler){const node=text('button',label,cls);node.type='button';if(handler)node.addEventListener('click',handler);return node;}
-
-function currentProfile(){return findProfile(document.body.dataset.profile||'');}
-function errorMessage(error){
- if(error instanceof ApiError)return error.message;
- return 'Assessment belum bisa dibuka. Coba lagi sebentar.';
-}
-export function examAvailable(profile,subjectId){
- if(profile?.id==='bian')return ['bahasa-indonesia','english','math','paibp','pancasila','science'].includes(subjectId);
- if(profile?.id==='ubay')return ['bahasa-indonesia','english','global-citizenship','informatika','math','pai','pancasila','science'].includes(subjectId);
- return false;
-}
-function assessmentTitle(value){
- return String(value||'Assessment')
-  .replace(/\bMid Exam S([12])\b/g,'Midterm Assessment S$1')
-  .replace(/\bFinal Exam S([12])\b/g,'Final Assessment S$1')
-  .replace(/\bMid Exam\b/g,'Assessment');
-}
-
-function formatClock(seconds){
- const safe=Math.max(0,Math.floor(seconds));
- const minutes=Math.floor(safe/60);const secs=safe%60;
- return `${String(minutes).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
-}
-function remainingSeconds(){return Math.max(0,Math.ceil((Number(activeExam?.deadlineAt||0)-Date.now())/1000));}
-function startTimer(){
- clearInterval(examTimer);
- const tick=()=>{
-  const timer=document.querySelector('#exam-timer');
-  const remaining=remainingSeconds();
-  if(timer)timer.textContent=formatClock(remaining);
-  if(remaining<=300)timer?.classList.add('exam-timer-warning');
-  if(remaining<=0&&!finishing){clearInterval(examTimer);finishExam(true);}
- };
- tick();examTimer=setInterval(tick,1000);
-}
-
-function isWritingQuestion(question){return question?.type==='open-response';}
-function isTextQuestion(question){return question?.type==='text'||isWritingQuestion(question);}
-function isEnglishAssessment(){return String(activeExam?.subjectId||'').toLowerCase()==='english';}
-
-function answerValue(){
- if(!activeExam)return '';
- const question=activeExam.question;
- if(isTextQuestion(question))return document.querySelector('#exam-text-answer')?.value.trim()||'';
- return document.querySelector('.exam-option.selected')?.dataset.choice||'';
-}
-
-async function persistCurrent(){
- if(!activeExam)return;
- const answer=answerValue();
- if(!answer||answer===activeExam.savedAnswer)return;
- const saveState=document.querySelector('#exam-save-state');
- if(saveState)saveState.textContent='Menyimpan…';
- const saved=await api.saveExamAnswer(activeExam.sessionId,{questionId:activeExam.question.id,answer});
- activeExam={...activeExam,savedAnswer:answer,answeredCount:saved.answeredCount,remainingSeconds:saved.remainingSeconds,expired:saved.expired};
- if(saveState)saveState.textContent=saved.needsReview?'Tersimpan · open response akan direview ✓':'Tersimpan ✓';
- const answered=document.querySelector('#exam-answered');if(answered)answered.textContent=`Answered ${activeExam.answeredCount} / ${activeExam.progress.total}`;
-}
-
-async function goToPosition(position){
- if(!activeExam)return;
- const nextPosition=Math.max(0,Math.min(activeExam.progress.total-1,position));
- const navButtons=[...document.querySelectorAll('.exam-nav button,.exam-finish-btn')];navButtons.forEach((node)=>node.disabled=true);
- const status=document.querySelector('#exam-save-state');
- try{
-  await persistCurrent();
-  const next=await api.examQuestion(activeExam.sessionId,nextPosition);
-  activeExam={...activeExam,...next,blueprint:activeExam.blueprint};
-  renderExam();
- }catch(error){
-  navButtons.forEach((node)=>node.disabled=false);
-  if(status)status.textContent=errorMessage(error);
- }
-}
-
-function optionButton(choice){
- const node=button('', 'exam-option', async()=>{
-  document.querySelectorAll('.exam-option').forEach((item)=>item.classList.remove('selected'));
-  node.classList.add('selected');
-  const status=document.querySelector('#exam-save-state');
-  try{await persistCurrent();}catch(error){if(status)status.textContent=errorMessage(error);}
- });
- node.dataset.choice=choice.id;
- node.append(text('span',choice.id,'exam-option-letter'));
- if(choice.imageUrl)node.append(el('img',{src:choice.imageUrl,alt:choice.text||`Pilihan ${choice.id}`,loading:'lazy',referrerpolicy:'no-referrer'}));
- if(choice.text)node.append(text('span',choice.text,'exam-option-text'));
- if(activeExam.savedAnswer===choice.id)node.classList.add('selected');
- return node;
-}
-
-function renderExam(){
- if(!activeExam)return;
- const question=activeExam.question;
- const current=activeExam.progress.current;
- const total=activeExam.progress.total;
- const writing=isWritingQuestion(question);
- const english=isEnglishAssessment();
- const subjectLabel=String(activeExam.subjectId||'subject').replace(/-/g,' ').toUpperCase();
- const card=el('section',{class:'exam-shell'});
- const top=el('div',{class:'exam-topbar'},[
-  el('div',{class:'exam-heading'},[
-   text('p','ASSESSMENT','eyebrow'),
-   text('h1',assessmentTitle(activeExam.title)),
-   text('p',activeExam.blueprint?.subtitle||'Kerjakan dengan fokus. Jawaban dan hasil baru dibuka setelah Assessment disubmit.','exam-subtitle'),
-  ]),
-  el('div',{class:'exam-meta'},[
-   el('div',{class:'exam-timer-box'},[text('span','⏱','exam-meta-icon'),text('strong',formatClock(remainingSeconds()),'exam-timer'),text('small','remaining')]),
-   el('div',{class:'exam-answered-box'},[text('strong',`Answered ${activeExam.answeredCount} / ${total}`,'exam-answered'),text('small',`Question ${current} of ${total}`)]),
-  ]),
- ]);
- top.querySelector('.exam-timer').id='exam-timer';
- top.querySelector('.exam-answered').id='exam-answered';
-
- const progress=el('div',{class:'exam-progress'},[el('span',{style:`width:${Math.round((current/total)*100)}%`})]);
- const tags=[text('span',subjectLabel),text('span',question.difficulty||'Assessment')];
- if(writing)tags.push(text('span',english?'WRITING · REVIEWED':'OPEN RESPONSE · REVIEWED','exam-writing-tag'));
- const body=el('div',{class:'exam-question-card'},[
-  el('div',{class:'exam-question-head'},[
-   el('div',{class:'exam-tags'},tags),
-   text('span',`Question ${current} / ${total}`,'exam-question-number'),
-  ]),
-  text('div',question.prompt,'exam-question-text'),
- ]);
- if(question.imageUrl)body.append(el('div',{class:'exam-image-wrap'},[el('img',{src:question.imageUrl,alt:'Gambar soal',loading:'lazy',referrerpolicy:'no-referrer'})]));
-
- const answer=el('div',{class:'exam-answer'});
- if(isTextQuestion(question)){
-  const placeholder=english
-   ? (writing?'Write your response here…':'Write your answer here…')
-   : (writing?'Tulis jawabanmu di sini…':'Tulis jawaban singkat di sini…');
-  const input=el('textarea',{id:'exam-text-answer',rows:writing?'5':'3',maxlength:writing?'1000':'500',placeholder});
-  input.value=activeExam.savedAnswer||'';
-  answer.append(input);
-  if(writing){
-   answer.append(text('p',english
-    ? 'This response is not checked by exact-match. It will be marked for review after the Assessment.'
-    : 'Jawaban open response tidak diperiksa dengan exact-match dan akan ditandai untuk review setelah Assessment.','exam-writing-hint'));
-  }
- }else{
-  const options=el('div',{class:`exam-options ${question.type==='image-choice'?'exam-image-options':''}`});
-  question.choices.forEach((choice)=>options.append(optionButton(choice)));answer.append(options);
- }
- body.append(answer);
-
- const saveState=text('span',activeExam.savedAnswer?(writing?'Tersimpan · open response akan direview ✓':'Tersimpan ✓'):'Jawaban belum disimpan','exam-save-state');saveState.id='exam-save-state';
- const previous=button('Previous','exam-secondary',()=>goToPosition(current-2));setActionContent(previous,'Previous','chevron-left');previous.disabled=current<=1;
- const next=button('Next','exam-primary',()=>goToPosition(current));setActionContent(next,'Next','chevron',{trailing:true});next.disabled=current>=total;
- const finish=button('Finish Assessment','exam-finish-btn',()=>finishExam(false));
- const nav=el('div',{class:'exam-nav'},[el('div',{class:'exam-save-wrap'},[saveState]),el('div',{class:'exam-nav-actions'},[previous,next,finish])]);
-
- card.append(top,progress,body,nav);
- main.replaceChildren(card);
- document.body.classList.add('exam-mode-active');
- startTimer();
- window.scrollTo({top:0,behavior:'instant'});
-}
-
-async function finishExam(auto=false){
- if(!activeExam||finishing)return;
- const unanswered=Math.max(0,activeExam.progress.total-activeExam.answeredCount-(answerValue()&&!activeExam.savedAnswer?1:0));
- if(!auto&&unanswered>0&&!window.confirm(`Masih ada sekitar ${unanswered} soal yang belum dijawab. Tetap submit Assessment?`))return;
- if(!auto&&!window.confirm('Submit Assessment sekarang? Setelah submit jawaban tidak dapat diubah.'))return;
- finishing=true;
- const status=document.querySelector('#exam-save-state');if(status)status.textContent=auto?'Waktu habis. Menyimpan Assessment…':'Mengirim Assessment…';
- try{
-  try{await persistCurrent();}catch(error){if(!(error instanceof ApiError&&error.code==='EXAM_TIME_EXPIRED'))throw error;}
-  const result=await api.finishExam(activeExam.sessionId);
-  clearInterval(examTimer);renderExamResult(result);
-  const baseline=achievementBaseline;achievementBaseline=null;
-  celebrateSessionAchievements(currentProfile()?.id,baseline,main.querySelector('.exam-result'));
- }catch(error){
-  finishing=false;if(status)status.textContent=errorMessage(error);
- }
-}
-
-function resultEmoji(score){if(score===null)return '📝';if(score>=80)return '🏆';if(score>=60)return '🚀';return '🌱';}
-
+function lock(value){busy=value;document.querySelectorAll('.sa-exam button,.sa-exam textarea').forEach(n=>{if(value){n.dataset.wasDisabled=String(n.disabled);n.disabled=true;}else if('wasDisabled' in n.dataset){n.disabled=n.dataset.wasDisabled==='true';delete n.dataset.wasDisabled;}});}
+async function persistCurrent(){if(!activeExam)return;let value=answerValue();const q=activeExam.question,old=activeExam.savedAnswer||'';if(!value&&old){const input=document.querySelector('#exam-text-answer');if(input)input.value=old;setStatus('Jawaban sebelumnya dipertahankan. Untuk mengubahnya, isi jawaban baru.');return;}if(!value||value===old)return;
+ setStatus('Menyimpan jawaban…');const saved=await api.saveExamAnswer(activeExam.sessionId,{questionId:q.id,answer:value});if(!saved.saved)throw Error('Save not confirmed');activeExam={...activeExam,savedAnswer:value,answeredCount:saved.answeredCount,remainingSeconds:saved.remainingSeconds,expired:saved.expired};answered.add(activeExam.progress.current);updateStatus();setStatus('Jawaban tersimpan');}
+async function operate(fn){if(busy||finishing||!activeExam)return;lock(true);try{await fn();}catch(e){setStatus(errorMessage(e),true);}finally{if(activeExam&&!finishing){lock(false);if(remaining()===0&&!autoAttempted)submitExam(true);}}}
+async function go(position){if(position<1||position>activeExam.progress.total)return;await operate(async()=>{await persistCurrent();const next=await api.examQuestion(activeExam.sessionId,position-1);activeExam={...activeExam,...next,blueprint:activeExam.blueprint};if(next.savedAnswer)answered.add(position);renderExam();});}
+function option(choice){const n=button('','sa-option',()=>operate(async()=>{document.querySelectorAll('.sa-option').forEach(b=>{b.classList.toggle('selected',b===n);b.setAttribute('aria-pressed',String(b===n));});await persistCurrent();}));n.dataset.choice=choice.id;const selected=activeExam.savedAnswer===choice.id;n.classList.toggle('selected',selected);n.setAttribute('aria-pressed',String(selected));n.append(text('span',choice.id,'sa-letter'));if(choice.text)n.append(text('span',choice.text,'sa-option-copy'));if(choice.imageUrl)n.append(el('img',{src:choice.imageUrl,alt:choice.text||'Pilihan '+choice.id,loading:'lazy',referrerpolicy:'no-referrer'}));return n;}
+function promptNode(q){const container=el('div',{class:'sa-prompt'}),parts=q.prompt.split('\n\n');let question=q.prompt;if(parts.length>=2&&parts[0].startsWith('📖 ')){const title=parts.shift().slice(3).trim();question=parts.pop();const group=/^Question \d+ of \d+$/.test(parts.at(-1)||'')?parts.pop():'';container.append(el('section',{class:'learn-stimulus'},[el('div',{class:'learn-stimulus-heading'},[controlIcon('info'),text('strong',title),text('small',group)]),text('div',parts.join('\n\n'),'learn-stimulus-text')]));}container.append(text('h2',question,'sa-question-text'));return container;}
+function renderExam(){if(!activeExam)return;focusShell();const q=activeExam.question,{current,total}=activeExam.progress;
+ const exit=button('Keluar sesi',secondary,requestExit,'logout');
+ const hero=el('section',{class:'sa-hero'},[el('div',{class:'sa-hero-main'},[el('div',{class:'learn-subject'},[subjectIllustration(activeExam.subjectId),el('div',{},[text('p','ASSESSMENT','learn-mode'),text('h1',subjectName())])]),el('div',{class:'sa-metric'},[text('small','Terjawab'),el('strong',{id:'exam-answered',text:activeExam.answeredCount+' / '+total})]),el('div',{class:'sa-timer'},[controlIcon('clock'),el('div',{},[text('small','Sisa waktu'),el('strong',{id:'exam-timer',text:clock(remaining())})])])]),el('div',{class:'sa-progress','role':'progressbar','aria-label':'Soal terjawab','aria-valuemin':0,'aria-valuemax':total,'aria-valuenow':activeExam.answeredCount},[el('span')])]);
+ const kind=writing(q)?'Open response':q.type==='text'?'Isian singkat':'Pilihan ganda';
+ const card=el('section',{class:'sa-question'},[el('div',{class:'sa-question-meta'},[text('strong','Soal '+String(current).padStart(2,'0')+' / '+total),text('span',kind)]),promptNode(q)]);
+ if(q.imageUrl)card.append(el('img',{class:'sa-question-image',src:q.imageUrl,alt:'Gambar soal',referrerpolicy:'no-referrer'}));
+ if(isText(q)){const input=el('textarea',{id:'exam-text-answer',rows:writing(q)?5:2,maxlength:writing(q)?1000:500,placeholder:'Tulis jawabanmu di sini','aria-label':'Jawaban kamu'});input.value=activeExam.savedAnswer||'';input.addEventListener('input',()=>setStatus('Perubahan belum disimpan'));card.append(el('label',{for:'exam-text-answer',class:'sa-label',text:'Jawaban kamu'}),input);if(writing(q))card.append(text('p','Jawaban ini akan diperiksa setelah Assessment. Nilai akhir menunggu review.','sa-hint'));}
+ else{const options=el('div',{class:'sa-options'+(q.type==='image-choice'?' image-options':q.choices.some(c=>c.text?.length>55)?' long-options':'')});q.choices.forEach(c=>options.append(option(c)));card.append(options);}
+ const mark=button('Tandai soal','sig-button sig-button-secondary sa-flag',()=>{if(flagged.has(current))flagged.delete(current);else flagged.add(current);updateStatus();},'flag');
+ const prev=button('Sebelumnya',secondary,()=>go(current-1),'chevron-left');prev.disabled=current===1;
+ const next=button('Berikutnya',primary,()=>go(current+1),'chevron',{trailing:true,well:true});next.disabled=current===total;
+ const finish=button('Review & submit',primary,requestSubmit,'check',{trailing:true});
+ const nav=el('section',{class:'sa-navigation'},[el('span',{id:'exam-save-state',role:'status',text:activeExam.savedAnswer?'Jawaban tersimpan':'Jawaban belum diisi'}),el('div',{class:'sa-nav-buttons'},[mark,prev,current===total?finish:next])]);
+ const grid=el('div',{class:'sa-number-grid'});for(let pos=1;pos<=total;pos++){const n=button(String(pos),'sa-number',()=>go(pos));n.dataset.position=pos;grid.append(n);}
+ const side=el('aside',{class:'sa-sidebar'},[text('h2','Navigasi soal'),text('p','','sa-count-label'),grid,el('div',{class:'sa-legend'},[['answered','Terjawab'],['current','Soal saat ini'],['flagged','Ditandai']].map(([cls,label])=>el('span',{},[el('i',{class:cls}),text('span',label)]))),text('p','Jawaban dan pembahasan baru ditampilkan setelah submit.','sa-hint'),button('Review & submit','sig-button sig-button-primary sa-submit',requestSubmit,'check',{trailing:true})]);
+ const screen=el('section',{class:'signature-learning-screen sa-exam'},[topbar(exit),el('div',{class:'sa-workspace'},[hero,el('div',{class:'sa-columns'},[el('div',{class:'sa-main'},[card,nav]),side])])]);main.replaceChildren(screen);updateStatus();tick();window.scrollTo(0,0);}
+function modal(title,description,actions){const existing=document.querySelector('.sa-dialog');if(existing)existing.remove();const d=el('dialog',{class:'sa-dialog','aria-label':title},[text('h2',title),text('p',description),el('div',{class:'sa-dialog-actions'},actions)]);d.addEventListener('close',()=>d.remove());document.querySelector('.sa-exam')?.append(d);d.showModal();return d;}
+function requestExit(){if(busy||finishing||!activeExam)return;let d;d=modal('Keluar dari Assessment?','Sesi tidak dapat dilanjutkan dari Home. Jawaban yang telah disimpan tetap tercatat, dan waktu sesi tidak dihentikan.',[button('Keluar sesi',secondary,()=>{d.close();leaveExam();},'logout'),button('Lanjut mengerjakan',primary,()=>d.close(),'chevron',{trailing:true})]);}
+export function guardExamNavigation(){if(!activeExam||finishing||!document.querySelector('.sa-exam'))return false;history.replaceState(null,'','#/'+currentProfile()?.id+'/home');requestExit();return true;}
+export function examInProgress(){return Boolean(activeExam&&!finishing&&document.querySelector('.sa-exam'));}
+function leaveExam(){clearInterval(examTimer);activeExam=null;finishing=false;busy=false;achievementBaseline=null;document.body.classList.remove('signature-learning','signature-assessment','exam-mode-active');location.hash='#/'+(currentProfile()?.id||'bian')+'/home';window.dispatchEvent(new HashChangeEvent('hashchange'));}
+async function requestSubmit(){await operate(async()=>{await persistCurrent();const total=activeExam.progress.total,count=activeExam.answeredCount;let d;d=modal('Periksa sebelum submit',count+' dari '+total+' soal terjawab. '+(total-count)+' belum dijawab, '+flagged.size+' ditandai. Setelah submit, jawaban tidak dapat diubah.',[button('Kembali ke soal',secondary,()=>d.close(),'chevron-left'),button('Submit Assessment',primary,()=>{d.close();submitExam(false);},'check',{trailing:true})]);});}
+function tick(){if(!activeExam||finishing)return;const s=remaining(),n=document.querySelector('#exam-timer');if(n){n.textContent=clock(s);n.closest('.sa-timer').classList.toggle('warning',s<=300);}if(!s&&!busy&&!autoAttempted)submitExam(true);}
+async function submitExam(auto=false){if(!activeExam||finishing||busy)return;if(auto)autoAttempted=true;finishing=true;lock(true);document.querySelector('.sa-dialog')?.close();setStatus(auto?'Waktu habis. Mengirim Assessment…':'Mengirim Assessment…');try{try{await persistCurrent();}catch(e){if(!(e instanceof ApiError&&e.code==='EXAM_TIME_EXPIRED'))throw e;}const result=await api.finishExam(activeExam.sessionId);clearInterval(examTimer);renderExamResult(result);const baseline=achievementBaseline;achievementBaseline=null;celebrateSessionAchievements(currentProfile()?.id,baseline,main.querySelector('.sa-result'));}catch(e){finishing=false;lock(false);setStatus(errorMessage(e)+' Gunakan Review & submit untuk mencoba kembali.',true);}}
 function renderExamReward(card,reward){
  if(!reward)return;
  if(reward.eligible){
   card.append(el('div',{class:'exam-result-rewards'},[
-   text('span',`⭐ +${reward.xpEarned} XP`),
-   text('span',`🪙 +${reward.coinsEarned} coins`),
+   text('span',`+${reward.xpEarned} XP`),
+   text('span',`+${reward.coinsEarned} coins`),
   ]));
   if(Number(reward.policyVersion)>=2){
    const breakdown=`Effort +${reward.effortXp} XP / +${reward.effortCoins} coins · Completion +${reward.completionXp} XP / +${reward.completionCoins} coins · Auto Accuracy +${reward.accuracyXp} XP / +${reward.accuracyCoins} coins.`;
@@ -229,72 +85,8 @@ function renderExamReward(card,reward){
  card.append(text('p','Retake tetap bisa dipakai untuk latihan, tetapi XP dan coins hanya diberikan pada percobaan pertama Assessment yang memenuhi syarat.','exam-result-reward-note is-retake'));
 }
 
-function renderExamResult(result){
- document.body.classList.remove('exam-mode-active');
- const summary=result.summary;
- const hasWriting=summary.writingTotal>0;
- const displayScore=hasWriting?summary.autoScore:summary.score;
- const english=isEnglishAssessment();
- const card=el('section',{class:'exam-result'});
- card.append(
-  text('p','ASSESSMENT COMPLETE','eyebrow'),
-  text('div',resultEmoji(displayScore),'exam-result-emoji'),
-  text('h1',assessmentTitle(result.title)),
- );
- if(displayScore!==null){
-  card.append(el('div',{class:'exam-result-score'},[text('strong',String(displayScore)),text('span',hasWriting?'/100 auto-score':'/100')]));
- }else{
-  card.append(text('div',english?'Writing review pending':'Open response review pending','exam-result-pending-title'));
- }
- card.append(el('div',{class:'exam-result-stats'},[
-  text('span',`✅ ${summary.correct} auto-correct`),
-  text('span',`❌ ${summary.wrong} auto-wrong`),
-  hasWriting?text('span',`📝 ${summary.reviewPending} ${english?'writing':'responses'} to review`):null,
-  text('span',`⬜ ${summary.unanswered} unanswered`),
- ]));
- renderExamReward(card,result.reward);
- if(hasWriting){
-  card.append(text('p',`Auto-score dihitung hanya dari ${summary.autoTotal} soal yang bisa dinilai otomatis. ${summary.writingAnswered} dari ${summary.writingTotal} open response tersimpan untuk review; nilai akhir belum ditetapkan.`,`exam-result-note exam-writing-result-note`));
- }
 
- const review=el('section',{class:'exam-review'});review.append(text('h2','Review Answers'));
- for(const item of result.results){
-  const unanswered=!item.answer;
-  const status=item.manualReview
-   ? (unanswered?'— Unanswered response':'📝 Needs review')
-   : (item.correct?'✓ Correct':unanswered?'— Unanswered':'✕ Check again');
-  const cls=item.manualReview?'is-review':item.correct?'is-correct':'is-wrong';
-  const bodyChildren=[
-   item.prompt?text('p',item.prompt,'exam-review-prompt'):null,
-   text('p',`Your answer: ${item.answer||'—'}`),
-  ];
-  if(item.manualReview){
-   bodyChildren.push(text('p','This response is not graded by exact-match.','exam-writing-review-label'));
-  }else{
-   bodyChildren.push(text('p',`Correct answer: ${item.correctAnswer||'—'}`));
-  }
-  if(item.explanation)bodyChildren.push(text('p',item.explanation,'exam-review-explanation'));
-  const detail=el('details',{class:`exam-review-item ${cls}`});
-  detail.append(
-   el('summary',{},[text('span',`Question ${item.position}`),text('strong',status)]),
-   el('div',{class:'exam-review-body'},bodyChildren),
-  );review.append(detail);
- }
- card.append(review);
- card.append(button('Kembali ke Home','exam-home-btn',()=>{activeExam=null;finishing=false;location.hash=`/${currentProfile()?.id||'bian'}/home`;window.dispatchEvent(new HashChangeEvent('hashchange'));}));
- main.replaceChildren(card);
- window.scrollTo({top:0,behavior:'instant'});
-}
-
-export async function launchExam(profile,subjectId,start,status){
- if(!api||!profile)return;
- start.disabled=true;const old=[...start.childNodes];start.textContent='Menyiapkan Assessment…';start.setAttribute('aria-busy','true');status.textContent='';
- try{
-  const baseline=await captureAchievementBaseline(profile.id);
-  if(!start.isConnected)return;
-  const exam=await api.startExam({profileId:profile.id,subjectId});
-  if(!start.isConnected)return;
-  activeExam=exam;achievementBaseline=baseline;
-  finishing=false;renderExam();
- }catch(error){start.disabled=false;start.replaceChildren(...old);start.removeAttribute('aria-busy');status.textContent=errorMessage(error);}
-}
+function renderExamResult(result){const s=result.summary,hasWriting=s.writingTotal>0,score=hasWriting?s.autoScore:s.score;const subject=subjectName();const card=el('section',{class:'sa-result'},[el('div',{class:'sa-result-hero'},[controlIcon('check'),text('p','ASSESSMENT SELESAI'),text('h1',subject),text('strong',score===null?'Menunggu review':String(score)+' / 100','sa-result-score'),text('p',hasWriting?'Nilai otomatis · nilai akhir menunggu review':'Nilai akhir')]),el('div',{class:'sa-result-stats'},[['Benar',s.correct],['Salah',s.wrong],['Belum dijawab',s.unanswered],...(hasWriting?[['Menunggu review',s.reviewPending]]:[])].map(([label,v])=>el('div',{},[text('strong',String(v)),text('small',label)])))]);
+ renderExamReward(card,result.reward);if(hasWriting)card.append(text('p',s.writingAnswered+' dari '+s.writingTotal+' open response tersimpan untuk review. Nilai otomatis hanya mencakup '+s.autoTotal+' soal otomatis.','sa-hint'));
+ const review=el('section',{class:'sa-review'},[text('h2','Review jawaban')]);for(const item of result.results){const status=!item.answer?'Belum dijawab':item.manualReview?'Menunggu review':item.correct?'Benar':'Belum tepat';const detail=el('details',{class:'sa-review-item'},[el('summary',{},[text('span','Soal '+item.position),text('strong',status)]),el('div',{class:'sa-review-body'},[text('p',item.prompt),text('p','Jawaban kamu: '+(item.answer||'—')),!item.manualReview?text('p','Jawaban benar: '+(item.correctAnswer||'—')):null,!item.manualReview&&item.explanation?text('p',item.explanation):null])]);review.append(detail);}card.append(review,button('Kembali Home',primary,leaveExam,'home',{trailing:true}));main.replaceChildren(el('section',{class:'signature-learning-screen'},[topbar(null),el('div',{class:'sa-result-workspace'},[card])]));activeExam=null;busy=false;finishing=false;window.scrollTo(0,0);}
+export async function launchExam(profile,subjectId,start,status){if(!api||!profile)return;start.disabled=true;const old=[...start.childNodes];start.textContent='Menyiapkan Assessment…';start.setAttribute('aria-busy','true');status.textContent='';try{const baseline=await captureAchievementBaseline(profile.id);if(!start.isConnected)return;const exam=await api.startExam({profileId:profile.id,subjectId});if(!start.isConnected)return;activeExam=exam;achievementBaseline=baseline;answered=new Set(exam.savedAnswer?[exam.progress.current]:[]);flagged=new Set();busy=false;finishing=false;autoAttempted=false;clearInterval(examTimer);renderExam();examTimer=setInterval(tick,1000);}catch(e){start.disabled=false;start.replaceChildren(...old);start.removeAttribute('aria-busy');status.textContent=errorMessage(e);}}

@@ -148,6 +148,7 @@ export function normalizeExamResult(input){
      writingUnanswered:Math.max(0,Number(summary.writingUnanswered)||0),
      reviewPending:Math.max(0,Number(summary.reviewPending)||0),
    }),
+   reward:data.reward&&typeof data.reward==='object'?Object.freeze({eligible:Boolean(data.reward.eligible),status:text(data.reward.status,40),...Object.fromEntries(['policyVersion','xpEarned','coinsEarned','effortXp','effortCoins','completionXp','completionCoins','accuracyXp','accuracyCoins','completionThreshold','total'].map(k=>[k,Math.max(0,Number(data.reward[k])||0)]))}):null,
    results:Object.freeze(results),
  });
 }
