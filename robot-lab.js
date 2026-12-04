@@ -30,7 +30,7 @@ export function levelUp(before,after){
  const a=robotModel(before),b=robotModel(after);
  // Only explicit authoritative server levels, verified XP change and threshold crossing.
  const old=count(before?.level?.level),now=count(after?.level?.level);
- if(!a.current||!b.current||a.xp===null||b.xp===null||a.xp<a.current.minXp||old!==a.current.level||now!==b.current.level||now<=old||a.xp===null||b.xp===null||b.xp<=a.xp||a.xp>=b.current.minXp||b.xp<b.current.minXp)return null;
+ if(!a.current||!b.current||a.xp===null||b.xp===null||a.xp<a.current.minXp||old!==a.current.level||now!==b.current.level||now<=old||b.xp<=a.xp||a.xp>=b.current.minXp||b.xp<b.current.minXp)return null;
  return {from:a.current,to:b.current,xp:b.xp};
 }
 export function evolutionDetail(model,level){

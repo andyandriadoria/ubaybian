@@ -21,3 +21,7 @@ Accessible native robot detail dialogs; next-level interval progress and complet
 ## v0.13.3 — Robot Lab Experience Refinement
 
 Polish card alignment, dialog accessibility and compact viewport behavior. Unconfirmed next levels cannot round to 100%; target XP reached but server level unchanged is explicitly pending. Prevent duplicate result celebrations per session baseline and suppress follow-up badge dialogs on route changes. Level thresholds, reward rules, student records and backend remain unchanged. Preview first.
+
+## v0.13.4 — Signature Robot Lab Production Release
+
+Promotes the reviewed v0.13.0–v0.13.3 Robot Lab to the family production channel: six original robot illustrations, compact responsive workspace, read-only detail dialogs, confirmed level-up celebration for quiz and assessment results, and maximum-level experience. Retains the full production asset inventory and existing authentication/API configuration. No preview fixtures or demo buttons, no backend deployment, no migrations, no bank changes or XP rule changes. Production regression tests assert matching backend thresholds, asset references and release wiring. Previous production rollback commit: 5804c391ddc411963e585b33b46c06ef2132cf84. Authenticated student smoke test and real session level-up verification remain manual, to avoid modifying actual learning records.
