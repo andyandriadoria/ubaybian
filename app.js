@@ -1,6 +1,6 @@
 import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.4';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.11.5.1';
+import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.11.6';
 import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.11.4';
 import {createCompanion,updateCompanion} from './learning-companion.js?v=0.11.4';
 import {profiles,findProfile} from './profiles.js';
@@ -406,7 +406,7 @@ function renderQuiz(){
   input=element('input',{id:'text-answer',class:'learn-text-answer',type:'text',autocomplete:'off',maxlength:'500',placeholder:'Tulis jawaban di sini','aria-label':'Jawaban kamu'});
   check=button('','sig-button sig-button-primary learn-check',()=>submitQuizAnswer(input.value.trim(),null,false));setActionContent(check,'Periksa jawaban','tick',{trailing:true});check.disabled=true;
   input.addEventListener('input',()=>{check.disabled=!input.value.trim();});
-  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&input.value.trim()){e.preventDefault();submitQuizAnswer(input.value.trim(),null,false);}});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&input.value.trim()){e.preventDefault();submitQuizAnswer(input.value.trim(),null,false);}});
   answerArea.append(element('label',{htmlFor:'text-answer',class:'learn-input-label',text:'Jawaban kamu'}),element('div',{class:'learn-input-row'},[input]));
  }else{
   const compact=question.type!=='image-choice'&&question.choices.every(c=>!c.imageUrl&&(c.text||'').length<=24);
@@ -446,8 +446,8 @@ async function submitQuizAnswer(answer,selectedButton,skip){
   state.lastResult=result;state.nodes.exit.disabled=false;
   if(result.correct)state.correct+=1;if(result.skipped)state.skipped+=1;state.nodes.counter.textContent=String(state.correct);
   const optionButtons=[...state.nodes.answerArea.querySelectorAll('.learn-option')];
-  for(const btn of optionButtons){if(btn.dataset.choice===result.correctAnswer){btn.classList.add('correct');btn.querySelector('.learn-option-mark').append(controlIcon('check'));}}
-  if(selectedButton&&!result.correct){selectedButton.classList.add('wrong');selectedButton.querySelector('.learn-option-mark').append(controlIcon('close'));}
+  for(const btn of optionButtons){if(btn.dataset.choice===result.correctAnswer){btn.setAttribute('aria-label',btn.textContent.trim()+', jawaban benar');btn.classList.add('correct');btn.querySelector('.learn-option-mark').append(controlIcon('check'));}}
+  if(selectedButton&&!result.correct){selectedButton.setAttribute('aria-label',selectedButton.textContent.trim()+', jawaban kamu belum tepat');selectedButton.classList.add('wrong');selectedButton.querySelector('.learn-option-mark').append(controlIcon('close'));}
   selectedButton?.classList.remove('checking');
   learningFeedback(state.nodes,state.session.question,result);
   const progress=state.nodes.card.querySelector('.learn-progress');if(progress)progress.replaceWith(progressNode(state.session,true));
@@ -455,7 +455,7 @@ async function submitQuizAnswer(answer,selectedButton,skip){
   state.nodes.actionStatus.replaceChildren(controlIcon(result.skipped?'skip':'check'),text('span',result.sessionComplete?'Semua soal selesai':result.skipped?'Soal dilewati':'Jawaban diperiksa'));
   state.nodes.actionStatus.dataset.state=result.skipped?'skipped':'checked';
   setActionContent(state.nodes.next,result.sessionComplete?'Lihat hasil':'Soal berikutnya',result.sessionComplete?'report':'chevron',{trailing:true,well:true});
-  state.nodes.next.focus({preventScroll:true});
+  state.nodes.next.focus({preventScroll:true});state.nodes.next.scrollIntoView({block:'nearest',inline:'nearest'});
  }catch(error){
   if(activeQuiz!==state||!state.nodes.card.isConnected)return;
   selectedButton?.classList.remove('checking');state.locked=false;state.nodes.skip.disabled=false;state.nodes.exit.disabled=false;for(const btn of state.nodes.answerArea.querySelectorAll('button,input'))btn.disabled=false;if(state.nodes.check)state.nodes.check.disabled=!state.nodes.input.value.trim();state.nodes.feedback.replaceChildren(controlIcon('info'),text('span',errorMessage(error)));state.nodes.feedback.className='learn-feedback validation';updateCompanion(state.nodes.companion,state.profile,'error',state.nodes.questionIndex);(selectedButton||state.nodes.input||state.nodes.skip).focus({preventScroll:true});
@@ -491,7 +491,7 @@ function showResult(state,summary){
  const again=button('','sig-button sig-button-secondary',async()=>{await startQuizFromHome(profile,state.dashboard,state.settings,again,status);});setActionContent(again,'Ulangi sesi','review');
  const home=button('','sig-button sig-button-primary',()=>renderHome(profile));setActionContent(home,'Kembali Home','home',{trailing:true});
  actions.append(again,home);card.append(createCompanion(profile,summary.score===100?'perfect':'complete',1,'learn-result-companion'),actions,status);
- const screen=element('section',{class:'signature-learning-screen'},[learningTopbar(profile,null),element('div',{class:'learn-workspace learn-result-workspace'},[card])]);main.replaceChildren(screen);window.scrollTo(0,0);
+ const screen=element('section',{class:'signature-learning-screen'},[learningTopbar(profile,null),element('div',{class:'learn-workspace learn-result-workspace'},[card])]);main.replaceChildren(screen);window.scrollTo(0,0);const heading=card.querySelector('h2');heading?.setAttribute('tabindex','-1');heading?.focus({preventScroll:true});
  const baseline=state.achievementBaseline;state.achievementBaseline=null;
  celebrateSessionAchievements(profile.id,baseline,card);
  api.dashboard(profile.id).then((fresh)=>{state.dashboard=fresh;}).catch(()=>{});

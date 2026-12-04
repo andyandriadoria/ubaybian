@@ -40,3 +40,54 @@ body.signature-assessment .learn-topbar{padding-inline:max(24px,calc((100vw - 12
  .sa-result-actions button{width:100%;min-height:46px;justify-content:center;white-space:normal}
  .sa-result-actions .sig-button-primary{grid-row:1}
 }
+
+/* v0.11.6 — assessment navigation and result reflow. */
+.sa-jump{display:none!important}
+.sa-number{min-height:44px;aspect-ratio:auto}
+.sa-number-check{display:none;width:12px;height:12px;position:absolute;bottom:2px;right:2px}
+.sa-number.answered .sa-number-check{display:block}
+.sa-review-number{display:flex;align-items:center;justify-content:center;gap:4px}
+.sa-review-number-icon{width:13px;height:13px;flex:none}
+.sa-review-filter{min-height:44px}
+.sa-dialog{max-height:calc(100dvh - 24px);overflow:auto}
+.sa-result-hero-copy,.sa-result-pending>div,.sa-review-filter-row>div{min-width:0}
+.sa-result-actions button,.sa-review-nav button,.sa-dialog-actions button{white-space:normal}
+.sa-earned{flex-wrap:wrap}
+.sa-review-heading h1,.sa-question-text,.sa-review-prompt{overflow-wrap:anywhere}
+@media(min-width:901px) and (max-height:849px){.sa-sidebar{gap:7px;padding:12px}.sa-number-grid{gap:4px}.sa-legend{gap:5px}.sa-sidebar .sa-hint{font-size:12px!important}}
+@media(max-width:900px){
+ .sa-columns{grid-template-columns:minmax(0,1fr)}
+ .sa-jump{display:inline-flex!important}
+ .sa-sidebar{position:static;max-height:none;overflow:visible}
+ .sa-number-grid{grid-template-columns:repeat(10,minmax(0,1fr))}
+ .sa-nav-buttons{margin-left:0}
+}
+@media(max-width:700px){.sa-number-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:600px){
+ .sa-workspace{padding:12px;grid-template-columns:minmax(0,1fr)}
+ .sa-hero{padding:12px;gap:10px}
+ .sa-hero-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+ .sa-hero .learn-subject{grid-column:1/-1}
+ .sa-timer{padding-left:12px;margin:0}
+ .sa-question{padding:14px}
+ .sa-option{min-height:54px}
+ .sa-navigation{padding:10px;gap:8px}
+ .sa-nav-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .sa-nav-buttons button{white-space:normal;min-width:0;font-size:13px;padding:7px}
+ .sa-sidebar{padding:14px}
+ .sa-number-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .sa-review-screen{padding:12px;gap:10px}
+ .sa-review-filter-row{gap:8px}
+ .sa-review-filter{padding:6px 8px!important;font-size:12px!important}
+ .sa-review-heading{gap:8px}
+ .sa-review-heading h1{font-size:23px}
+ .sa-result-hero{gap:12px;padding:14px}
+ .sa-result-score-wrap{min-width:0;padding-left:12px}
+ .sa-result-hero h1{font-size:23px}
+ .sa-result-actions .sig-button-primary{grid-row:auto}
+ .sa-review-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sa-review-nav>span{grid-column:1/-1;grid-row:2;width:auto}
+ .sa-review-nav>button:last-child{grid-column:2;grid-row:1}
+}
+@media(max-width:390px){.sa-result-hero{flex-wrap:wrap}.sa-result-score-wrap{border-left:0;padding-left:0;text-align:left}.sa-dialog{padding:16px}.sa-dialog-stats span{font-size:11px}.sa-review-number{gap:2px;font-size:14px!important}.sa-review-number-icon{width:11px;height:11px}}
+@media(forced-colors:active){.sa-number.current,.sa-review-number[aria-pressed=true]{outline:2px solid Highlight!important}.sa-option.selected{border:2px solid Highlight!important}}
