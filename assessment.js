@@ -1,8 +1,8 @@
 import {apiBase,backendEnabled} from './config.js';
 import {createApiClient,ApiError} from './api.js?v=0.5.82';
 import {findProfile} from './profiles.js';
-import {setActionContent} from './signature-ui.js?v=0.11.1';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.11.1';
+import {setActionContent} from './signature-ui.js?v=0.11.2';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.11.2';
 
 const main=document.querySelector('#main');
 const api=backendEnabled?createApiClient(apiBase):null;

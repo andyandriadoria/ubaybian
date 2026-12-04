@@ -1,7 +1,7 @@
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.1';
-import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.1';
-import {examAvailable,launchExam} from './assessment.js?v=0.11.1';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.11.1';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.2';
+import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.2';
+import {examAvailable,launchExam} from './assessment.js?v=0.11.2';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.11.2';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
 import {createApiClient,ApiError} from './api.js';
@@ -358,6 +358,32 @@ function learningPrompt(question,panel){
  }
  panel.append(element('h2',{id:'learn-question-title',class:'learn-question-text',tabindex:'-1',text:questionText}));
 }
+function learningFeedback(nodes,question,result){
+ const kind=result.skipped?'skipped':result.correct?'correct':'wrong';
+ const title=kind==='correct'?'Jawaban tepat!':kind==='wrong'?'Belum tepat':'Soal dilewati';
+ const icon=kind==='correct'?'check':kind==='wrong'?'info':'skip';
+ const heading=element('div',{class:'learn-feedback-heading'},[element('span',{class:'learn-feedback-icon'},[controlIcon(icon)]),text('strong',title,'learn-feedback-title')]);
+ const content=element('div',{class:'learn-feedback-content'});
+ if(!result.correct&&result.correctAnswer!=null&&String(result.correctAnswer).trim()){
+  const key=String(result.correctAnswer);
+  const choice=question.choices?.find(c=>String(c.id)===key);
+  const answer=choice?.text?key+'. '+choice.text:key;
+  content.append(element('div',{class:'learn-correct-answer'},[text('span','Jawaban yang benar'),text('strong',answer)]));
+ }
+ if(result.explanation)content.append(element('div',{class:'learn-explanation'},[text('span','Pembahasan'),text('p',String(result.explanation))]));
+ nodes.feedback.className='learn-feedback '+kind;
+ nodes.feedback.replaceChildren(heading,content);
+ if(!content.childElementCount)content.remove();
+ nodes.rewards.replaceChildren();
+ for(const [amount,label,iconName,cls] of [[result.xpEarned,'XP','star',''],[result.coinEarned,'coins','coin',' coin']]){
+  if(Number(amount)>0)nodes.rewards.append(element('span',{class:'learn-reward'+cls},[controlIcon(iconName),text('strong','+'+formatNumber(amount)+' '+label)]));
+ }
+ if(nodes.rewards.childElementCount)heading.append(nodes.rewards);
+ nodes.companion.dataset.reaction=kind;
+ nodes.companion.querySelector('small').textContent=kind==='correct'?'Bagus, '+nodes.profileName+'!':'Teman belajarmu';
+ nodes.companion.querySelector('strong').textContent=kind==='correct'?'Teruskan usahamu.':kind==='wrong'?'Tidak apa-apa. Kita belajar dari jawaban ini.':'Pahami jawabannya sebelum lanjut.';
+ if(nodes.input)nodes.input.classList.add(kind);
+}
 function renderQuiz(){
  const state=activeQuiz;if(!state)return;
  const {profile,session}=state,question=session.question,subject=subjectTuple(profile,state.settings.subjectId);
@@ -396,12 +422,14 @@ function renderQuiz(){
  const feedback=element('div',{class:'learn-feedback',role:'status','aria-live':'polite'}),rewards=element('div',{class:'learn-answer-rewards'});
  const next=button('','sig-button sig-button-primary learn-next',goToNextQuestion);setActionContent(next,'Soal berikutnya','chevron',{trailing:true});next.disabled=true;next.hidden=true;
  const skip=button('','sig-button sig-button-secondary learn-skip',()=>submitQuizAnswer('',null,true));setActionContent(skip,'Lewati soal','skip');
- const response=element('div',{class:'learn-response'},[feedback,rewards]);
+ const response=element('div',{class:'learn-response'},[feedback]);
+ feedback.classList.add('ready');feedback.append(controlIcon('info'),text('span',question.type==='text'?'Tulis jawaban, lalu periksa.':'Pilih satu jawaban. Pilihanmu langsung diperiksa.'));
  const actionStatus=text('span','','learn-action-status');
- panel.append(answerArea,response,element('div',{class:'learn-bottom-actions'},[skip,actionStatus,check,next]));
- const companion=element('aside',{class:'learn-companion'},[element('img',{src:robotAsset(profile),alt:'',width:48,height:48}),element('div',{},[text('small','Teman belajarmu'),text('strong',current===total?'Satu soal terakhir. Semangat!':'Baca soalnya baik-baik, ya.')])]);
- card.append(element('div',{class:'learn-workspace'},[hero,panel,companion]));
- state.nodes={card,answerArea,feedback,rewards,next,skip,counter,exit,check,input,actionStatus,companion};
+ panel.append(answerArea,response);
+ const companion=element('aside',{class:'learn-companion','data-reaction':current===total?'final':'ready'},[element('div',{class:'learn-companion-art'},[element('img',{src:robotAsset(profile),alt:'',width:66,height:66}),element('span',{class:'learn-companion-spark','aria-hidden':'true'})]),element('div',{class:'learn-companion-copy'},[text('small','Teman belajarmu'),text('strong',current===total?'Satu soal terakhir. Semangat!':'Baca soalnya baik-baik, ya.')])]);
+ const dock=element('section',{class:'learn-action-dock','aria-label':'Navigasi sesi'},[companion,element('div',{class:'learn-bottom-actions'},[skip,actionStatus,check,next])]);
+ card.append(element('div',{class:'learn-workspace learn-active-workspace'},[hero,panel,dock]));
+ state.nodes={card,answerArea,feedback,rewards,next,skip,counter,exit,check,input,actionStatus,companion,profileName:profile.name};
  main.append(card);window.scrollTo(0,0);panel.querySelector('h2').focus({preventScroll:true});
 }
 
@@ -410,7 +438,8 @@ async function submitQuizAnswer(answer,selectedButton,skip){
  if(!skip&&!String(answer||'').trim()){state.nodes.feedback.textContent='Isi atau pilih jawaban terlebih dahulu.';state.nodes.feedback.className='learn-feedback validation';return;}
  state.locked=true;state.nodes.skip.disabled=true;state.nodes.exit.disabled=true;if(state.nodes.check)state.nodes.check.disabled=true;
  for(const btn of state.nodes.answerArea.querySelectorAll('button,input'))btn.disabled=true;
- state.nodes.feedback.textContent='Memeriksa…';state.nodes.feedback.className='learn-feedback pending';
+ state.nodes.feedback.replaceChildren(controlIcon('clock'),text('span','Memeriksa jawaban…'));state.nodes.feedback.className='learn-feedback pending';
+ if(selectedButton)selectedButton.classList.add('checking');
  try{
   const result=await api.submitAnswer(state.session.sessionId,{questionId:state.session.question.id,answer,skip,idempotencyKey:newIdempotencyKey()});
   if(activeQuiz!==state||!state.nodes.card.isConnected)return;
@@ -419,20 +448,17 @@ async function submitQuizAnswer(answer,selectedButton,skip){
   const optionButtons=[...state.nodes.answerArea.querySelectorAll('.learn-option')];
   for(const btn of optionButtons){if(btn.dataset.choice===result.correctAnswer){btn.classList.add('correct');btn.querySelector('.learn-option-mark').append(controlIcon('check'));}}
   if(selectedButton&&!result.correct){selectedButton.classList.add('wrong');selectedButton.querySelector('.learn-option-mark').append(controlIcon('close'));}
-  if(result.skipped){state.nodes.feedback.textContent=`Dilewati. Jawaban benar: ${result.correctAnswer||'—'}. ${result.explanation||''}`;state.nodes.feedback.className='learn-feedback skipped';}
-  else if(result.correct){state.nodes.feedback.textContent=`Benar! ${result.explanation||''}`;state.nodes.feedback.className='learn-feedback correct';}
-  else{state.nodes.feedback.textContent=`Belum tepat. Jawaban benar: ${result.correctAnswer||'—'}. ${result.explanation||''}`;state.nodes.feedback.className='learn-feedback wrong';}
-  state.nodes.rewards.replaceChildren();
-  if(result.xpEarned)state.nodes.rewards.append(text('span',`+${result.xpEarned} XP`,'learn-reward'));
-  if(result.coinEarned)state.nodes.rewards.append(text('span',`+${result.coinEarned} coins`,'learn-reward coin'));
+  selectedButton?.classList.remove('checking');
+  learningFeedback(state.nodes,state.session.question,result);
   const progress=state.nodes.card.querySelector('.learn-progress');if(progress)progress.replaceWith(progressNode(state.session,true));
   state.nodes.skip.hidden=true;if(state.nodes.check)state.nodes.check.hidden=true;state.nodes.next.hidden=false;state.nodes.next.disabled=false;
-  state.nodes.actionStatus.append(controlIcon('check'),text('span',result.sessionComplete?'Semua soal selesai':result.skipped?'Soal dilewati':'Jawaban diperiksa'));
-  state.nodes.companion.querySelector('strong').textContent=result.correct?'Bagus! Teruskan usahamu.':result.skipped?'Pahami jawabannya sebelum lanjut.':'Tidak apa-apa. Yuk, pahami jawabannya.';
+  state.nodes.actionStatus.replaceChildren(controlIcon(result.skipped?'skip':'check'),text('span',result.sessionComplete?'Semua soal selesai':result.skipped?'Soal dilewati':'Jawaban diperiksa'));
+  state.nodes.actionStatus.dataset.state=result.skipped?'skipped':'checked';
   setActionContent(state.nodes.next,result.sessionComplete?'Lihat hasil':'Soal berikutnya',result.sessionComplete?'report':'chevron',{trailing:true,well:true});
+  state.nodes.next.focus({preventScroll:true});
  }catch(error){
   if(activeQuiz!==state||!state.nodes.card.isConnected)return;
-  state.locked=false;state.nodes.skip.disabled=false;state.nodes.exit.disabled=false;for(const btn of state.nodes.answerArea.querySelectorAll('button,input'))btn.disabled=false;if(state.nodes.check)state.nodes.check.disabled=!state.nodes.input.value.trim();state.nodes.feedback.textContent=errorMessage(error);state.nodes.feedback.className='learn-feedback validation';
+  selectedButton?.classList.remove('checking');state.locked=false;state.nodes.skip.disabled=false;state.nodes.exit.disabled=false;for(const btn of state.nodes.answerArea.querySelectorAll('button,input'))btn.disabled=false;if(state.nodes.check)state.nodes.check.disabled=!state.nodes.input.value.trim();state.nodes.feedback.replaceChildren(controlIcon('info'),text('span',errorMessage(error)));state.nodes.feedback.className='learn-feedback validation';(selectedButton||state.nodes.input||state.nodes.skip).focus({preventScroll:true});
  }
 }
 
@@ -445,9 +471,9 @@ function goToNextQuestion(){
 
 function resultTone(score){
  if(score===100)return {emoji:'🌟',title:'Perfect!',message:'Kamu menjawab seluruh soal dengan benar.'};
- if(score>=80)return {emoji:'🏆',title:'Keren banget!',message:'Nilaimu sudah tinggi. Review soal yang masih salah supaya makin mantap.'};
- if(score>=50)return {emoji:'🚀',title:'Lumayan, kita push lagi!',message:'Belajar pelan-pelan tapi rutin. Review akan membantu bagian yang masih lemah.'};
- return {emoji:'🌱',title:'Awal yang bagus!',message:'Tidak masalah kalau masih banyak salah. Soal yang belum dikuasai sudah masuk Review.'};
+ if(score>=80)return {emoji:'🏆',title:'Kerja bagus!',message:'Pelajari kembali soal yang belum tepat untuk memperkuat pemahamanmu.'};
+ if(score>=60)return {emoji:'🚀',title:'Selangkah lebih maju!',message:'Kamu sudah berusaha dengan baik. Yuk, pelajari lagi bagian yang belum kamu kuasai.'};
+ return {emoji:'🌱',title:'Terus belajar, kamu pasti bisa.',message:'Setiap latihan adalah kesempatan untuk memahami sesuatu dengan lebih baik.'};
 }
 
 function showResult(state,summary){

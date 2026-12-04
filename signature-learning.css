@@ -1,4 +1,4 @@
-/* v0.11.1 · Focused session workspace. No legacy quiz selectors. */
+/* v0.11.2 · Focused session workspace. No legacy quiz selectors. */
 body.signature-learning{margin:0!important;padding:0!important;background:var(--ub-cloud)!important;color:var(--ub-ink)!important;min-height:100vh;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
 body.signature-learning::before,body.signature-learning::after{display:none!important;}
 body.signature-learning .shell{width:100%!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:var(--ub-cloud)!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important;}
@@ -89,7 +89,7 @@ body[data-profile=bian] .learn-question-text{font-size:25px;}
 @media(max-width:600px){.learn-topbar{height:auto;min-height:60px;padding:8px 12px;gap:8px;}.learn-brand img{width:33px;height:33px;}.learn-wordmark{font-size:19px;}.learn-brand small{font-size:7px;}.learn-profile{display:none;}.learn-exit{padding:8px;font-size:12px;}.learn-workspace{padding:12px;gap:10px;}.learn-session-header{padding:14px;gap:12px;}.learn-session-heading{gap:8px;flex-wrap:wrap;}.learn-subject>svg{width:36px;height:36px;}.learn-subject h1{font-size:21px;}.learn-count{padding-right:0;border:0;}.learn-score{font-size:12px;}.learn-question-panel{padding:15px;gap:12px;}.learn-question-text,body[data-profile=bian] .learn-question-text{font-size:21px;}.learn-compact-options{grid-template-columns:1fr;}.learn-input-row{flex-direction:column;align-items:stretch;}.learn-option{font-size:16px;}.learn-question-meta{font-size:11px;}.learn-bottom-actions .sig-button{font-size:13px;padding-inline:10px;}}
 @media(prefers-reduced-motion:reduce){.learn-option{transition:none;}}
 
-/* v0.11.1: isolated canvas, steady workspace, accessible answer controls. */
+/* v0.11.2: isolated canvas, steady workspace, accessible answer controls. */
 html:has(body.signature-learning),html body.signature-learning,html body.signature-learning .shell,html body.signature-learning #main{background:#f3f5f8!important;background-image:none!important;}
 html body.signature-learning{min-height:100vh!important;height:auto!important;overflow-y:auto!important;}
 html body.signature-learning #main::before,html body.signature-learning #main::after,html body.signature-learning .shell::before,html body.signature-learning .shell::after{content:none!important;display:none!important;}
@@ -156,6 +156,61 @@ body.signature-learning .signature-result-card{min-height:0!important;background
 @media(min-width:850px) and (max-height:849px){.learn-workspace{padding-block:12px;gap:10px;}.learn-session-header{padding:10px 18px;gap:8px;}.learn-question-panel{min-height:350px;padding:16px 22px;gap:10px;}.learn-option{min-height:48px;padding:5px 12px;}.learn-option-letter{width:34px;height:34px;}.learn-response{min-height:60px;}.learn-companion{min-height:52px;padding:5px 12px;}.learn-companion img{width:38px;height:38px;}}
 @media(max-width:600px){.learn-topbar{padding-inline:12px;}.learn-workspace{padding:12px;gap:10px;}.learn-question-panel{padding:15px;min-height:0;}.learn-session-header{padding:12px;}.learn-subject h1{font-size:21px;}.learn-bottom-actions .learn-next,.learn-bottom-actions .learn-check{font-size:13px;}.learn-response{min-height:42px;}.learn-option{min-height:48px;padding:7px 10px;}.learn-companion strong{font-size:14px;}.learn-stimulus{padding:12px;}.learn-stimulus-text{font-size:16px;}.learn-image-options .learn-option{grid-template-columns:30px 1fr 16px;}.learn-image-options .learn-option img{max-height:130px;}}
 
-/* Preserve the primary-action baseline for ordinary short questions. Long passages flow naturally. */
-@media(min-width:850px){.learn-question-panel{min-height:490px;}.learn-response{min-height:84px;}}
-@media(min-width:850px) and (max-height:849px){.learn-question-panel{min-height:470px;}.learn-response{min-height:76px;}}
+
+/* v0.11.2 — compact learning feedback and a separate action dock. */
+.learn-active-workspace{display:grid;align-content:start;gap:14px;}
+.learn-active-workspace .learn-question-panel{min-height:0;padding:24px 26px;gap:14px;}
+.learn-active-workspace .learn-response{min-height:0;display:block;}
+.learn-active-workspace .learn-question-text{font-size:24px;line-height:1.38;}
+body[data-profile=bian] .learn-active-workspace .learn-question-text{font-size:26px;}
+.learn-active-workspace .learn-option{transition:background .14s,border-color .14s,box-shadow .14s,transform .12s;}
+.learn-active-workspace .learn-option:active:not(:disabled){transform:scale(.99);}
+.learn-option.checking{border-color:#185ba0;background:#eaf2f9;}
+.learn-active-workspace .learn-feedback{display:grid;gap:10px;padding:14px 16px;border:1px solid transparent;border-radius:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.45;}
+.learn-active-workspace .learn-feedback.ready,.learn-active-workspace .learn-feedback.pending,.learn-active-workspace .learn-feedback.validation{display:flex;align-items:center;gap:9px;padding:10px 13px;font-size:14px;}
+.learn-feedback.ready{background:#f5f7fa;color:#475d71;}
+.learn-feedback.pending{background:#eef4fb;color:#185ba0;}
+.learn-active-workspace .learn-feedback.correct{background:#edf7f2;border-color:#c8e4d5;color:#27644f;}
+.learn-active-workspace .learn-feedback.wrong{background:#fff5f4;border-color:#ecd2d3;color:#963844;}
+.learn-active-workspace .learn-feedback.skipped{background:#f2f5f8;border-color:#dbe3eb;color:#475d71;}
+.learn-feedback-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.learn-feedback-title{font-size:17px;font-weight:650;}
+.learn-feedback-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#357e68;color:white;flex:none;}
+.learn-feedback.wrong .learn-feedback-icon{background:#a84a56;}
+.learn-feedback.skipped .learn-feedback-icon{background:#53677c;}
+.learn-feedback-icon svg{width:19px;height:19px;}
+.learn-feedback-content{padding-left:42px;display:grid;gap:9px;color:#18304a;}
+.learn-correct-answer,.learn-explanation{display:grid;gap:3px;}
+.learn-correct-answer>span,.learn-explanation>span{font-size:12px;color:#475d71;font-weight:600;}
+.learn-correct-answer strong{font-size:16px;font-weight:650;white-space:pre-wrap;}
+.learn-explanation p{font-size:16px;margin:0;line-height:1.5;white-space:pre-wrap;}
+.learn-feedback .learn-answer-rewards{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;}
+.learn-feedback .learn-reward{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;background:white;border:1px solid #c8dce9;border-radius:7px;animation:learnRewardIn .24s ease-out both;}
+.learn-feedback .learn-reward.coin{background:#fff6dc;border-color:#e8dcb7;}
+.learn-reward svg{width:15px;height:15px;}
+.learn-text-answer.correct:disabled{background:#edf7f2;border-color:#357e68;}
+.learn-text-answer.wrong:disabled{background:#fff5f4;border-color:#b94b56;}
+.learn-text-answer.skipped:disabled{background:#f2f5f8;border-color:#cbd7e2;}
+.learn-action-dock{display:flex;align-items:center;justify-content:space-between;gap:16px;background:white;border:1px solid var(--ub-line);border-radius:14px;padding:10px 18px;min-height:88px;}
+.learn-action-dock .learn-companion{display:flex;flex:1;min-width:0;border:0;background:transparent;padding:0;gap:12px;}
+.learn-companion-art{position:relative;display:grid;place-items:center;width:64px;height:64px;flex:none;background:#eaf0f9;border-radius:12px;}
+.learn-action-dock .learn-companion img{width:60px;height:60px;background:none;object-fit:contain;}
+.learn-companion-copy{min-width:0;}
+.learn-companion[data-reaction=correct] .learn-companion-art{background:#e8f4ed;}
+.learn-companion[data-reaction=wrong] .learn-companion-art{background:#fff3df;}
+.learn-companion[data-reaction=skipped] .learn-companion-art{background:#edf1f5;}
+.learn-companion[data-reaction=final] .learn-companion-art{background:#fff3df;}
+.learn-companion[data-reaction=correct] img{animation:learnBotCelebrate .38s ease-out;}
+.learn-companion[data-reaction=wrong] img,.learn-companion[data-reaction=skipped] img{animation:learnBotSupport .35s ease-out;}
+.learn-companion[data-reaction=correct] .learn-companion-spark{position:absolute;width:9px;height:9px;background:#c18a29;clip-path:polygon(50% 0,64% 35%,100% 50%,64% 65%,50% 100%,36% 65%,0 50%,36% 35%);right:5px;top:5px;animation:learnRewardIn .3s ease-out;}
+.learn-action-dock .learn-bottom-actions{margin:0;min-height:0;padding:0;border:0;justify-content:flex-end;flex-wrap:wrap;}
+.learn-action-dock .learn-action-status{font-size:12px;}
+.learn-action-status[data-state=skipped] svg{color:#53677c;}
+.learn-action-dock .learn-skip{min-height:44px;}
+.learn-action-dock .learn-check:disabled{background:#e7edf4!important;border-color:#d5dee7!important;color:#52677c!important;opacity:1!important;}
+@keyframes learnRewardIn{from{opacity:.2;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
+@keyframes learnBotCelebrate{0%,100%{transform:translateY(0);}45%{transform:translateY(-5px) rotate(-3deg);}}
+@keyframes learnBotSupport{0%,100%{transform:rotate(0);}50%{transform:rotate(3deg);}}
+@media(min-width:850px) and (max-height:849px){.learn-active-workspace{gap:10px;}.learn-active-workspace .learn-question-panel{padding:17px 22px;gap:10px;}.learn-active-workspace .learn-feedback{padding:10px 13px;gap:7px;}.learn-feedback-content{gap:6px;}.learn-action-dock{min-height:70px;padding:7px 14px;}.learn-companion-art{width:52px;height:52px;}.learn-action-dock .learn-companion img{width:48px;height:48px;}}
+@media(max-width:780px){.learn-action-dock{flex-wrap:wrap;padding:10px 13px;gap:10px;}.learn-action-dock .learn-companion{flex:1 1 100%;}.learn-action-dock .learn-bottom-actions{width:100%;border-top:1px solid var(--ub-line);padding-top:10px;}.learn-action-dock .learn-skip{margin-right:auto;}.learn-feedback-content{padding-left:0;}.learn-feedback .learn-answer-rewards{margin-left:0;}.learn-active-workspace .learn-question-panel{padding:16px;gap:12px;}.learn-active-workspace .learn-question-text,body[data-profile=bian] .learn-active-workspace .learn-question-text{font-size:22px;}.learn-companion-art{width:50px;height:50px;}.learn-action-dock .learn-companion img{width:46px;height:46px;}}
+@media(prefers-reduced-motion:reduce){.learn-active-workspace .learn-option,.learn-feedback .learn-reward,.learn-action-dock .learn-companion img,.learn-companion-spark{animation:none!important;transition:none!important;transform:none!important;}}
