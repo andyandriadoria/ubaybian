@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {robotModel,ROBOT_LEVELS,levelUp,evolutionDetail} from '../robot-lab.js';
+import {robotModel,ROBOT_LEVELS,levelUp,evolutionDetail,intervalProgress} from '../robot-lab.js';
 test('six existing XP thresholds and correct transitions',()=>{
  assert.deepEqual(ROBOT_LEVELS.map(l=>l.minXp),[0,100,300,700,1500,3000]);
  for(const l of ROBOT_LEVELS){const m=robotModel({xp:l.minXp});assert.equal(m.current.level,l.level);assert.equal(m.levels.filter(x=>x.state==='active').length,1);assert.equal(m.levels.filter(x=>x.state==='unlocked').length,l.level-1);assert.equal(m.progress,l.level===6?100:0);}
@@ -19,3 +19,6 @@ test('only the immediate next evolution gets the next state',()=>{for(const leve
 
 test('detail progress uses the target interval and respects ownership',()=>{const m=robotModel({xp:2450,level:{level:5}});const d=evolutionDetail(m,6);assert.equal(d.progress,63);assert.equal(d.remaining,550);assert.equal(d.start,1500);assert.equal(d.owned,false);assert.equal(evolutionDetail(m,4).progress,100);assert.equal(evolutionDetail(robotModel({xp:100}),6).progress,0);assert.equal(evolutionDetail(robotModel(null),6).progress,null);assert.equal(evolutionDetail(m,7),null);});
 test('celebration requires a confirmed server transition and XP threshold',()=>{const before={xp:1490,level:{level:4}},after={xp:1530,level:{level:5}};assert.equal(levelUp(before,after).to.level,5);assert.equal(levelUp(before,before),null);assert.equal(levelUp(null,after),null);assert.equal(levelUp({xp:1490},after),null);assert.equal(levelUp(before,{xp:1499,level:{level:5}}),null);assert.equal(levelUp(after,before),null);assert.equal(levelUp({xp:2990,level:{level:5}},{xp:3010,level:{level:6}}).to.level,6);assert.equal(levelUp({xp:3000,level:{level:6}},{xp:4000,level:{level:6}}),null);assert.equal(levelUp({xp:90,level:{level:1}},{xp:710,level:{level:4}}).to.level,4);});
+
+test('unfinished evolution never rounds to 100 or claims a confirmed unlock',()=>{assert.equal(intervalProgress(2999,1500,3000),99);const a=robotModel({xp:2999,level:{level:5}});assert.equal(a.progress,99);assert.equal(evolutionDetail(a,6).progress,99);assert.equal(a.awaitingConfirmation,false);const b=robotModel({xp:3000,level:{level:5}});assert.equal(b.progress,99);assert.equal(b.awaitingConfirmation,true);assert.equal(evolutionDetail(b,6).owned,false);assert.equal(evolutionDetail(b,6).awaitingConfirmation,true);assert.equal(robotModel({level:{level:5,progressPercent:100}}).progress,99);assert.equal(robotModel({level:{progressPercent:50}}).progress,null);assert.equal(robotModel({xp:3000,level:{level:6}}).progress,100);});
+test('celebration rejects a malformed previous level snapshot',()=>{assert.equal(levelUp({xp:10,level:{level:5}},{xp:3010,level:{level:6}}),null);});

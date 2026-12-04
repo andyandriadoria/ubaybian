@@ -17,3 +17,7 @@ Six original scalable vector collectible robots with differentiated equipment an
 ## v0.13.2 — Robot Progression Experience
 
 Accessible native robot detail dialogs; next-level interval progress and complete-collection state. Confirmed level-up celebration after existing quiz/assessment result dashboard comparison, followed by any earned badges. No first-visit celebration, no speculative XP or backend change. Reduced motion, Escape and focus restoration. Preview only.
+
+## v0.13.3 — Robot Lab Experience Refinement
+
+Polish card alignment, dialog accessibility and compact viewport behavior. Unconfirmed next levels cannot round to 100%; target XP reached but server level unchanged is explicitly pending. Prevent duplicate result celebrations per session baseline and suppress follow-up badge dialogs on route changes. Level thresholds, reward rules, student records and backend remain unchanged. Preview first.
