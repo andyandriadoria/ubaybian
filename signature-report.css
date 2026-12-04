@@ -171,3 +171,44 @@ body.adventure-home:has(.signature-report) #main{max-width:1320px;padding-top:18
 .sr-academic-info p{font-size:14px;color:#40576a}
 .sr-academic-scope{font-size:12px;color:#53677a;padding:0 2px}
 @media(max-width:680px){.sr-academic-grid{grid-template-columns:1fr;gap:10px}.sr-academic{gap:12px}.sr-academic-card{padding:16px}.sr-academic-heading{padding-bottom:12px}.sr-academic-focus{padding:14px 0}.sr-academic-number strong{font-size:32px}.sr-academic-info{padding:13px}.sr-academic-line dd{max-width:130px}.sr-academic-line dd small{max-width:130px}}
+
+/* v0.12.4 — unified Report experience */
+.signature-report{--sr-space:16px;--sr-border:#dfe5eb;--sr-radius:14px;gap:var(--sr-space)}
+.sr-tabs{gap:6px;overflow:visible;display:flex;align-items:stretch;border-bottom:1px solid #d8e0e8}
+.signature-report .sr-tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;position:relative;font-weight:650!important}
+.sr-tab svg{width:18px;height:18px;flex:none}
+.sr-tab[aria-selected=true]{color:#185b9d;border-bottom-color:#185b9d!important}
+.sr-tab:focus-visible{outline-offset:-3px!important;border-radius:7px!important}
+.sr-content{min-width:0;outline:none}
+.sr-content:focus-visible{outline:2px solid #a87919;outline-offset:3px;border-radius:var(--sr-radius)}
+.sr-overview,.sr-left,.sr-academic,.sr-academic-grid{gap:var(--sr-space)}
+.sr-panel,.sr-metric{border-color:var(--sr-border);border-radius:var(--sr-radius)}
+.sr-panel,.sr-history,.sr-academic-card{padding:20px}
+.sr-metrics{gap:12px}
+.sr-metric{padding:16px}
+.sr-metric-label{font-size:14px}
+.sr-metric-icon,.sr-guide-icon,.sr-academic-icon{border-radius:10px}
+.sr-academic-intro{padding:2px 0 0}
+.sr-filters,.sr-history-filters{gap:8px;flex-wrap:wrap}
+.signature-report .sr-filter[aria-pressed=true]{background:#e5eff8!important;border-color:#9bbddd!important;color:#185b9d!important}
+.sr-filter,.sr-history-more,.sr-review-action,.sr-tab,.sr-inline-action{transition:background-color .15s,color .15s,border-color .15s}
+@media(hover:hover){.sr-filter:hover{border-color:#9bbddd!important}.sr-tab:hover{color:#185b9d}.signature-report .sr-review-action:hover{background:#114a84!important}.signature-report .sr-history-more:hover{background:#eaf2f9}}
+.sr-plot{padding:28px 6px 8px;scrollbar-width:thin;scrollbar-color:#a8bfce transparent;overscroll-behavior-x:contain}
+.sr-bars{min-width:calc(var(--sr-columns) * 46px);gap:7px}
+.sr-bar-track{height:144px}
+.sr-bar[aria-pressed=true] .sr-bar-date{font-weight:750}
+.sr-bar:focus-visible{outline-offset:-1px!important}
+.sr-chart-detail{padding:14px 16px;border-radius:12px}
+.sr-chart-detail-score small{max-width:100px}
+.sr-guidance{gap:16px}
+.sr-guide{padding-top:16px}
+.signature-report .sr-inline-action{display:inline-flex;align-items:center;gap:6px;padding:0 2px;background:transparent!important;border:0!important;color:#185b9d;font-size:13px!important;font-weight:650}
+.sr-inline-action svg{width:16px;height:16px}
+.sr-empty-state{display:flex;align-items:center;gap:14px;padding:18px;margin-top:12px!important}
+.sr-empty-icon{width:44px;height:44px;background:#fff;border-radius:10px;display:grid;place-items:center;color:#185b9d;flex:none}
+.sr-empty-state p{font-size:14px;color:#53677a;margin-top:4px}
+.sr-history-footer{margin-top:20px}
+@media(max-width:850px){.signature-report{--sr-space:14px}.sr-guidance{gap:12px}}
+@media(max-width:520px){.signature-report{--sr-space:12px}.sr-panel,.sr-history,.sr-academic-card{padding:14px}.sr-metric{padding:12px}.sr-tabs{gap:0}.signature-report .sr-tab{flex:1;min-width:0;padding:9px 4px;gap:5px;font-size:13px!important;white-space:normal;line-height:1.25}.sr-tab svg{width:15px;height:15px}.sr-chart-detail{padding:12px}.sr-bar-track{height:120px}.sr-chart-detail-score small{max-width:88px}.sr-empty-state{padding:13px;gap:10px}.sr-hero-copy{min-width:0}.sr-hero h1{overflow-wrap:anywhere}}
+@media(max-width:360px){.sr-tab svg{display:none}.sr-chart-detail-row{flex-wrap:wrap}.sr-chart-detail-score{margin-left:auto}.sr-history .sr-history-row{gap:7px}.sr-history-status{max-width:95px;white-space:normal}.sr-hero{gap:8px}.sr-art{width:64px}.sr-art img{width:64px;height:64px}}
+@media(prefers-reduced-motion:reduce){.signature-report *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

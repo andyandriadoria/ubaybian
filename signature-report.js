@@ -37,14 +37,14 @@ export function renderSignatureReport(profile,dashboard){
  const m=reportModel(dashboard);const root=el('section','signature-report');root.setAttribute('aria-label','Perjalanan belajar');
  const hero=el('header','sr-hero'),copy=el('div','sr-hero-copy');
  const heading=el('h1','','Perjalanan belajar ');heading.append(el('span','',profile.name+'!'));
- copy.append(el('p','sr-kicker','PERJALANAN BELAJARKU'),heading,el('p','sr-intro','Setiap latihan membantumu menjadi lebih baik.'),el('p','sr-profile','Grade '+profile.grade+' · '+profile.level));
+ copy.append(el('p','sr-kicker','PERJALANAN BELAJARKU'),heading,el('p','sr-intro','Setiap latihan membantumu menjadi lebih baik.'),el('p','sr-profile','Grade '+profile.grade+' · '+profile.level+' · Maks. 10 sesi terakhir'));
  const art=el('div','sr-art'),img=el('img');img.src=profile.id==='bian'?'assets/bian-cosmic-scout.svg':'assets/ubay-cosmic-spider-bot.svg';img.alt='';art.append(img);hero.append(copy,art);root.append(hero);
- const nav=el('nav','sr-tabs');nav.setAttribute('aria-label','Bagian rapor');const content=el('div','sr-content');root.append(nav,content);
+ const nav=el('div','sr-tabs');nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Bagian rapor');const content=el('div','sr-content');content.id='sr-panel-'+profile.id;content.setAttribute('role','tabpanel');content.tabIndex=0;root.append(nav,content);
  const labels=[['overview','Ringkasan'],['history','Riwayat belajar'],['detail','Detail nilai']];let current='overview',filter='all',selected=null,historyFilter='all',historyLimit=5;
- const empty=()=>el('p','sr-empty','Belum ada sesi belajar dalam rapor ini. Yuk, mulai latihan!');
+ const empty=()=>{const n=el('div','sr-empty sr-empty-state'),mark=el('span','sr-empty-icon');mark.append(controlIcon('book'));const words=el('div');words.append(el('strong','','Belum ada sesi belajar'),el('p','','Yuk, mulai latihan untuk melihat perjalanan belajarmu di sini.'));n.append(mark,words);return n;};
  function chart(){
  const p=panel('Perkembangan nilaiku','sr-chart');p.append(el('p','sr-chart-hint','Pilih batang grafik untuk melihat hasil belajarmu.'));
- const filters=el('div','sr-filters'),plot=el('div','sr-plot'),detail=el('div','sr-chart-detail');detail.setAttribute('aria-live','polite');detail.setAttribute('aria-atomic','true');
+ const filters=el('div','sr-filters'),plot=el('div','sr-plot'),detail=el('div','sr-chart-detail');filters.setAttribute('role','group');filters.setAttribute('aria-label','Jenis nilai');plot.setAttribute('role','group');plot.setAttribute('aria-label','Grafik nilai per sesi');detail.setAttribute('aria-live','polite');detail.setAttribute('aria-atomic','true');
  const legend=el('div','sr-legend');legend.append(el('span','sr-legend-final','Nilai final'),el('span','sr-legend-temp','Nilai sementara'));
  function showDetail(r){
   detail.replaceChildren();detail.hidden=!r;if(!r)return;
@@ -63,8 +63,13 @@ export function renderSignatureReport(profile,dashboard){
   for(const r of list){
    const bar=btn('','sr-bar'+(r.temporary?' sr-temporary':''),()=>{selected=r;bars.forEach(([b,entry])=>b.setAttribute('aria-pressed',String(entry===r)));showDetail(r);});
    bar.setAttribute('aria-label',subject(profile,r.subjectId)+', '+kind(r)+', '+date(r.completedAt,true)+', nilai '+r.score+' dari 100, '+(r.temporary?'sementara':'final'));
-   bar.setAttribute('aria-pressed',String(r===selected));const track=el('span','sr-bar-track'),fill=el('span','sr-bar-fill');fill.style.height=r.score+'%';fill.append(el('span','sr-bar-value',r.score+(r.temporary?'*':'')));track.append(fill);bar.append(track,el('small','sr-bar-date',date(r.completedAt)));grid.append(bar);bars.push([bar,r]);
+   bar.setAttribute('aria-pressed',String(r===selected));bar.title=subject(profile,r.subjectId)+' · '+r.score+'/100';const track=el('span','sr-bar-track'),fill=el('span','sr-bar-fill');fill.style.height=r.score+'%';fill.append(el('span','sr-bar-value',r.score+(r.temporary?'*':'')));track.append(fill);bar.append(track,el('small','sr-bar-date',date(r.completedAt)));grid.append(bar);bars.push([bar,r]);
   }plot.append(grid);
+  // Keep the most recent or selected session visible within the chart, not the whole page.
+  const reveal=()=>{const active=grid.querySelector('[aria-pressed=true]');if(!active||!plot.isConnected)return;const a=active.getBoundingClientRect(),v=plot.getBoundingClientRect();if(a.left<v.left)plot.scrollLeft+=a.left-v.left-4;else if(a.right>v.right)plot.scrollLeft+=a.right-v.right+4;};
+  requestAnimationFrame(reveal);
+  grid.addEventListener('keydown',e=>{const i=bars.findIndex(([b])=>b===e.target);if(i<0)return;let j=e.key==='ArrowRight'?Math.min(i+1,bars.length-1):e.key==='ArrowLeft'?Math.max(i-1,0):e.key==='Home'?0:e.key==='End'?bars.length-1:null;if(j===null)return;e.preventDefault();bars[j][0].click();bars[j][0].focus({preventScroll:true});reveal();});
+
  }
  for(const [id,label] of [['all','Semua nilai'],['final','Nilai final']]){const b=btn(label,'sr-filter',()=>{filter=id;draw();});b.dataset.value=id;filters.append(b);}
  p.append(filters,plot,legend);if(m.pending)p.append(el('small','sr-note','* Nilai sementara belum menjadi nilai akhir Assessment.'));p.append(detail);draw();return p;
@@ -76,8 +81,8 @@ export function renderSignatureReport(profile,dashboard){
  left.append(metrics,chart());const guidance=panel('Ayo lanjut belajar!','sr-guidance');
  guidance.append(guide('star',m.bestRow?'Pencapaianmu':'Mulai perjalananmu',m.bestRow?'Kamu berhasil mendapatkan nilai '+m.best+' di '+subject(profile,m.bestRow.subjectId)+'. Pertahankan!':'Selesaikan latihan untuk melihat hasil belajarmu.'));
  const go=btn('','sr-review-action',()=>{document.dispatchEvent(new CustomEvent('ubaybian:open-review',{detail:{profileId:profile.id}}));});go.append(el('span','','Mulai Review'),controlIcon('review'));
- guidance.append(guide('review','Tantangan kecil hari ini',m.review===null?'Yuk, lihat soal yang bisa kamu pelajari lagi.':m.review>0?'Yuk, coba ulangi beberapa soal yang belum kamu kuasai.':'Belum ada soal yang perlu diulang. Teruskan semangatmu!',m.review===0?null:go));
- guidance.append(guide('clock','Nilai Assessment',m.pending?'Ada '+m.pending+' hasil Assessment dengan nilai sementara.':'Tidak ada nilai sementara dalam rapor ini.'));grid.append(left,guidance);content.append(grid);
+ guidance.append(guide('review','Tantangan kecil hari ini',m.review===null?'Yuk, lihat soal yang bisa kamu pelajari lagi.':m.review>0?'Mulai dari beberapa soal dulu. Setiap percobaan membantumu lebih paham.':'Belum ada soal yang perlu diulang. Teruskan semangatmu!',m.review===0?null:go));
+ if(m.pending){const see=btn('','sr-inline-action',()=>activate('detail',true));see.append(el('span','','Lihat detail nilai'),controlIcon('chevron-right'));guidance.append(guide('clock','Nilai Assessment','Ada '+m.pending+' hasil Assessment dengan nilai sementara.',see));}grid.append(left,guidance);content.append(grid);
  }
  function history(){
  const p=panel('Riwayat belajarku','sr-history');p.append(el('p','sr-history-intro','Lihat kembali pelajaran yang sudah kamu kerjakan.'));
@@ -133,9 +138,13 @@ export function renderSignatureReport(profile,dashboard){
  const info=el('section','sr-academic-info'),icon=el('span','sr-academic-info-icon'),words=el('div');icon.append(controlIcon('info'));
  words.append(el('h3','','Bagaimana nilai dihitung?'),el('p','','Rata-rata dan nilai terbaik hanya dihitung dari nilai final. Nilai sementara Assessment berasal dari soal yang dinilai otomatis dan dapat berubah setelah pemeriksaan jawaban selesai.'));
  info.append(icon,words);wrap.append(info);
- const scope=el('p','sr-academic-scope','Riwayat Practice juga mencakup Quick Practice yang tercatat sebagai Practice. Jumlah soal di Review tidak dibatasi 10 sesi terakhir.');wrap.append(scope);
+ const scope=el('p','sr-academic-scope','Quick Practice yang tercatat sebagai Practice ikut dihitung di Practice. Soal di Review mencakup seluruh antrean belajar.');wrap.append(scope);
  content.append(wrap);
  }
- function render(){nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===current)));content.replaceChildren();if(current==='overview')overview();else if(current==='history')history();else detail();}
- for(const [id,label] of labels){const b=btn(label,'sr-tab',()=>{current=id;render();});b.dataset.tab=id;nav.append(b);}render();return root;
+ function render(){nav.querySelectorAll('button').forEach(b=>{const active=b.dataset.tab===current;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;});content.setAttribute('aria-labelledby','sr-tab-'+profile.id+'-'+current);content.replaceChildren();if(current==='overview')overview();else if(current==='history')history();else detail();}
+ function activate(id,focus=false){if(id!==current){current=id;render();}if(focus)nav.querySelector('[data-tab="'+id+'"]')?.focus({preventScroll:true});}
+ const icons=['report','clock','book'];
+ for(const [i,[id,label]] of labels.entries()){const b=btn('','sr-tab',()=>activate(id));b.append(controlIcon(icons[i]),el('span','',label));b.dataset.tab=id;b.id='sr-tab-'+profile.id+'-'+id;b.setAttribute('role','tab');b.setAttribute('aria-controls',content.id);nav.append(b);}
+ nav.addEventListener('keydown',e=>{const i=labels.findIndex(([id])=>id===e.target.dataset.tab);if(i<0)return;const next=e.key==='ArrowRight'?(i+1)%labels.length:e.key==='ArrowLeft'?(i+labels.length-1)%labels.length:e.key==='Home'?0:e.key==='End'?labels.length-1:null;if(next===null)return;e.preventDefault();activate(labels[next][0],true);});
+ render();return root;
 }
