@@ -1,3 +1,4 @@
+import {renderSignatureReport} from './signature-report.js?v=0.12.5';
 import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.4';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
 import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.11.7';
@@ -526,17 +527,7 @@ function showResult(state,summary){
  api.dashboard(profile.id).then((fresh)=>{state.dashboard=fresh;}).catch(()=>{});
 }
 
-function reportContent(profile,dashboard){
- const report=dashboard.report||[];const card=element('section',{class:'report-card'},[element('div',{class:'report-header'},[element('div',{},[text('h2',`Rapor ${profile.name}`),text('p','Ringkasan maksimal 10 sesi latihan terakhir.')]),text('span',report.length?`${dashboard.stats.totalSessions} sesi · ${Math.round(report.reduce((sum,row)=>sum+row.score,0)/report.length)}% avg`:'Belum ada sesi','report-badge')])]);
- if(!report.length){card.append(text('p','Selesaikan minimal satu sesi latihan untuk melihat grafik.','report-empty'));return card;}
- const chart=element('div',{class:'report-chart-inner'});
- for(const row of [...report].reverse()){
-  const bar=element('div',{class:'report-bar-wrap'},[element('div',{class:`report-bar ${row.score<50?'low':row.score<80?'mid':'high'}`,style:`height:${Math.max(10,row.score*1.35)}px`},[text('span',`${row.score}%`,'report-bar-value')]),text('span',new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'short',timeZone:'Asia/Jakarta'}).format(new Date(row.completedAt)),'report-bar-label')]);chart.append(bar);
- }
- const table=element('table',{class:'report-table'});table.append(element('thead',{},[element('tr',{},[text('th','Tanggal'),text('th','Subject'),text('th','Nilai'),text('th','Benar / Total')]) ]));const body=element('tbody');
- for(const row of report)body.append(element('tr',{},[text('td',formatDate(row.completedAt)),text('td',subjectName(profile,row.subjectId)),text('td',`${row.score}%`,row.score<50?'score-low':row.score<80?'score-mid':'score-high'),text('td',`${row.correct} / ${row.total}`)]));table.append(body);
- card.append(element('div',{class:'report-main-grid'},[element('div',{class:'report-chart'},[text('h3','Perkembangan Nilai'),chart]),element('div',{class:'report-table-wrap'},[text('h3','Detail Sesi'),table])]));return card;
-}
+function reportContent(profile,dashboard){return renderSignatureReport(profile,dashboard);}
 
 function robotContent(profile,dashboard){
  const stats=dashboard.stats;const level=stats.level;const card=element('section',{class:'robotlab-card'},[text('h2','🤖 Robot Lab'),text('p','XP menaikkan level robot. Level tidak pernah turun.'),text('div',level.emoji,'robotlab-robot-emoji'),text('div',`Lv. ${level.level} — ${level.title}`,'robotlab-level-title')]);
@@ -550,7 +541,7 @@ async function loadDashboardPage(profile,page,force=false){
  try{
   const dashboard=await api.dashboard(profile.id);if(token!==viewToken)return;
   const content=page==='report'?reportContent(profile,dashboard):page==='robot'?robotContent(profile,dashboard):homeContent(profile,dashboard);
-  main.replaceChildren(learningLayout(profile,dashboard,content));
+  main.replaceChildren(page==='report'?content:learningLayout(profile,dashboard,content));
  }catch(error){if(token!==viewToken)return;main.replaceChildren(element('section',{class:'loading-card error-state'},[text('span','🛠️','loading-icon'),text('strong','Ruang belajar belum bisa dibuka'),text('p',errorMessage(error))]));}
 }
 function renderHome(profile){const hash=`#/${profile.id}/home`;if(location.hash===hash)render();else location.hash=hash;}

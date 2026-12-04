@@ -1,3 +1,7 @@
 # v0.10.9 — Signature Home production release
 
 Release of the v0.10.8 visual baseline. Production uses the existing family authentication, public API configuration, full index asset inventory and existing backend. No preview fixtures, synthetic tokens or demo controls are included. Quick Practice 5, Practice 10, Assessment random 30 published/active questions and Review up to 5 remain unchanged. No database migrations or backend deployment. Rollback reference: rollback/pre-signature-v0.10.9 (57f1d2c323833c6e08d4ff7b9aaa54d4dff7feb9). Automatic celebration is presentation-only and compares existing earned badge records; authenticated end-to-end testing on actual student accounts is not performed to avoid altering real learning records.
+
+## v0.12.5 — Signature Report Production Release
+
+Promotes the v0.12.0–v0.12.4 child-first Report: Ringkasan, Riwayat belajar, Detail nilai. Maximum 10 recent sessions; average and best use final scores only, temporary assessment scores remain separate, Review count is independent of report window. Harden malformed/missing scores and Review counts; preserve zero. Keep existing production cache/import fixes and family authentication. Frontend only; no migrations, bank edits or backend deployment. Previous production rollback commit: 90e780a158b4ea579bb64c93ed24f7f4d499a974. Authenticated student-account smoke test must be performed without altering learning records.

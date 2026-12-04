@@ -120,3 +120,6 @@ async function syncSidebar(){
 }
 
 const observer=new MutationObserver(enhanceTiles);observer.observe(document.documentElement,{childList:true,subtree:true});window.addEventListener('hashchange',()=>setTimeout(enhanceTiles,80));enhanceTiles();
+
+// Report uses the same Review modal as Home; only the active profile may open it.
+document.addEventListener('ubaybian:open-review',event=>{const profile=profileFromHash();if(profile&&event.detail?.profileId===profile.id&&document.querySelector('.signature-report'))openReview(profile);});
