@@ -1,7 +1,8 @@
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.3';
-import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.3';
-import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.11.3';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.11.3';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.4';
+import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
+import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.11.4';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.11.4';
+import {createCompanion,updateCompanion} from './learning-companion.js?v=0.11.4';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
 import {createApiClient,ApiError} from './api.js';
@@ -380,9 +381,7 @@ function learningFeedback(nodes,question,result){
   if(Number(amount)>0)nodes.rewards.append(element('span',{class:'learn-reward'+cls},[controlIcon(iconName),text('strong','+'+formatNumber(amount)+' '+label)]));
  }
  if(nodes.rewards.childElementCount)heading.append(nodes.rewards);
- nodes.companion.dataset.reaction=kind;
- nodes.companion.querySelector('small').textContent=kind==='correct'?'Bagus, '+nodes.profileName+'!':'Teman belajarmu';
- nodes.companion.querySelector('strong').textContent=kind==='correct'?'Teruskan usahamu.':kind==='wrong'?'Tidak apa-apa. Kita belajar dari jawaban ini.':'Pahami jawabannya sebelum lanjut.';
+ updateCompanion(nodes.companion,nodes.profile,kind,nodes.questionIndex);
  if(nodes.input)nodes.input.classList.add(kind);
 }
 function renderQuiz(){
@@ -427,10 +426,10 @@ function renderQuiz(){
  feedback.classList.add('ready');feedback.append(controlIcon('info'),text('span',question.type==='text'?'Tulis jawaban, lalu periksa.':'Pilih satu jawaban. Pilihanmu langsung diperiksa.'));
  const actionStatus=text('span','','learn-action-status');
  panel.append(answerArea,response);
- const companion=element('aside',{class:'learn-companion','data-reaction':current===total?'final':'ready'},[element('div',{class:'learn-companion-art'},[element('img',{src:robotAsset(profile),alt:'',width:66,height:66}),element('span',{class:'learn-companion-spark','aria-hidden':'true'})]),element('div',{class:'learn-companion-copy'},[text('small','Teman belajarmu'),text('strong',current===total?'Satu soal terakhir. Semangat!':'Baca soalnya baik-baik, ya.')])]);
+ const companion=createCompanion(profile,current===total?'final':'ready',current);
  const dock=element('section',{class:'learn-action-dock','aria-label':'Navigasi sesi'},[companion,element('div',{class:'learn-bottom-actions'},[skip,actionStatus,check,next])]);
  card.append(element('div',{class:'learn-workspace learn-active-workspace'},[hero,panel,dock]));
- state.nodes={card,answerArea,feedback,rewards,next,skip,counter,exit,check,input,actionStatus,companion,profileName:profile.name};
+ state.nodes={card,answerArea,feedback,rewards,next,skip,counter,exit,check,input,actionStatus,companion,profile,questionIndex:current};
  main.append(card);window.scrollTo(0,0);panel.querySelector('h2').focus({preventScroll:true});
 }
 
@@ -439,7 +438,7 @@ async function submitQuizAnswer(answer,selectedButton,skip){
  if(!skip&&!String(answer||'').trim()){state.nodes.feedback.textContent='Isi atau pilih jawaban terlebih dahulu.';state.nodes.feedback.className='learn-feedback validation';return;}
  state.locked=true;state.nodes.skip.disabled=true;state.nodes.exit.disabled=true;if(state.nodes.check)state.nodes.check.disabled=true;
  for(const btn of state.nodes.answerArea.querySelectorAll('button,input'))btn.disabled=true;
- state.nodes.feedback.replaceChildren(controlIcon('clock'),text('span','Memeriksa jawaban…'));state.nodes.feedback.className='learn-feedback pending';
+ state.nodes.feedback.replaceChildren(controlIcon('clock'),text('span','Memeriksa jawaban…'));state.nodes.feedback.className='learn-feedback pending';updateCompanion(state.nodes.companion,state.profile,'pending',state.nodes.questionIndex);
  if(selectedButton)selectedButton.classList.add('checking');
  try{
   const result=await api.submitAnswer(state.session.sessionId,{questionId:state.session.question.id,answer,skip,idempotencyKey:newIdempotencyKey()});
@@ -459,7 +458,7 @@ async function submitQuizAnswer(answer,selectedButton,skip){
   state.nodes.next.focus({preventScroll:true});
  }catch(error){
   if(activeQuiz!==state||!state.nodes.card.isConnected)return;
-  selectedButton?.classList.remove('checking');state.locked=false;state.nodes.skip.disabled=false;state.nodes.exit.disabled=false;for(const btn of state.nodes.answerArea.querySelectorAll('button,input'))btn.disabled=false;if(state.nodes.check)state.nodes.check.disabled=!state.nodes.input.value.trim();state.nodes.feedback.replaceChildren(controlIcon('info'),text('span',errorMessage(error)));state.nodes.feedback.className='learn-feedback validation';(selectedButton||state.nodes.input||state.nodes.skip).focus({preventScroll:true});
+  selectedButton?.classList.remove('checking');state.locked=false;state.nodes.skip.disabled=false;state.nodes.exit.disabled=false;for(const btn of state.nodes.answerArea.querySelectorAll('button,input'))btn.disabled=false;if(state.nodes.check)state.nodes.check.disabled=!state.nodes.input.value.trim();state.nodes.feedback.replaceChildren(controlIcon('info'),text('span',errorMessage(error)));state.nodes.feedback.className='learn-feedback validation';updateCompanion(state.nodes.companion,state.profile,'error',state.nodes.questionIndex);(selectedButton||state.nodes.input||state.nodes.skip).focus({preventScroll:true});
  }
 }
 
@@ -491,7 +490,7 @@ function showResult(state,summary){
  const actions=element('div',{class:'result-actions'}),status=text('p','','start-status');
  const again=button('','sig-button sig-button-secondary',async()=>{await startQuizFromHome(profile,state.dashboard,state.settings,again,status);});setActionContent(again,'Ulangi sesi','review');
  const home=button('','sig-button sig-button-primary',()=>renderHome(profile));setActionContent(home,'Kembali Home','home',{trailing:true});
- actions.append(again,home);card.append(actions,status);
+ actions.append(again,home);card.append(createCompanion(profile,summary.score===100?'perfect':'complete',1,'learn-result-companion'),actions,status);
  const screen=element('section',{class:'signature-learning-screen'},[learningTopbar(profile,null),element('div',{class:'learn-workspace learn-result-workspace'},[card])]);main.replaceChildren(screen);window.scrollTo(0,0);
  const baseline=state.achievementBaseline;state.achievementBaseline=null;
  celebrateSessionAchievements(profile.id,baseline,card);

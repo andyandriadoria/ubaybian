@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Cosmic Scout">
+<defs><linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b3a2ff"/><stop offset=".46" stop-color="#7355cf"/><stop offset="1" stop-color="#3b2b87"/></linearGradient><linearGradient id="armor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffed9b"/><stop offset=".46" stop-color="#f8bd4b"/><stop offset="1" stop-color="#a86620"/></linearGradient><linearGradient id="joint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#647b9a"/><stop offset=".46" stop-color="#294662"/><stop offset="1" stop-color="#122a43"/></linearGradient><linearGradient id="visor" x2=".35" y2="1"><stop stop-color="#305c80"/><stop offset=".45" stop-color="#102c49"/><stop offset="1" stop-color="#07172b"/></linearGradient><linearGradient id="rim" x2="1" y2="1"><stop stop-color="#e5faff"/><stop offset=".4" stop-color="#f8bd4b"/><stop offset="1" stop-color="#3b2b87"/></linearGradient><radialGradient id="eye"><stop stop-color="#fff"/><stop offset=".7" stop-color="#d5f8ff"/><stop offset="1" stop-color="#87e4fa"/></radialGradient><radialGradient id="core"><stop stop-color="#fff8cb"/><stop offset="1" stop-color="#ecad39"/></radialGradient></defs>
+<ellipse cx="128" cy="230" rx="70" ry="9" fill="#071e38" opacity=".2"/>
+<!-- articulated legs, layered feet -->
+<g stroke="#152e4b" stroke-width="2.5" stroke-linejoin="round"><path d="M99 185h20l-2 22-9 13H82l-4-7 12-9z" fill="url(#joint)"/><path d="M137 185h20l9 19 12 9-4 7h-26l-9-13z" fill="url(#joint)"/><path d="M91 202h25l-4 13H82zM140 202h25l9 13h-30z" fill="url(#armor)"/><path d="M80 215h35v9H77q-5-5 3-9zm61 0h35q8 4 3 9h-38z" fill="#18314e"/></g>
+<!-- body / articulated shoulders -->
+<path d="M103 145h50l15 17-8 31q-32 19-64 0l-8-31z" fill="url(#joint)" stroke="#193653" stroke-width="3"/>
+<path d="M103 153h50l8 13-8 22q-25 12-50 0l-8-22z" fill="url(#armor)" stroke="#a86620" stroke-width="2"/>
+<path d="M109 158h38l7 11-7 14h-38l-7-14z" fill="url(#shell)"/>
+<circle cx="128" cy="170" r="10" fill="url(#core)"/><path d="M128 163v14m-7-7h14" stroke="#fff7db" stroke-width="2" stroke-linecap="round"/>
+<g fill="url(#joint)" stroke="#122a43" stroke-width="2"><path d="M91 158q-15-9-24 7l-9 18q1 12 14 11l14-19z"/><path d="M165 158q15-9 24 7l9 18q-1 12-14 11l-14-19z"/></g>
+<path d="M71 164q-6-2-10 6l-6 12q1 8 11 8l10-13zM185 164q6-2 10 6l6 12q-1 8-11 8l-10-13z" fill="url(#armor)" stroke="#a86620" stroke-width="2"/>
+<!-- antennae -->
+<g stroke="#293d61" stroke-width="5" stroke-linecap="round"><path d="M53 100 49 65M203 100l4-35"/></g><circle cx="49" cy="61" r="8" fill="#7fe4d3" stroke="#e9f6ff" stroke-width="1.5"/><circle cx="207" cy="61" r="8" fill="#7fe4d3" stroke="#e9f6ff" stroke-width="1.5"/>
+<!-- helmet -->
+<path d="M91 65q3-43 37-43t37 43" fill="none" stroke="#362e74" stroke-width="15"/><path d="M91 62q4-36 37-36t37 36" fill="none" stroke="url(#shell)" stroke-width="10"/><path d="M119 26h18" stroke="#e2d6ff" stroke-width="3" stroke-linecap="round"/>
+<rect x="57" y="61" width="142" height="105" rx="39" fill="url(#shell)" stroke="#3b2b87" stroke-width="3"/>
+<path d="M72 89q9-21 33-24h46q23 3 32 18" fill="none" stroke="#b3a2ff" stroke-width="3" opacity=".85" stroke-linecap="round"/>
+<rect x="41" y="88" width="34" height="62" rx="14" fill="url(#armor)" stroke="#a86620" stroke-width="2.5"/><rect x="181" y="88" width="34" height="62" rx="14" fill="url(#armor)" stroke="#a86620" stroke-width="2.5"/>
+<path d="M49 100v31m158-31v31" stroke="#ffed9b" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+<rect x="63" y="91" width="130" height="62" rx="24" fill="url(#rim)"/><rect x="68" y="96" width="120" height="52" rx="20" fill="url(#visor)" stroke="#102b45" stroke-width="2"/>
+<path d="M79 109q6-9 16-9h63q10 0 17 6" stroke="#b4e3f8" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round"/>
+<path d="m103 104 5 10 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2zM153 104l5 10 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z" fill="#fff0ab"/><path d="M118 138q10 10 20 0" stroke="#b6f1ee" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M111 157h34" stroke="#b3a2ff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+<circle cx="52" cy="139" r="2.2" fill="#d8fff7"/><circle cx="204" cy="139" r="2.2" fill="#d8fff7"/>
+<path d="M128 69l4 7 8 1-6 6 1 7-7-4-7 4 1-7-6-6 8-1z" fill="#ffe18b"/>
+</svg>

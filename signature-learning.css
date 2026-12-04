@@ -1,4 +1,4 @@
-/* v0.11.3 · Focused session workspace. No legacy quiz selectors. */
+/* v0.11.4 · Focused session workspace. No legacy quiz selectors. */
 body.signature-learning{margin:0!important;padding:0!important;background:var(--ub-cloud)!important;color:var(--ub-ink)!important;min-height:100vh;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
 body.signature-learning::before,body.signature-learning::after{display:none!important;}
 body.signature-learning .shell{width:100%!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:var(--ub-cloud)!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important;}
@@ -89,7 +89,7 @@ body[data-profile=bian] .learn-question-text{font-size:25px;}
 @media(max-width:600px){.learn-topbar{height:auto;min-height:60px;padding:8px 12px;gap:8px;}.learn-brand img{width:33px;height:33px;}.learn-wordmark{font-size:19px;}.learn-brand small{font-size:7px;}.learn-profile{display:none;}.learn-exit{padding:8px;font-size:12px;}.learn-workspace{padding:12px;gap:10px;}.learn-session-header{padding:14px;gap:12px;}.learn-session-heading{gap:8px;flex-wrap:wrap;}.learn-subject>svg{width:36px;height:36px;}.learn-subject h1{font-size:21px;}.learn-count{padding-right:0;border:0;}.learn-score{font-size:12px;}.learn-question-panel{padding:15px;gap:12px;}.learn-question-text,body[data-profile=bian] .learn-question-text{font-size:21px;}.learn-compact-options{grid-template-columns:1fr;}.learn-input-row{flex-direction:column;align-items:stretch;}.learn-option{font-size:16px;}.learn-question-meta{font-size:11px;}.learn-bottom-actions .sig-button{font-size:13px;padding-inline:10px;}}
 @media(prefers-reduced-motion:reduce){.learn-option{transition:none;}}
 
-/* v0.11.3: isolated canvas, steady workspace, accessible answer controls. */
+/* v0.11.4: isolated canvas, steady workspace, accessible answer controls. */
 html:has(body.signature-learning),html body.signature-learning,html body.signature-learning .shell,html body.signature-learning #main{background:#f3f5f8!important;background-image:none!important;}
 html body.signature-learning{min-height:100vh!important;height:auto!important;overflow-y:auto!important;}
 html body.signature-learning #main::before,html body.signature-learning #main::after,html body.signature-learning .shell::before,html body.signature-learning .shell::after{content:none!important;display:none!important;}
@@ -157,7 +157,7 @@ body.signature-learning .signature-result-card{min-height:0!important;background
 @media(max-width:600px){.learn-topbar{padding-inline:12px;}.learn-workspace{padding:12px;gap:10px;}.learn-question-panel{padding:15px;min-height:0;}.learn-session-header{padding:12px;}.learn-subject h1{font-size:21px;}.learn-bottom-actions .learn-next,.learn-bottom-actions .learn-check{font-size:13px;}.learn-response{min-height:42px;}.learn-option{min-height:48px;padding:7px 10px;}.learn-companion strong{font-size:14px;}.learn-stimulus{padding:12px;}.learn-stimulus-text{font-size:16px;}.learn-image-options .learn-option{grid-template-columns:30px 1fr 16px;}.learn-image-options .learn-option img{max-height:130px;}}
 
 
-/* v0.11.3 — compact learning feedback and a separate action dock. */
+/* v0.11.4 — compact learning feedback and a separate action dock. */
 .learn-active-workspace{display:grid;align-content:start;gap:14px;}
 .learn-active-workspace .learn-question-panel{min-height:0;padding:24px 26px;gap:14px;}
 .learn-active-workspace .learn-response{min-height:0;display:block;}
@@ -215,5 +215,9 @@ body[data-profile=bian] .learn-active-workspace .learn-question-text{font-size:2
 @media(max-width:780px){.learn-action-dock{flex-wrap:wrap;padding:10px 13px;gap:10px;}.learn-action-dock .learn-companion{flex:1 1 100%;}.learn-action-dock .learn-bottom-actions{width:100%;border-top:1px solid var(--ub-line);padding-top:10px;}.learn-action-dock .learn-skip{margin-right:auto;}.learn-feedback-content{padding-left:0;}.learn-feedback .learn-answer-rewards{margin-left:0;}.learn-active-workspace .learn-question-panel{padding:16px;gap:12px;}.learn-active-workspace .learn-question-text,body[data-profile=bian] .learn-active-workspace .learn-question-text{font-size:22px;}.learn-companion-art{width:50px;height:50px;}.learn-action-dock .learn-companion img{width:46px;height:46px;}}
 @media(prefers-reduced-motion:reduce){.learn-active-workspace .learn-option,.learn-feedback .learn-reward,.learn-action-dock .learn-companion img,.learn-companion-spark{animation:none!important;transition:none!important;transform:none!important;}}
 
-/* v0.11.3 Practice details */
+/* v0.11.4 Practice details */
 .learn-action-dock .learn-action-status[data-state=checked]{display:none}.learn-correct-answer>span,.learn-explanation>span{font-size:13px}.learn-feedback .learn-reward strong{font-size:14px}.learn-answer-comparison{display:grid;grid-template-columns:1fr 1fr;gap:8px}.learn-own-answer,.learn-answer-comparison .learn-correct-answer{padding:10px;border-radius:8px;display:grid;gap:4px;overflow-wrap:anywhere}.learn-own-answer{background:#fae5e5;color:#963844}.learn-answer-comparison .learn-correct-answer{background:#e4f3e9;color:#27644f}.learn-own-answer>span{font-size:13px}.learn-feedback-content .learn-explanation{background:#ffffffb3;border-radius:8px;padding:9px 12px}@media(max-width:480px){.learn-answer-comparison{grid-template-columns:1fr}}
+
+/* Signature companion: expressive face, limited motion, contextual messages. */
+.learn-companion-copy strong{line-height:1.4;font-weight:600}.learn-companion-copy small{font-size:12px;letter-spacing:.01em}.learn-companion[data-reaction=pending] .learn-companion-art{background:#edf2f7}.learn-companion[data-reaction=error] .learn-companion-art{background:#fff3df}.learn-companion[data-reaction=perfect] .learn-companion-art{background:#fff3d6}.learn-result-companion{display:flex;align-items:center;text-align:left;width:100%;box-sizing:border-box;background:#f5f8fc;border:1px solid var(--ub-line);padding:9px 12px;gap:12px}.learn-result-companion .learn-companion-art{width:58px;height:58px}.learn-result-companion img{width:54px;height:54px;background:none}.signature-result-card .learn-result-companion{margin:4px auto 0;max-width:100%}.learn-companion[data-reaction=perfect] img{animation:learnBotCelebrate .38s ease-out}.learn-companion[data-reaction=perfect] .learn-companion-spark{position:absolute;right:5px;top:5px;width:10px;height:10px;background:#c18a29;clip-path:polygon(50% 0,64% 35%,100% 50%,64% 65%,50% 100%,36% 65%,0 50%,36% 35%)}
+@media(prefers-reduced-motion:reduce){.learn-companion img,.learn-companion-spark{animation:none!important;transition:none!important;transform:none!important}}
