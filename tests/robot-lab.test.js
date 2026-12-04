@@ -14,3 +14,5 @@ test('missing data does not invent XP or level; zero is valid',()=>{
  assert.equal(robotModel({xp:0,totalSessions:0}).current.level,1);assert.equal(robotModel({xp:0,totalSessions:0}).sessions,0);assert.equal(robotModel({xp:' ',perfectSessions:false}).perfect,null);assert.equal(robotModel({xp:-5}).xp,null);
 });
 test('server level remains authoritative',()=>{const m=robotModel({xp:95,level:{level:2}});assert.equal(m.current.level,2);assert.equal(m.levels[1].state,'active');assert.equal(m.progress,0);});
+
+test('only the immediate next evolution gets the next state',()=>{for(const level of ROBOT_LEVELS){const m=robotModel({xp:level.minXp});const next=m.levels.filter(l=>l.state==='next');assert.equal(next.length,level.level===6?0:1);if(next.length)assert.equal(next[0].level,level.level+1);assert.equal(m.levels.filter(l=>l.state==='locked').length,Math.max(0,5-level.level));}assert.equal(robotModel({xp:2450}).remaining,550);});

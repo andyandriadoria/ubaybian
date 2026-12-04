@@ -1,4 +1,4 @@
-import {renderRobotLab} from './robot-lab.js?v=0.13.0';
+import {renderRobotLab} from './robot-lab.js?v=0.13.1';
 import {renderSignatureReport} from './signature-report.js?v=0.12.5';
 import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.4';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';

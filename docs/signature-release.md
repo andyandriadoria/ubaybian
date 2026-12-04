@@ -9,3 +9,7 @@ Promotes the v0.12.0–v0.12.4 child-first Report: Ringkasan, Riwayat belajar, D
 ## v0.13.0 — Signature Robot Lab
 
 Standalone Signature shell, existing six robot forms, read-only XP progress and evolution collection, child-friendly Indonesian labels, responsive layouts and Home CTA. Existing backend and thresholds unchanged. Legacy Robot Lab mutation scripts are no longer loaded; their files are retained for maintenance history. No student records or bank changes. Production rollback baseline: 5804c391ddc411963e585b33b46c06ef2132cf84.
+
+## v0.13.1 — Signature Robot Character & Evolution
+
+Six original scalable vector collectible robots with differentiated equipment and silhouettes. Same artwork in hero and collection. Compact hero integrates session counts; XP appears only in progression panel, profile only in navigation. Immediate next evolution is visibly distinct but remains locked. All existing XP thresholds, server progression, and student records remain unchanged. Preview first.
