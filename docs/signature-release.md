@@ -13,3 +13,7 @@ Standalone Signature shell, existing six robot forms, read-only XP progress and 
 ## v0.13.1 — Signature Robot Character & Evolution
 
 Six original scalable vector collectible robots with differentiated equipment and silhouettes. Same artwork in hero and collection. Compact hero integrates session counts; XP appears only in progression panel, profile only in navigation. Immediate next evolution is visibly distinct but remains locked. All existing XP thresholds, server progression, and student records remain unchanged. Preview first.
+
+## v0.13.2 — Robot Progression Experience
+
+Accessible native robot detail dialogs; next-level interval progress and complete-collection state. Confirmed level-up celebration after existing quiz/assessment result dashboard comparison, followed by any earned badges. No first-visit celebration, no speculative XP or backend change. Reduced motion, Escape and focus restoration. Preview only.

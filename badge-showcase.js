@@ -1,3 +1,4 @@
+import {levelUp,showRobotLevelUp} from './robot-lab.js?v=0.13.2';
 import { apiBase, backendEnabled } from './config.js';
 import {createChoiceMenu,controlIcon,setActionContent,setNavigationContent} from './signature-ui.js?v=0.11.4';
 import { createApiClient } from './api.js?v=0.6.2';
@@ -186,15 +187,17 @@ export function newAchievements(before,after){
 }
 export async function captureAchievementBaseline(id){
  if(!api||!id)return null;
- try{const data=await api.dashboard(id,{force:true});return Array.isArray(data?.badges)?{id,badges:data.badges.map(x=>({...x}))}:null;}catch{return null;}
+ try{const data=await api.dashboard(id,{force:true});return data?{id,badges:Array.isArray(data.badges)?data.badges.map(x=>({...x})):null,stats:data.stats?{...data.stats,level:data.stats.level?{...data.stats.level}:null}:null}:null;}catch{return null;}
 }
 export async function celebrateSessionAchievements(id,baseline,anchor){
  if(!api||!id||baseline?.id!==id||!anchor?.isConnected)return;
  try{
   const data=await api.dashboard(id,{force:true});cache.delete(id);
-  if(profileId()!==id||!anchor.isConnected||!Array.isArray(data?.badges))return;
-  const earned=newAchievements(baseline.badges,data.badges);
-  if(earned.length)showAchievementCelebration(earned,{anchor,before:baseline.badges});
+  if(profileId()!==id||!anchor.isConnected)return;
+  const earned=newAchievements(baseline.badges,data?.badges);
+  const badges=()=>{if(earned.length&&profileId()===id&&anchor.isConnected)showAchievementCelebration(earned,{anchor,before:baseline.badges??[]});};
+  const change=levelUp(baseline.stats,data?.stats);
+  if(!change||!showRobotLevelUp(change,{anchor,onClose:badges}))badges();
  }catch{/* A celebration must never block the learning result. */}
 }
 export function showAchievementCelebration(items,{anchor=null,before=[]}={}){
