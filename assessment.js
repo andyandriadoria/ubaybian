@@ -61,34 +61,74 @@ function leaveExam(){clearInterval(examTimer);activeExam=null;finishing=false;bu
 async function requestSubmit(){if(activeExam&&remaining()===0){await submitExam(true);return;}await operate(async()=>{await persistCurrent();const total=activeExam.progress.total,count=activeExam.answeredCount;let d;d=modal('Periksa sebelum submit',(total-count>0?'Masih ada '+(total-count)+' soal yang belum dijawab. ':'Semua soal telah dijawab. ')+'Setelah submit, jawaban tidak dapat diubah.',[button('Kembali ke soal',secondary,()=>d.close(),'chevron-left'),button('Submit Assessment',primary,()=>{d.close();submitExam(false);},'check',{trailing:true})],[['Terjawab',count,'answered'],['Belum dijawab',total-count,'unanswered'],['Ditandai',flagged.size,'flagged']]);});}
 function tick(){if(!activeExam||finishing)return;const s=remaining(),n=document.querySelector('#exam-timer');if(n){n.textContent=clock(s);n.closest('.sa-timer').classList.toggle('warning',s<=300);}if(!s&&!busy&&!autoAttempted)submitExam(true);}
 async function submitExam(auto=false){if(!activeExam||finishing||busy)return;if(auto)autoAttempted=true;finishing=true;lock(true);document.querySelector('.sa-dialog')?.close();setStatus(auto?'Waktu habis. Mengirim Assessment…':'Mengirim Assessment…');try{try{await persistCurrent();}catch(e){if(!(e instanceof ApiError&&e.code==='EXAM_TIME_EXPIRED'))throw e;}const result=await api.finishExam(activeExam.sessionId);clearInterval(examTimer);renderExamResult(result);const baseline=achievementBaseline;achievementBaseline=null;celebrateSessionAchievements(currentProfile()?.id,baseline,main.querySelector('.sa-result'));}catch(e){finishing=false;lock(false);setStatus(errorMessage(e)+' Gunakan Review & submit untuk mencoba kembali.',true);}}
-function renderExamReward(card,reward){
- if(!reward)return;
+const reviewStates={correct:{label:'Benar',icon:'check'},wrong:{label:'Belum tepat',icon:'close'},empty:{label:'Belum dijawab',icon:'skip'},pending:{label:'Menunggu review',icon:'clock'}};
+function reviewState(item){return !String(item.answer??'').trim()?'empty':item.manualReview||item.needsReview?'pending':item.correct?'correct':'wrong';}
+function resultReward(reward,s){
+ if(!reward)return null;
+ const root=el('section',{class:'sa-reward-panel','aria-label':'Reward Assessment'});
+ const head=el('div',{class:'sa-reward-head'},[controlIcon('gift'),text('h2','Reward Assessment')]);root.append(head);
  if(reward.eligible){
-  card.append(el('div',{class:'exam-result-rewards'},[
-   text('span',`+${reward.xpEarned} XP`),
-   text('span',`+${reward.coinsEarned} coins`),
-  ]));
+  head.append(text('span','Diperoleh','sa-reward-status earned'));
+  root.append(el('div',{class:'sa-earned'},[el('div',{},[controlIcon('star'),text('strong','+'+reward.xpEarned+' XP')]),el('div',{},[controlIcon('coin'),text('strong','+'+reward.coinsEarned+' coins')])]));
   if(Number(reward.policyVersion)>=2){
-   const breakdown=`Effort +${reward.effortXp} XP / +${reward.effortCoins} coins · Completion +${reward.completionXp} XP / +${reward.completionCoins} coins · Auto Accuracy +${reward.accuracyXp} XP / +${reward.accuracyCoins} coins.`;
-   card.append(text('p',`${breakdown} Open response yang dijawab ikut Effort & Completion. Reward hanya diberikan pada percobaan pertama yang memenuhi syarat.`,`exam-result-reward-note`));
-  }else{
-   card.append(text('p',`Termasuk +${reward.completionXp} XP completion bonus. Reward Assessment hanya diberikan pada percobaan pertama yang memenuhi syarat.`,`exam-result-reward-note`));
-  }
-  return;
+   root.append(el('div',{class:'sa-reward-breakdown'},[['Effort',reward.effortXp,reward.effortCoins],['Completion',reward.completionXp,reward.completionCoins],['Auto Accuracy',reward.accuracyXp,reward.accuracyCoins]].map(([name,x,c])=>el('div',{},[text('small',name),text('strong','+'+x+' XP · +'+c+' coins')]))));
+   root.append(text('p','Open response yang dijawab ikut Effort & Completion.','sa-hint'));
+  }else root.append(text('p','Termasuk +'+reward.completionXp+' XP completion bonus.','sa-hint'));
+  root.append(text('p','Reward hanya diberikan pada percobaan pertama yang memenuhi syarat.','sa-hint'));
+ }else if(reward.status==='incomplete'){
+  const threshold=Number(reward.completionThreshold)||0,done=Number(s.answered)||0;
+  head.append(text('span','Belum memenuhi syarat','sa-reward-status'));
+  const bar=el('div',{class:'sa-reward-track',role:'progressbar','aria-label':'Progres syarat reward','aria-valuemin':0,'aria-valuemax':threshold,'aria-valuenow':Math.min(done,threshold)},[el('span',{style:'width:'+Math.min(100,threshold?done/threshold*100:0)+'%'})]);
+  root.append(el('div',{class:'sa-reward-progress-label'},[text('strong',done+' / '+threshold+' soal'),text('span','Syarat minimum')]),bar,text('p','Belum ada XP atau coins. Jawab minimal '+threshold+' dari '+reward.total+' soal. Kesempatan reward belum terpakai.','sa-hint'));
+ }else{
+  head.append(text('span',reward.status==='legacy'?'Sesi lama':'Reward sudah diklaim','sa-reward-status'));
+  root.append(text('p',reward.status==='legacy'?'Sesi ini dibuat sebelum reward Assessment diaktifkan. Percobaan berikutnya yang memenuhi syarat masih dapat memperoleh reward.':'Retake tetap bisa digunakan untuk latihan. XP dan coins hanya diberikan pada percobaan pertama yang memenuhi syarat.','sa-hint'));
  }
- if(reward.status==='incomplete'){
-  card.append(text('p',`Belum ada XP atau coins. Jawab minimal ${reward.completionThreshold} dari ${reward.total} soal untuk mengaktifkan reward Assessment. Kesempatan reward belum terpakai dan masih bisa didapat pada percobaan berikutnya.`,`exam-result-reward-note is-retake`));
-  return;
- }
- if(reward.status==='legacy'){
-  card.append(text('p','Sesi ini dibuat sebelum reward Assessment diaktifkan. Percobaan berikutnya yang memenuhi syarat tetap bisa mendapat XP dan coins.','exam-result-reward-note is-retake'));
-  return;
- }
- card.append(text('p','Retake tetap bisa dipakai untuk latihan, tetapi XP dan coins hanya diberikan pada percobaan pertama Assessment yang memenuhi syarat.','exam-result-reward-note is-retake'));
+ return root;
 }
-
-
-function renderExamResult(result){const s=result.summary,hasWriting=s.writingTotal>0,score=hasWriting?s.autoScore:s.score;const subject=subjectName();const card=el('section',{class:'sa-result'},[el('div',{class:'sa-result-hero'},[controlIcon('check'),text('p','ASSESSMENT SELESAI'),text('h1',subject),text('strong',score===null?'Menunggu review':String(score)+' / 100','sa-result-score'),text('p',hasWriting?'Nilai otomatis · nilai akhir menunggu review':'Nilai akhir')]),el('div',{class:'sa-result-stats'},[['Benar',s.correct],['Salah',s.wrong],['Belum dijawab',s.unanswered],...(hasWriting?[['Menunggu review',s.reviewPending]]:[])].map(([label,v])=>el('div',{},[text('strong',String(v)),text('small',label)])))]);
- renderExamReward(card,result.reward);if(hasWriting)card.append(text('p',s.writingAnswered+' dari '+s.writingTotal+' open response tersimpan untuk review. Nilai otomatis hanya mencakup '+s.autoTotal+' soal otomatis.','sa-hint'));
- const review=el('section',{class:'sa-review'},[text('h2','Review jawaban')]);for(const item of result.results){const status=!item.answer?'Belum dijawab':item.manualReview?'Menunggu review':item.correct?'Benar':'Belum tepat';const detail=el('details',{class:'sa-review-item'},[el('summary',{},[text('span','Soal '+item.position),text('strong',status)]),el('div',{class:'sa-review-body'},[text('p',item.prompt),text('p','Jawaban kamu: '+(item.answer||'—')),!item.manualReview?text('p','Jawaban benar: '+(item.correctAnswer||'—')):null,!item.manualReview&&item.explanation?text('p',item.explanation):null])]);review.append(detail);}card.append(createCompanion(currentProfile(),'assessment',1,'learn-result-companion'),button('Kembali Home',primary,leaveExam,'home',{trailing:true}),review);main.replaceChildren(el('section',{class:'signature-learning-screen'},[topbar(null),el('div',{class:'sa-result-workspace'},[card])]));activeExam=null;busy=false;finishing=false;window.scrollTo(0,0);}
+function createReview(items,subject,goBack){
+ const root=el('section',{class:'sa-review sa-review-screen','aria-label':'Review jawaban'});
+ let filter='all',selected=(items.find(i=>reviewState(i)==='wrong')||items.find(i=>reviewState(i)==='pending')||items[0])?.position;
+ const filters=[['all','Semua'],...Object.entries(reviewStates).map(([k,v])=>[k,v.label])];
+ const filterBar=el('div',{class:'sa-review-filters','aria-label':'Filter status'});
+ const grid=el('div',{class:'sa-review-grid','aria-label':'Nomor soal'});
+ const count=text('span','','sa-review-count'),detail=el('div',{class:'sa-review-detail','aria-live':'polite'}),nav=el('div',{class:'sa-review-nav'});
+ const heading=el('div',{class:'sa-review-heading'},[el('div',{},[text('p','ASSESSMENT · '+subject,'sa-result-kicker'),text('h1','Review jawaban')]),button('Ringkasan hasil',secondary,goBack,'chevron-left')]);
+ const filterButtons=filters.map(([id,label])=>{const n=button(label+' · '+items.filter(i=>id==='all'||reviewState(i)===id).length,'sa-review-filter',()=>{filter=id;const list=filtered();if(!list.some(i=>i.position===selected))selected=list[0]?.position;render();});n.dataset.filter=id;filterBar.append(n);return n;});
+ function filtered(){return items.filter(i=>filter==='all'||reviewState(i)===filter);}
+ function render(focusNumber=false){
+  const list=filtered();const item=list.find(i=>i.position===selected);count.textContent=list.length+' dari '+items.length+' soal';
+  filterButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
+  grid.replaceChildren(...list.map(i=>{const status=reviewState(i),n=button(String(i.position),'sa-review-number '+status,()=>{selected=i.position;render(true);});n.dataset.position=i.position;n.dataset.status=status;n.setAttribute('aria-label','Soal '+i.position+', '+reviewStates[status].label);n.setAttribute('aria-pressed',String(i.position===selected));return n;}));
+  detail.replaceChildren();nav.replaceChildren();
+  if(!item){detail.append(text('p','Tidak ada soal pada kategori ini.','sa-review-empty'));return;}
+  const status=reviewState(item),state=reviewStates[status],idx=list.indexOf(item);
+  detail.append(el('div',{class:'sa-review-detail-head'},[text('strong','SOAL '+String(item.position).padStart(2,'0')+' / '+items.length),el('span',{class:'sa-review-state '+status},[controlIcon(state.icon),text('span',state.label)])]),text('h2',item.prompt||'Soal','sa-review-prompt'));
+  const answer=(label,value,cls)=>el('div',{class:'sa-answer-compare '+cls},[text('small',label),text('strong',value)]);
+  const manual=Boolean(item.manualReview||item.needsReview);
+  detail.append(el('div',{class:'sa-answer-grid'+(manual?' single':'')},[answer('Jawaban kamu',String(item.answer??'').trim()?String(item.answer):'Belum dijawab',status),!manual?answer('Jawaban yang benar',String(item.correctAnswer||'Tidak tersedia'),'correct'):null]));
+  if(manual)detail.append(el('div',{class:'sa-review-explanation'},[text('strong','Status pemeriksaan'),text('p',status==='pending'?'Jawaban tersimpan dan menunggu pemeriksaan manual.':'Open response ini belum dijawab. Tidak ada jawaban yang menunggu pemeriksaan untuk soal ini.')]));
+  else detail.append(el('div',{class:'sa-review-explanation'},[text('strong','Pembahasan'),text('p',item.explanation||'Pembahasan belum tersedia.')]));
+  const previous=button('Sebelumnya',secondary,()=>{selected=list[idx-1].position;render(true);},'chevron-left'),next=button('Berikutnya',primary,()=>{selected=list[idx+1].position;render(true);},'chevron',{trailing:true,well:true});previous.disabled=idx===0;next.disabled=idx===list.length-1;
+  nav.append(previous,text('span',(idx+1)+' dari '+list.length+' soal'),next);
+  if(focusNumber)grid.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+ }
+ const legend=el('div',{class:'sa-review-legend'},Object.entries(reviewStates).map(([id,state])=>el('span',{class:id},[controlIcon(state.icon),text('span',state.label)])));
+ root.append(heading,el('div',{class:'sa-review-filter-row'},[filterBar,count]),grid,legend,detail,nav);render();return root;
+}
+function renderExamResult(result){
+ const s=result.summary,items=[...(result.results||[])].sort((a,b)=>a.position-b.position),hasWriting=Number(s.writingTotal)>0,hasFinal=s.score!=null,score=hasFinal?s.score:s.autoScore,subject=subjectName(),profile=currentProfile(),pending=Number(s.reviewPending)||0;
+ const stats=[['Benar',s.correct,'correct'],['Salah',s.wrong,'wrong'],['Belum dijawab',s.unanswered,'empty'],...(hasWriting?[['Menunggu review',pending,'pending']]:[])];
+ const hero=el('div',{class:'sa-result-hero'},[el('div',{class:'sa-result-hero-copy'},[el('p',{class:'sa-result-kicker'},[controlIcon('check'),text('span','ASSESSMENT SELESAI')]),text('h1',subject),text('p','Grade '+profile.grade+' · '+s.total+' soal'),text('p',s.answered+' dari '+s.total+' soal dijawab','sa-result-completion')]),el('div',{class:'sa-result-score-wrap'},[el('div',{class:'sa-result-score'},[text('strong',score==null?'—':String(score)),score!=null?text('span','/100'):null]),text('p',hasFinal?'Nilai akhir':'Nilai otomatis')])]);
+ const card=el('section',{class:'sa-result'},[hero,el('div',{class:'sa-result-stats'},stats.map(([label,v,status])=>el('div',{class:status},[controlIcon(reviewStates[status].icon),text('strong',String(v??0)),text('small',label)])))]);
+ const reward=resultReward(result.reward,s);if(reward)card.append(reward);
+ if(hasWriting&&!hasFinal)card.append(el('div',{class:'sa-result-pending'},[controlIcon('clock'),el('div',{},[text('strong',pending?'Nilai akhir menunggu review':'Nilai akhir belum tersedia'),text('p',(pending?pending+' jawaban open response menunggu pemeriksaan. ':'Tidak ada jawaban open response yang menunggu pemeriksaan. ')+'Nilai otomatis mencakup '+s.autoTotal+' soal otomatis; '+s.writingUnanswered+' open response belum dijawab.')])]));
+ card.append(createCompanion(profile,'assessment',1,'learn-result-companion'));
+ const workspace=el('div',{class:'sa-result-workspace'},[card]);
+ function showSummary(){workspace.replaceChildren(card);window.scrollTo(0,0);card.querySelector('.sa-open-review')?.focus({preventScroll:true});}
+ function showReview(){workspace.replaceChildren(createReview(items,subject,showSummary));window.scrollTo(0,0);workspace.querySelector('.sa-review-filter')?.focus({preventScroll:true});}
+ const review=button('Review jawaban',secondary,showReview,'review');review.classList.add('sa-open-review');review.disabled=!items.length;
+ card.append(el('div',{class:'sa-result-actions'},[review,button('Kembali Home',primary,leaveExam,'home',{trailing:true})]));
+ const home=button('Kembali Home',secondary,leaveExam,'home');main.replaceChildren(el('section',{class:'signature-learning-screen'},[topbar(home),workspace]));activeExam=null;busy=false;finishing=false;window.scrollTo(0,0);
+}
 export async function launchExam(profile,subjectId,start,status){if(!api||!profile)return;start.disabled=true;const old=[...start.childNodes];start.textContent='Menyiapkan Assessment…';start.setAttribute('aria-busy','true');status.textContent='';try{const baseline=await captureAchievementBaseline(profile.id);if(!start.isConnected)return;const exam=await api.startExam({profileId:profile.id,subjectId});if(!start.isConnected)return;activeExam=exam;achievementBaseline=baseline;answered=new Set(exam.savedAnswer?[exam.progress.current]:[]);flagged=new Set();busy=false;finishing=false;autoAttempted=false;clearInterval(examTimer);renderExam();examTimer=setInterval(tick,1000);}catch(e){start.disabled=false;start.replaceChildren(...old);start.removeAttribute('aria-busy');status.textContent=errorMessage(e);}}

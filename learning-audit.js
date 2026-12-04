@@ -1,3 +1,4 @@
+import {controlIcon} from './signature-ui.js?v=0.11.4';
 // Practice + Assessment consistency layer
 import { apiBase, backendEnabled } from './config.js';
 import { createApiClient } from './api.js?v=0.6.3';
@@ -14,26 +15,16 @@ function setRules(panel) {
   const strip = wrapper?.querySelector('.rules-strip');
   const isAssessment = session.value === 'exam';
 
-  if (strip) {
-    const items = isAssessment
-      ? [
-          '🧠 Effort · s.d. +50 XP · +100 coins',
-          '✅ Completion · +25–50 XP · +50–100 coins',
-          '🎯 Auto Accuracy · s.d. +100 XP · +400 coins',
-          '🔒 Reward 1× per Assessment',
-        ]
-      : [
-          '✅ Benar +10 XP',
-          '🪙 Benar +50 coins',
-          '🏁 Selesai +20 XP',
-          '🌟 Perfect +100 coins',
-        ];
-    strip.replaceChildren(...items.map((label) => {
-      const span = document.createElement('span');
-      span.textContent = label;
-      return span;
-    }));
-    strip.dataset.rewardMode = isAssessment ? 'assessment' : 'practice';
+  if(strip){
+    const label=isAssessment?'Assessment':session.value==='10'?'Practice':'Quick Practice';
+    const node=(tag,cls,copy)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(copy!=null)n.textContent=copy;return n;};
+    const header=node('div','sig-reward-head');const heading=node('div');heading.append(node('strong','','Reward '+label),node('small','','Penghargaan sesi belajar'));header.append(controlIcon('gift'),heading);
+    const rows=isAssessment?[['brain','Effort','Usaha mengerjakan soal','s.d. +50 XP','s.d. +100 coins'],['check','Completion','Penyelesaian sesi','+25–50 XP','+50–100 coins'],['star','Auto Accuracy','Ketepatan jawaban otomatis','s.d. +100 XP','s.d. +400 coins']]:[['check','Jawaban benar','Setiap jawaban benar','+10 XP','+50 coins'],['flag','Sesi selesai','Bonus penyelesaian','+20 XP',''],['star','Perfect','Semua jawaban benar','','+100 coins']];
+    const body=node('div','sig-reward-rows');
+    for(const [icon,title,desc,xp,coin] of rows){const row=node('div','sig-reward-row'),art=node('div','sig-reward-icon'),copy=node('div','sig-reward-copy'),values=node('div','sig-reward-values');art.append(controlIcon(icon));copy.append(node('strong','',title),node('small','',desc));if(xp)values.append(node('strong','',xp));if(coin)values.append(node('small','',coin));row.append(art,copy,values);body.append(row);}
+    const note=node('div','sig-reward-note');note.append(controlIcon('info'),node('small','',isAssessment?'Minimal 24 dari 30 soal dijawab. Reward diberikan satu kali pada percobaan pertama yang memenuhi syarat.':'Bonus Perfect diberikan ketika semua soal dijawab benar.'));
+    const total=node('div','sig-reward-total');total.append(node('small','','Potensi reward maksimum'),node('div','sig-reward-totals'));total.lastChild.append(node('strong','',''+(isAssessment?200:Number(session.value||5)*10+20)+' XP'),node('strong','',''+(isAssessment?600:Number(session.value||5)*50+100)+' coins'));
+    strip.replaceChildren(header,body,total,note);strip.dataset.rewardMode=isAssessment?'assessment':'practice';
   }
 
   if (!panel.dataset.auditRewardBound) {
