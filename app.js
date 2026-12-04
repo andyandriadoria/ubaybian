@@ -1,12 +1,12 @@
 import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.4';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.11.6';
+import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.11.7';
 import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.11.4';
 import {createCompanion,updateCompanion} from './learning-companion.js?v=0.11.7';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
-import {createApiClient,ApiError} from './api.js';
-import {newIdempotencyKey} from './quiz.js';
+import {createApiClient,ApiError} from './api.js?v=0.11.7';
+import {newIdempotencyKey} from './quiz.js?v=0.11.7';
 
 const main=document.querySelector('#main');
 const switchButton=document.querySelector('#switch-profile');

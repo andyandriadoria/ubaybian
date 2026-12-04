@@ -1,5 +1,5 @@
 import {apiBase,backendEnabled} from './config.js';
-import {ApiError,clearSessionToken,createApiClient,getSessionToken} from './api.js?v=0.6.2';
+import {ApiError,clearSessionToken,createApiClient,getSessionToken} from './api.js?v=0.11.7';
 
 const main=document.querySelector('#main');
 const switchButton=document.querySelector('#switch-profile');

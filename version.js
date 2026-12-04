@@ -4,7 +4,7 @@
   'use strict';
 
   const VERSION = '0.11.7';
-  const CHANNEL = 'signature preview';
+  const CHANNEL = 'family';
   const LABEL = `v${VERSION} · ${CHANNEL}`;
 
   const asset = (path) => {
