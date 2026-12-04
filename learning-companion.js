@@ -9,6 +9,8 @@ const messages={
  pending:['Jawaban sedang diperiksa.'],
  error:['Jawaban belum berhasil dikirim. Coba lagi, ya.'],
  complete:['Sesi selesai! Terima kasih sudah berusaha.'],
+ 'result-great':['Teruskan semangat belajarmu!'],
+ 'result-support':['Bagus sudah menyelesaikan sesi ini. Yuk, terus belajar!'],
  perfect:['Semua jawaban tepat. Kerja bagus!'],
  assessment:['Assessment selesai. Lihat hasilmu dan pelajari bagian yang perlu dilatih.']
  },
@@ -21,10 +23,12 @@ const messages={
  pending:['Jawaban sedang diperiksa.'],
  error:['Pengiriman belum berhasil. Silakan coba kembali.'],
  complete:['Sesi selesai. Gunakan hasil ini untuk menentukan latihan berikutnya.'],
+ 'result-great':['Pertahankan ketelitian dan pemahamanmu.'],
+ 'result-support':['Gunakan hasil ini untuk menentukan latihan berikutnya.'],
  perfect:['Seluruh jawaban tepat. Pertahankan pemahamanmu.'],
  assessment:['Assessment selesai. Gunakan hasil dan pembahasan untuk evaluasi belajarmu.']
  }};
-const mood={ready:'focus',final:'focus',pending:'focus',correct:'happy',wrong:'support',skipped:'support',error:'support',complete:'happy',perfect:'celebrate',assessment:'happy'};
+const mood={ready:'focus',final:'focus',pending:'focus',correct:'happy',wrong:'support',skipped:'support',error:'support',complete:'happy','result-great':'happy','result-support':'support',perfect:'celebrate',assessment:'happy'};
 export function companionState(profile,kind='ready',index=1){
  const id=profile?.id==='bian'?'bian':'ubay',state=messages[id][kind]?kind:'ready',pool=messages[id][state];
  const name=profile?.name|| (id==='bian'?'Bian':'Ubay');

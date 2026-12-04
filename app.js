@@ -2,7 +2,7 @@ import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
 import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.11.6';
 import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.11.4';
-import {createCompanion,updateCompanion} from './learning-companion.js?v=0.11.4';
+import {createCompanion,updateCompanion} from './learning-companion.js?v=0.11.7';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
 import {createApiClient,ApiError} from './api.js';
@@ -315,7 +315,7 @@ async function startQuizFromHome(profile,dashboard,settings,startButton,status){
   if(token!==viewToken)return;
   const session=await api.startQuiz({profileId:profile.id,...settings});
   if(token!==viewToken)return;
-  activeQuiz={profile,dashboard,settings,session,achievementBaseline,correct:0,skipped:0,locked:false,lastResult:null};
+  activeQuiz={profile,dashboard,settings,session,achievementBaseline,correct:0,skipped:0,answerHistory:[],locked:false,lastResult:null};
   renderQuiz();
  }catch(error){if(token!==viewToken)return;startButton.disabled=false;startButton.replaceChildren(...old);startButton.removeAttribute('aria-busy');status.textContent=errorMessage(error);}
 }
@@ -443,7 +443,7 @@ async function submitQuizAnswer(answer,selectedButton,skip){
  try{
   const result=await api.submitAnswer(state.session.sessionId,{questionId:state.session.question.id,answer,skip,idempotencyKey:newIdempotencyKey()});
   if(activeQuiz!==state||!state.nodes.card.isConnected)return;
-  state.lastResult=result;state.nodes.exit.disabled=false;
+  state.lastResult=result;state.answerHistory[state.nodes.questionIndex-1]=result.skipped?'skipped':result.correct?'correct':'wrong';state.nodes.exit.disabled=false;
   if(result.correct)state.correct+=1;if(result.skipped)state.skipped+=1;state.nodes.counter.textContent=String(state.correct);
   const optionButtons=[...state.nodes.answerArea.querySelectorAll('.learn-option')];
   for(const btn of optionButtons){if(btn.dataset.choice===result.correctAnswer){btn.setAttribute('aria-label',btn.textContent.trim()+', jawaban benar');btn.classList.add('correct');btn.querySelector('.learn-option-mark').append(controlIcon('check'));}}
@@ -470,28 +470,57 @@ function goToNextQuestion(){
 }
 
 function resultTone(score){
- if(score===100)return {emoji:'🌟',title:'Perfect!',message:'Kamu menjawab seluruh soal dengan benar.'};
- if(score>=80)return {emoji:'🏆',title:'Kerja bagus!',message:'Pelajari kembali soal yang belum tepat untuk memperkuat pemahamanmu.'};
- if(score>=60)return {emoji:'🚀',title:'Selangkah lebih maju!',message:'Kamu sudah berusaha dengan baik. Yuk, pelajari lagi bagian yang belum kamu kuasai.'};
- return {emoji:'🌱',title:'Terus belajar, kamu pasti bisa.',message:'Setiap latihan adalah kesempatan untuk memahami sesuatu dengan lebih baik.'};
+ if(score===100)return {kind:'perfect',title:'Perfect Session!',message:'Seluruh jawabanmu tepat. Pertahankan pemahamanmu!'};
+ if(score>=80)return {kind:'great',title:'Kerja bagus!',message:'Kamu sudah memahami sebagian besar soal.'};
+ if(score>=60)return {kind:'progress',title:'Selangkah lebih maju!',message:'Pelajari kembali bagian yang belum kamu kuasai.'};
+ return {kind:'support',title:'Teruslah berusaha!',message:'Setiap latihan adalah kesempatan untuk belajar.'};
 }
-
+function resultRing(score){
+ const ring=element('div',{class:'learn-result-ring','aria-label':'Nilai '+score+' dari 100',role:'img'});
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 128 128');svg.setAttribute('aria-hidden','true');
+ for(const cls of ['track','fill']){
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');for(const [k,v] of Object.entries({cx:64,cy:64,r:53,pathLength:100,class:'learn-ring-'+cls}))c.setAttribute(k,v);
+  if(cls==='fill'){c.setAttribute('stroke-dasharray',Math.max(0,Math.min(100,score))+' 100');c.setAttribute('transform','rotate(-90 64 64)');}
+  svg.append(c);
+ }
+ ring.append(svg,element('div',{class:'learn-ring-copy','aria-hidden':'true'},[text('strong',String(score)),text('small','dari 100')]));
+ if(score===100)for(let i=0;i<3;i++)ring.append(element('span',{class:'learn-result-spark spark-'+i,'aria-hidden':'true'}));
+ return ring;
+}
 function showResult(state,summary){
  activeQuiz=null;
- if(!summary){renderHome(state.profile,true);return;}
- const tone=resultTone(summary.score);const profile=state.profile;
- const card=element('section',{class:'result-panel signature-result-card'},[
-  element('div',{class:'learn-result-heading'},[controlIcon(summary.score===100?'award':'check'),text('p','SESI SELESAI'),text('div',learningSubjectName(subjectName(profile,state.settings.subjectId)),'learn-result-subject')]),
-  element('div',{class:'result-score'},[text('strong',String(summary.score)),text('span','/100')]),text('h2',tone.title),text('p',tone.message,'result-message'),
-  element('div',{class:'result-stats'},[['check',summary.correct,'Benar'],['close',summary.wrong,'Salah'],['skip',summary.skipped,'Dilewati']].map(([icon,value,label])=>element('div',{},[controlIcon(icon),text('strong',String(value)),text('small',label)]))),
-  element('div',{class:'result-rewards'},[['star',summary.xpEarned,'XP'],['coin',summary.coinsEarned,'coins']].map(([icon,value,label])=>element('span',{},[controlIcon(icon),text('strong','+'+value+' '+label)]))),
+ if(!summary){renderHome(state.profile);return;}
+ const score=Number(summary.score),tone=resultTone(score),profile=state.profile,subject=subjectTuple(profile,state.settings.subjectId);
+ const mode=state.settings.mode==='review'?'Review':Number(state.settings.limit)===5?'Quick Practice':'Practice';
+ const total=Number(summary.total)||Number(state.session.progress.total)||0;
+ const hero=element('section',{class:'learn-result-hero'},[
+  element('div',{class:'learn-result-hero-copy'},[
+   element('div',{class:'learn-result-kicker'},[controlIcon(score===100?'award':'check'),text('span',mode.toUpperCase()+' SELESAI')]),
+   element('div',{class:'learn-result-course'},[subjectIllustration(subject[0]),element('div',{},[text('h1',learningSubjectName(subject[1])),text('p','Grade '+profile.grade+' · '+total+' soal')])]),
+   element('h2',{tabindex:'-1',text:tone.title}),text('p',tone.message,'result-message')
+  ]),resultRing(score)
  ]);
- if(Number(summary.perfectBonusCoins)>0)card.append(text('p','Termasuk bonus Perfect +'+summary.perfectBonusCoins+' coins.','learn-perfect-note'));
+ const stats=element('div',{class:'result-stats'},[['check',summary.correct,'Benar'],['close',summary.wrong,'Belum tepat'],['skip',summary.skipped,'Dilewati']].map(([icon,value,label])=>element('div',{},[controlIcon(icon),text('strong',String(value)),text('small',label)])));
+ const history=state.answerHistory||[];
+ const strip=element('div',{class:'learn-result-strip',role:'list','aria-label':'Hasil jawaban menurut urutan soal',style:'--result-count:'+Math.max(1,Math.min(total,10))});
+ const outcomeLabels={correct:'Benar',wrong:'Belum tepat',skipped:'Dilewati'};
+ for(let i=0;i<total;i++){
+  const outcome=history[i],label=outcomeLabels[outcome]||'Status tidak tersedia';
+  strip.append(element('div',{class:'learn-result-segment '+(outcome||'unknown'),role:'listitem','aria-label':'Soal '+(i+1)+': '+label,title:'Soal '+(i+1)+': '+label},[text('span',String(i+1)),controlIcon(outcome==='correct'?'tick':outcome==='wrong'?'close':outcome==='skipped'?'skip':'info')]));
+ }
+ const rewards=element('section',{class:'learn-result-reward-section','aria-label':'Reward sesi'},[
+  element('h3',{},[controlIcon('gift'),text('span','Reward sesi')]),
+  element('div',{class:'learn-result-reward-grid'},[['star',summary.xpEarned,'XP','Experience points'],['coin',summary.coinsEarned,'','Coins']].map(([icon,value,unit,label])=>element('div',{class:'learn-result-reward'},[controlIcon(icon),element('div',{},[text('strong','+'+formatNumber(value)+(unit?' '+unit:'')),text('small',label)])])))
+ ]);
+ if(Number(summary.perfectBonusCoins)>0)rewards.append(text('p','Termasuk bonus Perfect +'+formatNumber(summary.perfectBonusCoins)+' coins.','learn-perfect-note'));
  const actions=element('div',{class:'result-actions'}),status=text('p','','start-status');
- const again=button('','sig-button sig-button-secondary',async()=>{await startQuizFromHome(profile,state.dashboard,state.settings,again,status);});setActionContent(again,'Ulangi sesi','review');
- const home=button('','sig-button sig-button-primary',()=>renderHome(profile));setActionContent(home,'Kembali Home','home',{trailing:true});
- actions.append(again,home);card.append(createCompanion(profile,summary.score===100?'perfect':'complete',1,'learn-result-companion'),actions,status);
- const screen=element('section',{class:'signature-learning-screen'},[learningTopbar(profile,null),element('div',{class:'learn-workspace learn-result-workspace'},[card])]);main.replaceChildren(screen);window.scrollTo(0,0);const heading=card.querySelector('h2');heading?.setAttribute('tabindex','-1');heading?.focus({preventScroll:true});
+ const perfect=score===100&&Number(summary.wrong)===0&&Number(summary.skipped)===0;
+ const again=button('','sig-button '+(perfect?'sig-button-secondary':'sig-button-primary'),async()=>{home.disabled=true;await startQuizFromHome(profile,state.dashboard,state.settings,again,status);if(home.isConnected)home.disabled=false;});setActionContent(again,'Ulangi sesi','review',{trailing:!perfect,well:!perfect});
+ const home=button('','sig-button '+(perfect?'sig-button-primary':'sig-button-secondary'),()=>renderHome(profile));setActionContent(home,'Kembali Home','home',{trailing:perfect,well:perfect});
+ actions.append(...(perfect?[again,home]:[home,again]));
+ const companion=createCompanion(profile,tone.kind==='perfect'?'perfect':tone.kind==='great'?'result-great':'result-support',1,'learn-result-companion');
+ const card=element('section',{class:'result-panel signature-result-card learn-celebration-card','data-tier':tone.kind},[hero,stats,element('section',{class:'learn-result-history'},[text('h3','Hasil jawaban'),strip]),rewards,companion,actions,status]);
+ const screen=element('section',{class:'signature-learning-screen'},[learningTopbar(profile,null),element('div',{class:'learn-workspace learn-result-workspace learn-celebration-workspace'},[card])]);main.replaceChildren(screen);window.scrollTo(0,0);hero.querySelector('h2').focus({preventScroll:true});
  const baseline=state.achievementBaseline;state.achievementBaseline=null;
  celebrateSessionAchievements(profile.id,baseline,card);
  api.dashboard(profile.id).then((fresh)=>{state.dashboard=fresh;}).catch(()=>{});
