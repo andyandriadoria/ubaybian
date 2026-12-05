@@ -93,7 +93,7 @@ function showProfiles(){
  const cards=[];
  for(const [index,profile] of profiles.entries()){
   const card=element('button',{class:'sp-card',type:'button','data-child':profile.id,'aria-label':'Masuk sebagai '+profile.name+', Grade '+profile.grade});
-  const poses={happy:'assets/companion-'+profile.id+'-happy.svg',celebrate:'assets/companion-'+profile.id+'-celebrate.svg'};
+  const poses=profile.id==='bian'?{happy:'assets/companion-bian-happy.svg',celebrate:'assets/companion-bian-celebrate.svg'}:{happy:'assets/companion-ubay-happy.svg',celebrate:'assets/companion-ubay-celebrate.svg'};
   const robot=element('img',{class:'sp-robot',src:robotAsset(profile),alt:'',width:240,height:240});
   const preload=new Image();preload.src=poses.celebrate;
   const art=element('span',{class:'sp-art','aria-hidden':'true'},[text('span','EXPLORER '+String(index+1).padStart(2,'0'),'sp-index'),text('span','✦','sp-spark'),robot]);
