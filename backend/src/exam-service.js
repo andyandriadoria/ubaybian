@@ -4,19 +4,16 @@ import {
   attachStimuli,
   isCorrectAnswer,
   parsePublishedQuestions,
-  randomizeChoicePositions,
   parsePublishedStimuli,
   publicQuestion,
-  questionForSnapshot,
   sheetConfig,
-  shuffleQuestions,
 } from './questions.js';
 import { publicExamBlueprint } from './exam-blueprints.js';
 import {
   assessmentDefinitionForBlueprint,
   publicAssessmentDefinition,
-  resolveAssessmentDefinition,
 } from './assessment/registry.js';
+import { academicPolicy, balancedAssessment, ACADEMIC_STRATEGY } from './assessment/academic-engine.js';
 import { examRewardForSession } from './exam-rewards.js';
 import { randomToken, sha256Base64Url } from './security.js';
 
@@ -184,33 +181,30 @@ async function persistAssessmentSession(env, values, questionStatements) {
   }
 }
 
-const assessmentSize = 30;
-
-export function drawAssessmentQuestions(available) {
-  if (available.length < assessmentSize) {
-    throw new HttpError(422, 'EXAM_BANK_INCOMPLETE',
-      `Assessment membutuhkan ${assessmentSize} soal Aktif/Published. Saat ini tersedia ${available.length} soal.`);
-  }
-  const draw = shuffleQuestions(available).slice(0, assessmentSize);
-  return randomizeChoicePositions(draw).map(questionForSnapshot);
+export function drawAssessmentQuestions(available, profile = {grade:7}) {
+  const targets = Number(profile.grade) <= 6 ? [15,12,3] : [9,15,6];
+  return balancedAssessment(available, targets);
 }
 
 export async function startExam(env, familyId, profile, subjectId) {
-  const defaults = resolveAssessmentDefinition({ profileSlug: profile.slug, grade: profile.grade }, subjectId);
+  const policy = academicPolicy(profile, subjectId);
   const available = await loadQuestionBank(env, profile.slug, subjectId);
-  const selected = drawAssessmentQuestions(available);
+  const selected = drawAssessmentQuestions(available, profile);
   const ids = available.map(question => question.id).sort();
   const fingerprint = await sha256Base64Url(JSON.stringify(ids));
+  // Preserve bank identity across algorithm upgrades: reward/replay history uses it.
   const id = [profile.slug, subjectId, 'sheet', fingerprint].join('-');
   const semesters = new Set(selected.map(question => Number(question.semester)));
   const semester = semesters.size === 1 ? [...semesters][0] : null;
   const blueprint = {
     id, title: 'Assessment', subtitle: `Grade ${profile.grade}`, semester,
-    targetQuestions: selected.length, durationMinutes: defaults.blueprint.durationMinutes,
+    targetQuestions: selected.length, durationMinutes: policy.durationMinutes,
   };
   const definition = {
-    ...defaults.definition, id, blueprintId: id, semester, assessmentType: 'assessment',
-    selectionStrategy: { type: 'random-30-published-sheet-rows' },
+    id, blueprintId: id, profileSlug: profile.slug, subjectId, grade: policy.grade,
+    academicYear: policy.academicYear, semester, assessmentType: 'assessment',
+    blueprintVersion: 2, status: 'active',
+    selectionStrategy: { type: ACADEMIC_STRATEGY },
   };
 
   const sessionId = randomToken(24);

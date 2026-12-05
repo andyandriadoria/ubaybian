@@ -180,3 +180,7 @@ Preview candidate. Preserve quiz answer payload and idempotency key on uncertain
 ## v0.19.5 — Signature System Production Release
 
 Consolidate the audited v0.19.0–v0.19.4 frontend into the family channel and coordinate backend 0.8.6 (final-answer replay only). No schema migration, reset, scoring, reward, PIN, question-bank or academic-policy changes. Existing launch reset marker stays unchanged. Demo fixtures remain exclusively in the isolated Signature Preview Worker. Rollback: frontend main baseline 9dff68ea81371964fc27d741921b04de4091f60d; backend previous deployed version 712cfa3e-0e44-4a6b-9275-7020de9a889e. Roll back code, never reset or roll back the live D1 database. Verify production health, family channel, anonymous authorization denial, and login screen after deployment. Physical device and authenticated real-family transaction checks remain manual; do not generate academic or reward records in production for QA.
+
+## v0.20.0 — Signature Academic Engine (release candidate)
+
+Balanced random 30-question Assessment with exact-size stimulus packing, nearest feasible grade difficulty distribution, soft topic/type/visual coverage, and grade/year-independent live selection. Existing bank fingerprint and duration preserved. See [academic engine notes](signature-academic-v0200.md). Backend deployment required separately from frontend; no production deployment or Sheets changes in this candidate.
