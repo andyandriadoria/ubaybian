@@ -1,4 +1,4 @@
-import {normalizeSession,normalizeAnswerResult,normalizeExamState,normalizeExamSave,normalizeExamResult} from './quiz.js?v=0.20.1';
+import {normalizeSession,normalizeAnswerResult,normalizeExamState,normalizeExamSave,normalizeExamResult} from './quiz.js?v=0.20.2';
 
 const SESSION_KEY='ubaybian:family-session:v1';
 const DASHBOARD_SOFT_TTL_MS=15_000;
