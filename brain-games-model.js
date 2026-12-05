@@ -20,3 +20,12 @@ export function keypadValue(value,key){
 
 export const arcadeSeconds=(deadline,now)=>Math.max(0,Math.min(60,Math.ceil((deadline-now)/1000)));
 export const nextStreak=(streak,correct)=>correct?Math.max(0,Number.isSafeInteger(streak)?streak:0)+1:0;
+
+/* Session-only performance, not a new academic grade or persistent achievement. */
+export function arcadeAchievement({correct,wrong,combo,previousBest,savedScore,confirmedBest,xpEarned,confirmed=false}={}){
+ const c=count(correct),w=count(wrong),b=count(combo),p=count(previousBest),s=count(savedScore),best=count(confirmedBest),xp=count(xpEarned);
+ const valid=c!==null&&w!==null&&b!==null&&b<=c;
+ const attempts=valid?c+w:null;
+ const record=confirmed&&p!==null&&s!==null&&best!==null&&s>p&&best===s;
+ return {correct:valid?c:null,wrong:valid?w:null,attempts,combo:valid?b:null,accuracy:attempts>0?Math.round(c/attempts*100):null,record,improvement:record?s-p:null,xp:confirmed?xp:null,kind:record?'record':!valid||attempts===0?'empty':c===0?'retry':b>=3?'combo':'complete'};
+}

@@ -216,3 +216,37 @@
 
 .signature-arcade .reactor-result-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:600px){.signature-arcade .reactor-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* v0.15.3 — mission achievement screen. */
+.signature-arcade .arcade-result-hero{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:minmax(90px,145px) minmax(0,1fr) minmax(110px,150px);padding:18px}
+.signature-arcade .arcade-victory-art{display:grid;place-items:center;position:relative;isolation:isolate;min-height:125px}
+.signature-arcade .arcade-victory-art:before{content:"";position:absolute;width:108px;height:108px;border-radius:50%;border:1px solid #68e0ef55;box-shadow:0 0 0 12px #68e0ef0c,0 0 24px #68e0ef22;z-index:-1}
+.signature-arcade .arcade-victory-art .arcade-result-avatar{height:120px;width:100%;z-index:1}
+.signature-arcade .arcade-victory-icon{position:absolute;right:0;top:2px;color:#f4ce78;z-index:2;display:grid;place-items:center;width:32px;height:32px;background:#243449;border:1px solid #987343;border-radius:50%}
+.signature-arcade .arcade-victory-icon svg{width:18px;height:18px}
+.signature-arcade .arcade-result-hero[data-record=true] .arcade-victory-art:before{border-color:#f4ce78aa;box-shadow:0 0 0 12px #f4ce7810,0 0 35px #f4ce7833}
+.signature-arcade .arcade-result-hero[data-record=true] .reactor-result-score{color:#f4ce78}
+.signature-arcade .arcade-result-hero[data-celebrate=true] .arcade-result-avatar{animation:arcade-victory .72s ease-out both}
+.signature-arcade .arcade-result-hero[data-celebrate=true] .arcade-victory-icon{animation:arcade-score .48s ease-out both}
+.signature-arcade .arcade-result-hero[data-kind=empty] .arcade-victory-icon,.signature-arcade .arcade-result-hero[data-kind=retry] .arcade-victory-icon{color:#abc0d8;border-color:#49627c}
+.signature-arcade .arcade-result-hero[data-kind=record]:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(125deg,transparent 25%,#f4ce7810 42%,transparent 60%);}
+.signature-arcade .arcade-achievement-note{font-size:13px;color:#f4ce78;font-weight:700;margin-top:7px;line-height:1.4}
+.signature-arcade .arcade-performance{display:grid;gap:8px;padding:12px 14px;border:1px solid #304a67;background:#14263f;border-radius:11px}
+.signature-arcade .arcade-performance-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:#f4f8ff}
+.signature-arcade .arcade-performance-head span:last-child{font-size:12px;color:#abc0d8;font-weight:500}
+.signature-arcade .arcade-performance-track{height:8px;display:flex;overflow:hidden;border-radius:99px;background:#30445c}
+.signature-arcade .arcade-performance-correct{background:#87e4b5;height:100%;width:0}
+.signature-arcade .arcade-performance-wrong{background:#d7a55b;height:100%;width:0}
+.signature-arcade .arcade-performance-labels{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#abc0d8}
+.signature-arcade .arcade-performance-labels span:first-child{color:#a4ecc9}
+.signature-arcade .arcade-performance-labels span:nth-child(2){color:#f4ce78}
+.signature-arcade .arcade-reward-card{position:relative}
+.signature-arcade .arcade-reward-card[data-reward=true] strong{animation:arcade-score .55s ease-out}
+.signature-arcade .arcade-reward-card[data-reward=true]{border-color:#438f78;background:#173b3e}
+.signature-arcade .arcade-reward-meter{height:5px;background:#30445c;border-radius:99px;overflow:hidden;margin-top:4px}
+.signature-arcade .arcade-reward-meter span{display:block;height:100%;width:0;background:#87e4b5;border-radius:99px;transition:width .65s ease-out}
+.signature-arcade .arcade-combo-result[data-hot=true]{border-color:#a77b40;background:#302b29}
+.signature-arcade .arcade-combo-result[data-hot=true] strong{color:#f4ce78}
+@keyframes arcade-victory{0%{transform:translateY(5px) scale(.92)}45%{transform:translateY(-8px) scale(1.08)}100%{transform:translateY(0) scale(1)}}
+@media(max-width:600px){.signature-arcade .arcade-result-hero{grid-template-columns:66px minmax(0,1fr) 76px;padding:10px;gap:7px}.signature-arcade .arcade-victory-art{min-height:76px}.signature-arcade .arcade-victory-art .arcade-result-avatar{height:76px}.signature-arcade .arcade-victory-art:before{width:55px;height:55px}.signature-arcade .arcade-victory-icon{width:22px;height:22px}.signature-arcade .arcade-victory-icon svg{width:13px;height:13px}.signature-arcade .arcade-achievement-note{font-size:11px}.signature-arcade .arcade-performance{padding:9px;gap:6px}.signature-arcade .reactor-result h3{font-size:21px;overflow-wrap:anywhere}.signature-arcade .arcade-performance-labels{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.signature-arcade *{animation:none!important;transition:none!important}}

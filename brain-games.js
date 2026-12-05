@@ -1,6 +1,6 @@
-import {createArcadeSound} from './brain-games-audio.js?v=0.15.2';
+import {createArcadeSound} from './brain-games-audio.js?v=0.15.3';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {arcadeStatus,arcadeCount,arcadeLabel,keypadValue,validArcadeAnswer,arcadeSeconds,nextStreak} from './brain-games-model.js?v=0.15.2';
+import {arcadeStatus,arcadeCount,arcadeLabel,keypadValue,validArcadeAnswer,arcadeSeconds,nextStreak,arcadeAchievement} from './brain-games-model.js?v=0.15.3';
 import {apiBase,backendEnabled} from './config.js';
 import {findProfile} from './profiles.js';
 
@@ -33,7 +33,7 @@ function openMathReactor(profile){
   let flashTimer=null,pulseTimer=null,countdownTimer=null,deadline=0,streak=0,bestStreak=0,scoreFrame=null;
   const audio=createArcadeSound();
   let timeLeft=60;
-  let scoreValue=0;
+  let scoreValue=0,wrongCount=0,xpFrame=null;
   let correctAnswer=0,challengeIndex=0;
   let playing=false;
   let saving=false;
@@ -109,9 +109,14 @@ function openMathReactor(profile){
   const newBestBadge=el('div','reactor-new-best','Rekor pribadi baru!');newBestBadge.hidden=true;
   const resultGrid=el('div','reactor-result-grid');
   const bestCard=metricCard('Rekor terbaik','—');const xpCardResult=metricCard('XP didapat','—');const dailyCard=metricCard('XP hari ini','—');
-  const comboCard=metricCard('Combo terbaik sesi','0');resultGrid.append(bestCard.card,xpCardResult.card,dailyCard.card,comboCard.card);
+  const comboCard=metricCard('Combo terbaik sesi','0');xpCardResult.card.classList.add('arcade-reward-card');comboCard.card.classList.add('arcade-combo-result');
+  const dailyMeter=el('div','arcade-reward-meter'),dailyFill=el('span');dailyMeter.setAttribute('aria-hidden','true');dailyMeter.append(dailyFill);dailyCard.card.append(dailyMeter);resultGrid.append(bestCard.card,xpCardResult.card,dailyCard.card,comboCard.card);
+  const performancePanel=el('section','arcade-performance'),performanceHead=el('div','arcade-performance-head'),attemptLabel=el('span','','0 jawaban');performanceHead.append(el('span','','Performa misi'),attemptLabel);
+  const performanceTrack=el('div','arcade-performance-track'),correctFill=el('span','arcade-performance-correct'),wrongFill=el('span','arcade-performance-wrong');performanceTrack.setAttribute('aria-hidden','true');performanceTrack.append(correctFill,wrongFill);
+  const performanceLabels=el('div','arcade-performance-labels'),correctLabel=el('span'),wrongLabel=el('span'),accuracyLabel=el('span');performanceLabels.append(correctLabel,wrongLabel,accuracyLabel);performancePanel.append(performanceHead,performanceTrack,performanceLabels);
   const resultActions=el('div','reactor-result-actions');const replay=button('Main Lagi','reactor-main-btn',()=>startMission(replay,resultNote));const done=button('Selesai','reactor-ghost-btn',()=>close());resultActions.append(replay,done);
-  const resultNote=el('p','reactor-save-note','');resultNote.setAttribute('role','status');const resultHero=el('div','arcade-result-hero'),resultCopy=el('div','arcade-result-copy'),scoreBlock=el('div','arcade-score-block');const resultArt=el('img','arcade-result-avatar');resultArt.src=img.src;resultArt.alt='';resultCopy.append(complete,resultTitle,el('p','','Reactor selesai. Terus asah kemampuanmu!'),newBestBadge);scoreBlock.append(resultScore,resultCaption);resultHero.append(resultArt,resultCopy,scoreBlock);result.append(resultHero,resultGrid,resultActions,resultNote);
+  const resultNote=el('p','reactor-save-note','');resultNote.setAttribute('role','status');const resultHero=el('div','arcade-result-hero'),resultCopy=el('div','arcade-result-copy'),scoreBlock=el('div','arcade-score-block');const resultArt=el('img','arcade-result-avatar');resultArt.src=img.src;resultArt.alt='';const victoryArt=el('div','arcade-victory-art'),victoryIcon=el('span','arcade-victory-icon');victoryIcon.setAttribute('aria-hidden','true');victoryIcon.append(controlIcon('star'));victoryArt.append(resultArt,victoryIcon);
+  const resultMessage=el('p','','Reactor selesai. Terus asah kemampuanmu!'),achievementNote=el('p','arcade-achievement-note');achievementNote.hidden=true;resultCopy.append(complete,resultTitle,resultMessage,newBestBadge,achievementNote);scoreBlock.append(resultScore,resultCaption);resultHero.append(victoryArt,resultCopy,scoreBlock);result.append(resultHero,resultGrid,performancePanel,resultActions,resultNote);
 
   stage.append(ready,play,result);
   activeReactor={close};
@@ -144,11 +149,11 @@ function openMathReactor(profile){
   }
 
   async function startMission(trigger,note){
-    if(closed||playing||saving||starting)return;starting=true;audio.unlock();audio.play('activation');
+    if(closed||playing||saving||starting)return;starting=true;audio.stop();audio.unlock();audio.play('activation');
     trigger.disabled=true;note.textContent='Menyiapkan misi…';note.classList.remove('error');
     try{
       const data=await call(`/v1/games/${encodeURIComponent(profile.id)}/start`,{method:'POST',body:JSON.stringify({gameId:'speed-math'})});
-      if(closed||location.hash!==route)return;if(!data?.sessionId)throw new Error('Sesi permainan belum tersedia.');sessionId=data.sessionId;remainingDailyXp=arcadeCount(data.remainingDailyXp)??remainingDailyXp;timeLeft=60;scoreValue=0;challengeIndex=0;streak=0;bestStreak=0;playing=false;deadline=0;if(scoreFrame!==null)cancelAnimationFrame(scoreFrame);scoreFrame=null;
+      if(closed||location.hash!==route)return;if(!data?.sessionId)throw new Error('Sesi permainan belum tersedia.');sessionId=data.sessionId;remainingDailyXp=arcadeCount(data.remainingDailyXp)??remainingDailyXp;timeLeft=60;scoreValue=0;wrongCount=0;challengeIndex=0;streak=0;bestStreak=0;playing=false;deadline=0;if(scoreFrame!==null)cancelAnimationFrame(scoreFrame);scoreFrame=null;if(xpFrame!==null)cancelAnimationFrame(xpFrame);xpFrame=null;
       ready.hidden=true;result.hidden=true;play.hidden=false;input.disabled=true;keyButtons.forEach(b=>b.disabled=true);submit.disabled=true;input.value='';question.textContent='';comboText.textContent='COMBO · 0';combo.dataset.hot='false';reactionText.textContent='Fokus dan jawab dengan teliti.';flash.textContent='';flash.className='reactor-flash';scoreText.textContent='0';bestText.textContent=arcadeLabel(bestScore);finalLabel.textContent='';
       play.classList.remove('is-warning','is-critical','flash-correct','flash-wrong');timerNumber.textContent='60';timer.style.setProperty('--progress','100');
       xpDuring.textContent='Sisa XP game hari ini: '+arcadeLabel(remainingDailyXp);
@@ -176,7 +181,7 @@ function openMathReactor(profile){
     if(!playing||closed||expired())return;const raw=input.value.trim();if(!validArcadeAnswer(raw)){input.focus({preventScroll:true});return;}
     const correct=Number(raw)===correctAnswer;streak=nextStreak(streak,correct);bestStreak=Math.max(bestStreak,streak);comboText.textContent=streak>=3?streak+' COMBO! · Keep it up!':'COMBO · '+streak;combo.dataset.hot=String(streak>=3);
     if(correct){scoreValue+=1;audio.play(streak>=3&&streak%3===0?'combo':'correct');reactionText.textContent=streak>=3?'Amazing! Teruskan!':'Nice! Jawaban tepat.';scoreText.textContent=String(scoreValue);scoreText.classList.remove('reactor-score-pop');void scoreText.offsetWidth;scoreText.classList.add('reactor-score-pop');showFlash('CORRECT! +1 skor','correct');pulseArena('correct');}
-    else{audio.play('wrong');reactionText.textContent='Tidak apa-apa, lanjut!';showFlash('KEEP GOING! Belum tepat.','wrong');pulseArena('wrong');}
+    else{wrongCount++;audio.play('wrong');reactionText.textContent='Tidak apa-apa, lanjut!';showFlash('KEEP GOING! Belum tepat.','wrong');pulseArena('wrong');}
     nextQuestion();
   }
 
@@ -187,31 +192,48 @@ function openMathReactor(profile){
 
   async function finishMission(){
     if(!playing)return;playing=false;saving=true;audio.stop();audio.play('complete');if(timerId){clearInterval(timerId);timerId=null;}timeLeft=0;timerNumber.textContent='0';timer.style.setProperty('--progress','0');input.blur();input.disabled=true;keyButtons.forEach(b=>b.disabled=true);submit.disabled=true;finalLabel.textContent='';
-    const previousBest=bestScore;resultCaption.textContent='SCORE · jawaban benar';resultTitle.textContent='Good game!';resultHero.dataset.record='false';newBestBadge.hidden=true;bestCard.value.textContent='—';xpCardResult.value.textContent='—';dailyCard.value.textContent='—';ready.hidden=true;play.hidden=true;result.hidden=false;resultScore.textContent=String(scoreValue);comboCard.value.textContent=String(bestStreak);resultNote.textContent='Menyimpan hasil misi…';resultNote.classList.remove('error');replay.disabled=true;done.disabled=true;
+    const previousBest=bestScore;const local=arcadeAchievement({correct:scoreValue,wrong:wrongCount,combo:bestStreak});
+    resultCaption.textContent='SCORE · jawaban benar';resultHero.dataset.record='false';resultHero.dataset.celebrate='false';newBestBadge.hidden=true;achievementNote.hidden=true;xpCardResult.card.dataset.reward='false';dailyFill.style.width='0%';renderAchievement(local);bestCard.value.textContent='—';xpCardResult.value.textContent='—';dailyCard.value.textContent='—';ready.hidden=true;play.hidden=true;result.hidden=false;resultScore.textContent=String(scoreValue);comboCard.value.textContent=String(bestStreak);resultNote.textContent='Menyimpan hasil misi…';resultNote.classList.remove('error');replay.disabled=true;done.disabled=true;
     try{
       const data=await call(`/v1/games/${encodeURIComponent(profile.id)}/finish`,{method:'POST',body:JSON.stringify({sessionId,score:scoreValue})});
       if(closed||location.hash!==route)return;
-      const xpEarned=arcadeCount(data.xpEarned),savedScore=arcadeCount(data.score)??scoreValue;
+      const xpEarned=arcadeCount(data?.xpEarned),confirmedScore=arcadeCount(data?.score),savedScore=confirmedScore??scoreValue;
       let saved=arcadeStatus(data);if(saved.best===null||saved.xp===null){try{saved=arcadeStatus(await call('/v1/games/'+encodeURIComponent(profile.id)+'/status'));}catch{}}
       if(closed||location.hash!==route)return;
       bestScore=saved.best;dailyXp=saved.xp;dailyCap=saved.cap;remainingDailyXp=saved.remaining;
-      const isNewBest=previousBest!==null&&bestScore!==null&&savedScore>previousBest&&bestScore===savedScore;
-      if(isNewBest){audio.stop();audio.play('record');}newBestBadge.hidden=!isNewBest;resultHero.dataset.record=String(isNewBest);bestCard.value.textContent=arcadeLabel(bestScore);xpCardResult.value.textContent=xpEarned===null?'—':'+'+xpEarned;dailyCard.value.textContent=dailyXp===null?'—':dailyXp+'/'+dailyCap;bestChip.strong.textContent=arcadeLabel(bestScore);bestText.textContent=arcadeLabel(bestScore);updateXpBar();
-      resultTitle.textContent=isNewBest?'New Personal Best!':'Good game!';resultTitle.tabIndex=-1;resultTitle.focus({preventScroll:true});resultNote.textContent=remainingDailyXp===0?'Batas XP game hari ini tercapai.':'Hasil tersimpan ke profilmu.';
-      animateScore(resultScore,savedScore);
+      const achievement=arcadeAchievement({correct:scoreValue,wrong:wrongCount,combo:bestStreak,previousBest,savedScore:confirmedScore,confirmedBest:bestScore,xpEarned,confirmed:confirmedScore!==null});const isNewBest=achievement.record;
+      if(isNewBest){audio.stop();audio.play('record');}newBestBadge.hidden=!isNewBest;resultHero.dataset.record=String(isNewBest);bestCard.value.textContent=arcadeLabel(bestScore);xpCardResult.value.textContent=achievement.xp===null?'—':'+'+achievement.xp;dailyCard.value.textContent=dailyXp===null?'—':dailyXp+'/'+dailyCap;bestChip.strong.textContent=arcadeLabel(bestScore);bestText.textContent=arcadeLabel(bestScore);updateXpBar();
+      renderAchievement(achievement);resultTitle.tabIndex=-1;resultTitle.focus({preventScroll:true});resultNote.textContent=remainingDailyXp===0?'Batas XP game hari ini tercapai.':'Hasil tersimpan ke profilmu.';
+      animateScore(resultScore,savedScore);if(achievement.xp!==null){xpCardResult.card.dataset.reward=String(achievement.xp>0);animateXp(achievement.xp);}if(dailyXp!==null&&dailyCap>0)dailyFill.style.width=clamp(dailyXp/dailyCap*100,0,100)+'%';
       window.dispatchEvent(new Event('hashchange'));
     }catch(error){if(!closed){resultNote.textContent='Hasil belum dapat dikonfirmasi: '+error.message;resultNote.classList.add('error');}}
     finally{saving=false;replay.disabled=false;done.disabled=false;input.disabled=true;submit.disabled=true;}
   }
 
+  function renderAchievement(m){
+    resultHero.dataset.kind=m.kind;resultHero.dataset.celebrate='false';void resultHero.offsetWidth;resultHero.dataset.celebrate=String(m.correct>0);
+    resultTitle.textContent=m.kind==='record'?'New Personal Best!':m.kind==='combo'?'Combo power!':m.kind==='empty'?'Misi selesai':m.kind==='retry'?'Keep trying!':'Good game!';
+    resultMessage.textContent=m.kind==='record'?'Kamu berhasil melampaui rekor pribadimu!':m.kind==='combo'?'Jawaban beruntun yang keren. Terus pertahankan fokus!':m.kind==='empty'?'Coba lagi saat kamu siap.':m.kind==='retry'?'Setiap percobaan adalah kesempatan belajar.':'Reactor selesai. Terus asah kemampuanmu!';
+    victoryIcon.replaceChildren(controlIcon(m.record?'trophy':m.kind==='combo'?'flame':'star'));newBestBadge.hidden=true;
+    achievementNote.hidden=!m.record;achievementNote.textContent=m.record?'+'+m.improvement+' skor dari rekor sebelumnya':'';
+    comboCard.card.dataset.hot=String(m.combo>=3);
+    attemptLabel.textContent=m.attempts===null?'—':m.attempts+' jawaban';
+    correctLabel.textContent=(m.correct??'—')+' benar';wrongLabel.textContent=(m.wrong??'—')+' belum tepat';accuracyLabel.textContent=m.accuracy===null?'Belum ada jawaban':m.accuracy+'% tepat';
+    correctFill.style.width=(m.accuracy??0)+'%';wrongFill.style.width=(m.accuracy===null?0:100-m.accuracy)+'%';
+  }
+  function animateXp(target){
+    if(xpFrame!==null)cancelAnimationFrame(xpFrame);xpFrame=null;
+    if(!target||window.matchMedia('(prefers-reduced-motion: reduce)').matches){xpCardResult.value.textContent='+'+target;return;}
+    const start=performance.now();function frame(){if(closed||result.hidden){xpFrame=null;return;}const p=clamp((performance.now()-start)/550,0,1);xpCardResult.value.textContent='+'+Math.round(target*(1-Math.pow(1-p,3)));xpFrame=p<1?requestAnimationFrame(frame):null;}xpFrame=requestAnimationFrame(frame);
+  }
   function animateScore(node,target){
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){node.textContent=String(target);return;}
-    const start=performance.now();const duration=430;function frame(now){const progress=clamp((now-start)/duration,0,1);node.textContent=String(Math.round(target*(1-Math.pow(1-progress,3))));if(!closed&&progress<1)scoreFrame=requestAnimationFrame(frame);else scoreFrame=null;}scoreFrame=requestAnimationFrame(frame);
+    const start=performance.now();const duration=430;function frame(){const progress=clamp((performance.now()-start)/duration,0,1);node.textContent=String(Math.round(target*(1-Math.pow(1-progress,3))));if(!closed&&progress<1)scoreFrame=requestAnimationFrame(frame);else scoreFrame=null;}scoreFrame=requestAnimationFrame(frame);
   }
 
   function close(force=false){
     if(closed)return;if((playing||saving||starting)&&!force){if(!confirm('Speed Math masih berjalan atau sedang menyimpan hasil. Yakin mau keluar?'))return;}
-    closed=true;playing=false;starting=false;audio.dispose();if(countdownTimer!==null)clearTimeout(countdownTimer);if(timerId)clearInterval(timerId);if(flashTimer)clearTimeout(flashTimer);if(pulseTimer)clearTimeout(pulseTimer);if(scoreFrame!==null)cancelAnimationFrame(scoreFrame);document.removeEventListener('keydown',onKey);window.removeEventListener('hashchange',onRoute);if(overlay.open)overlay.close();overlay.remove();document.body.style.overflow=previousBodyOverflow;if(activeReactor?.close===close)activeReactor=null;if(location.hash===route&&opener?.isConnected)opener.focus({preventScroll:true});
+    closed=true;playing=false;starting=false;audio.dispose();if(countdownTimer!==null)clearTimeout(countdownTimer);if(timerId)clearInterval(timerId);if(flashTimer)clearTimeout(flashTimer);if(pulseTimer)clearTimeout(pulseTimer);if(scoreFrame!==null)cancelAnimationFrame(scoreFrame);if(xpFrame!==null)cancelAnimationFrame(xpFrame);document.removeEventListener('keydown',onKey);window.removeEventListener('hashchange',onRoute);if(overlay.open)overlay.close();overlay.remove();document.body.style.overflow=previousBodyOverflow;if(activeReactor?.close===close)activeReactor=null;if(location.hash===route&&opener?.isConnected)opener.focus({preventScroll:true});
   }
 }
 
