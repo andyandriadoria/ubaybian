@@ -1,7 +1,7 @@
-import {levelUp,showRobotLevelUp} from './robot-lab.js?v=0.16.1';
+import {levelUp,showRobotLevelUp} from './robot-lab.js?v=0.16.1.1';
 import { apiBase, backendEnabled } from './config.js';
 import {createChoiceMenu,controlIcon,setActionContent,setNavigationContent} from './signature-ui.js?v=0.11.4';
-import { createApiClient } from './api.js?v=0.16.1';
+import { createApiClient } from './api.js?v=0.16.1.1';
 
 const api = backendEnabled ? createApiClient(apiBase) : null;
 const cache = new Map();

@@ -1,10 +1,10 @@
 import {apiBase,backendEnabled} from './config.js';
-import {getSessionToken} from './api.js?v=0.16.1';
+import {getSessionToken} from './api.js?v=0.16.1.1';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {createArcadeSound} from './brain-games-audio.js?v=0.16.1';
-import {openMathReactor} from './brain-games.js?v=0.16.1';
-import {openMemory} from './memory-grid.js?v=0.16.1';
-import {ARCADE_GAMES,hubStatus} from './arcade-hub-model.js?v=0.16.1';
+import {createArcadeSound} from './brain-games-audio.js?v=0.16.1.1';
+import {openMathReactor} from './brain-games.js?v=0.16.1.1';
+import {openMemory} from './memory-grid.js?v=0.16.1.1';
+import {ARCADE_GAMES,hubStatus} from './arcade-hub-model.js?v=0.16.1.1';
 const el=(tag,cls='',value)=>{const n=document.createElement(tag);n.className=cls;if(value!==undefined)n.textContent=value;return n;};
 const btn=(label,cls,fn)=>{const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;};
 function cover(game){
@@ -35,7 +35,7 @@ export function renderArcadeHub(profile){
  function refreshSound(){const fresh=createArcadeSound();const p=fresh.preferences;fresh.dispose();audio.set(p);syncSound();}
  syncSound();soundTools.append(volume,volumeLabel,mute);nav.append(back,profileLabel,soundTools);
  const hero=el('header','ah-hero'),copy=el('div','ah-hero-copy');copy.append(el('p','ah-kicker','SIGNATURE GAME LIBRARY'),el('h1','','UbayBian Arcade'),el('p','ah-subtitle','Train your brain. Play your way.'),el('p','ah-tagline','PLAY · THINK · ACHIEVE'));
- const heroArt=el('div','ah-hero-art'),img=el('img');img.src=profile.id==='bian'?'assets/companion-bian-focus.svg':'assets/companion-ubay-focus.svg';img.alt='';heroArt.append(img);hero.append(copy,heroArt);
+ const heroArt=el('div','ah-hero-art'),img=el('img');img.src=profile.id==='bian'?'assets/companion-bian-focus.svg':'assets/companion-ubay-focus.svg';img.alt='';const controllerArt=el('img','ah-controller');controllerArt.src='assets/arcade-controller.svg?v=0.16.1.1';controllerArt.alt='';heroArt.append(controllerArt,img);hero.append(copy,heroArt);
  const meter=el('section','ah-meter'),meterHead=el('div','ah-meter-head'),meterText=el('strong','','—'),meterTrack=el('div','ah-meter-track'),fill=el('span'),note=el('p','ah-note','Memuat XP dan rekor…');note.setAttribute('role','status');meterTrack.setAttribute('role','progressbar');meterTrack.setAttribute('aria-label','XP Arcade hari ini');meterTrack.setAttribute('aria-valuemin','0');meterTrack.setAttribute('aria-valuemax','100');meterTrack.append(fill);meterHead.append(el('span','','Daily Arcade XP'),meterText);
  const retry=btn('Muat ulang','ah-retry',()=>refresh());retry.hidden=true;meter.append(meterHead,meterTrack,note,retry);
  const gameHead=el('div','ah-section-head');gameHead.append(el('h2','','Choose your game'),el('span','','2 game tersedia'));

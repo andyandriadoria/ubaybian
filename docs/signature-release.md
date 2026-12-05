@@ -77,3 +77,7 @@ Violet futuristic chamber, isolated native dialog, scan/recall/feedback/result p
 ## v0.16.1 — UbayBian Arcade Hub
 
 One Home Arcade entry replaces two game tiles; dedicated per-profile route, two playable games, four non-interactive future game concepts, shared XP and game records from existing status API, locally shared audio settings, in-place refresh after confirmed game results, focus restoration. Memory Grid retains numeric rules and record until v0.16.2. No backend or bank changes. Preview first.
+
+## v0.16.1.1 — Signature Arcade Featured Experience
+
+Featured native Home entry above badges; original controller illustration and cyan CTA, independent from utility rows. Refined Hub cards, responsive sizing, hover and reduced-motion support. App/cache version 0.16.1.1; npm metadata uses valid semver 0.16.1-1. No game, API, data or reward changes. Preview first.
