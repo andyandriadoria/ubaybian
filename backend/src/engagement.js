@@ -10,7 +10,7 @@ const GAME_RULES = Object.freeze({
 });
 
 export function gameRewardForScore(gameId, scoreValue) {
-  const rule = GAME_RULES[gameId];
+  const rule = Object.hasOwn(GAME_RULES,gameId)?GAME_RULES[gameId]:null;
   if (!rule) return null;
   const score = Math.max(0, Math.min(rule.maxScore, Math.floor(Number(scoreValue) || 0)));
   const rawXp = Math.max(0, Math.floor(Number(rule.xpFromScore(score)) || 0));
@@ -127,7 +127,7 @@ export async function gameStatus(env, familyId, profile) {
 
 export async function startGame(env, familyId, profile, gameId) {
   await ensureEngagementSchema(env);
-  if (!(gameId in GAME_RULES)) throw new HttpError(422, 'GAME_INVALID', 'Game tidak tersedia.');
+  if (!Object.hasOwn(GAME_RULES, gameId)) throw new HttpError(422, 'GAME_INVALID', 'Game tidak tersedia.');
   const id = randomToken(24);
   const now = Date.now();
   await env.DB.prepare(`INSERT INTO game_sessions (id, family_id, profile_id, game_id, started_at)
@@ -135,6 +135,13 @@ export async function startGame(env, familyId, profile, gameId) {
   const dailyXp = await gameXpToday(env, familyId, profile.id, now);
   return { sessionId: id, gameId, startedAt: now, remainingDailyXp: Math.max(0, GAME_DAILY_XP_CAP - dailyXp) };
 }
+
+export const GAME_FINISH_SQL = `UPDATE game_sessions
+  SET completed_at = ?, score = ?, xp_earned = MIN(?, MAX(0, ? - (
+    SELECT COALESCE(SUM(xp_earned),0) FROM game_sessions
+    WHERE family_id = ? AND profile_id = ? AND completed_at >= ? AND completed_at < ?
+  )))
+  WHERE id = ? AND family_id = ? AND profile_id = ? AND completed_at IS NULL`;
 
 export async function finishGame(env, familyId, profile, sessionId, scoreValue) {
   await ensureEngagementSchema(env);
@@ -146,12 +153,16 @@ export async function finishGame(env, familyId, profile, sessionId, scoreValue) 
   if (!reward) throw new HttpError(422, 'GAME_INVALID', 'Game tidak tersedia.');
   const { score, rawXp } = reward;
   const now = Date.now();
-  const dailyXp = await gameXpToday(env, familyId, profile.id, now);
-  const xpEarned = Math.min(rawXp, Math.max(0, GAME_DAILY_XP_CAP - dailyXp));
-  await env.DB.prepare(`UPDATE game_sessions SET completed_at = ?, score = ?, xp_earned = ? WHERE id = ? AND completed_at IS NULL`)
-    .bind(now, score, xpEarned, sessionId).run();
+  // One atomic statement: concurrent sessions share the same daily cap.
+  const { start, end } = jakartaDayBounds(now);
+  await env.DB.prepare(GAME_FINISH_SQL)
+    .bind(now, score, rawXp, GAME_DAILY_XP_CAP, familyId, profile.id, start, end, sessionId, familyId, profile.id).run();
+  // Always read the winning persisted receipt, including concurrent retries.
+  const saved = await env.DB.prepare(`SELECT * FROM game_sessions WHERE id = ? AND family_id = ? AND profile_id = ?`)
+    .bind(sessionId, familyId, profile.id).first();
+  if (!saved || saved.completed_at == null) throw new HttpError(409, 'GAME_SAVE_PENDING', 'Hasil game belum tersimpan.');
   const status = await gameStatus(env, familyId, profile);
-  return { gameId: row.game_id, score, xpEarned, ...status };
+  return { gameId: saved.game_id, score: Number(saved.score), xpEarned: Number(saved.xp_earned), ...status };
 }
 
 export async function rewardShop(env, familyId, profile) {
