@@ -64,11 +64,11 @@ body.signature-loading.adventure-home #main[data-loading-destination="report"],b
 .st-placeholder.st-tabs{grid-column:1/-1;min-height:42px;padding:12px 16px}
 .st-placeholder.st-chart{min-height:180px}
 .st-placeholder.st-robot-hero{min-height:230px}
-.st-report{grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr)}
-.st-robot{grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr)}
+.st-route-report{grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr)}
+.st-route-robot{grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr)}
 .st-robot-levels{grid-column:1/-1}
 .st-view[data-state="error"] .st-hero-panel{border-color:#e6ded2}
 .st-view[data-state="error"] .st-detail{max-width:350px}
-@media(max-width:950px){.st-home,.st-report,.st-robot.st-skeleton{grid-template-columns:1fr}.st-home>.st-column:last-child{grid-template-columns:repeat(2,minmax(0,1fr))}.st-subjects{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:650px){.st-home>.st-column:last-child{grid-template-columns:1fr}.st-subjects,.st-view[data-profile="ubay"] .st-subjects{grid-template-columns:repeat(3,minmax(0,1fr))}.st-modes{grid-template-columns:1fr}.st-modes .st-tile{min-height:58px}.st-tile{min-height:62px}.st-metrics{grid-template-columns:1fr}.st-metrics .st-tile{min-height:52px}.st-placeholder.st-robot-hero{min-height:150px}}
+@media(max-width:950px){.st-route-home,.st-route-report,.st-route-robot{grid-template-columns:1fr}.st-route-home>.st-column:last-child{grid-template-columns:repeat(2,minmax(0,1fr))}.st-subjects{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.st-route-home>.st-column:last-child{grid-template-columns:1fr}.st-subjects,.st-view[data-profile="ubay"] .st-subjects{grid-template-columns:repeat(3,minmax(0,1fr))}.st-modes{grid-template-columns:1fr}.st-modes .st-tile{min-height:58px}.st-tile{min-height:62px}.st-metrics{grid-template-columns:1fr}.st-metrics .st-tile{min-height:52px}.st-placeholder.st-robot-hero{min-height:150px}}
 @media(max-height:780px) and (min-width:951px){.st-tile{min-height:62px}.st-modes .st-tile{min-height:76px}.st-placeholder.st-chart{min-height:145px}.st-placeholder.st-robot-hero{min-height:180px}}
