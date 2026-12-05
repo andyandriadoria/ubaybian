@@ -16,7 +16,7 @@ function robot(profile,error){
  return img;
 }
 function skeleton(page,profile){
- const grid=node('div','st-skeleton st-'+page);grid.setAttribute('aria-hidden','true');
+ const grid=node('div','st-skeleton st-route-'+page);grid.setAttribute('aria-hidden','true');
  const block=(cls,lines)=>{const el=node('div','st-placeholder '+cls);for(let i=0;i<lines;i++)el.append(node('span','st-line'));return el;};
  const tiles=(count,cls)=>{const row=node('div','st-tiles '+cls);for(let i=0;i<count;i++)row.append(node('span','st-tile'));return row;};
  if(page==='home'){
