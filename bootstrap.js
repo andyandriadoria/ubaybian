@@ -1,5 +1,5 @@
 import {apiBase,backendEnabled} from './config.js';
-import {ApiError,clearSessionToken,createApiClient,getSessionToken} from './api.js?v=0.17.0.1';
+import {ApiError,clearSessionToken,createApiClient,getSessionToken} from './api.js?v=0.17.1.1';
 
 const main=document.querySelector('#main');
 const switchButton=document.querySelector('#switch-profile');
@@ -42,7 +42,7 @@ function showLogin(message=''){
  const hero=node('section',{class:'welcome-hero','aria-labelledby':'welcome-headline'});
  const headline=node('h2',{id:'welcome-headline'},[text('span','Small steps.'),text('span','Big adventures.','welcome-gold')]);
  const art=node('div',{class:'welcome-art','aria-hidden':'true'},[
-  node('img',{src:'assets/welcome-orbit.svg?v=0.17.0.1',class:'welcome-orbit',alt:'',width:'600',height:'360'}),
+  node('img',{src:'assets/welcome-orbit.svg?v=0.17.1.1',class:'welcome-orbit',alt:'',width:'600',height:'360'}),
   node('img',{src:'assets/companion-ubay-happy.svg',class:'welcome-robot welcome-ubay',alt:'',width:'240',height:'240'}),
   node('img',{src:'assets/companion-bian-happy.svg',class:'welcome-robot welcome-bian',alt:'',width:'240',height:'240'})
  ]);
@@ -78,7 +78,7 @@ function showLogin(message=''){
  toggle.addEventListener('click',()=>{if(!busy)react('privacy');});
  form.addEventListener('submit',async event=>{
   event.preventDefault();if(busy||!form.reportValidity())return;busy=true;mask();password.readOnly=true;toggle.disabled=true;submit.disabled=true;form.setAttribute('aria-busy','true');react('loading');submitLabel.textContent='Memeriksa…';status.textContent='';
-  try{await api.login({username:FAMILY_USERNAME,password:password.value});password.value='';clearProfileRoute();react('success');submitLabel.textContent='Selamat datang!';status.textContent='Petualanganmu dimulai!';await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?0:650));location.reload();}
+  try{await api.login({username:FAMILY_USERNAME,password:password.value});password.value='';react('success');clearProfileRoute();submitLabel.textContent='Selamat datang!';status.textContent='Petualanganmu dimulai!';await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?0:650));location.reload();}
   catch(error){busy=false;react('support');password.readOnly=false;toggle.disabled=false;submit.disabled=false;form.removeAttribute('aria-busy');submitLabel.textContent="Let's Go!";status.textContent=error instanceof ApiError&&error.status===401?'Password belum tepat. Yuk, coba lagi.':error instanceof ApiError&&error.status===429?'Terlalu banyak percobaan. Coba lagi nanti.':'Belum bisa masuk. Periksa koneksi dan coba lagi.';if(error instanceof ApiError&&error.status===401)password.setAttribute('aria-invalid','true');password.focus({preventScroll:true});}
  });
 }
@@ -101,9 +101,9 @@ document.addEventListener('click',(event)=>{
 });
 
 async function start(){
- if(!backendEnabled){await import('./app.js?v=0.17.1');return;}
+ if(!backendEnabled){await import('./app.js?v=0.17.1.1');return;}
  if(!getSessionToken()){showLogin();return;}
- try{const account=await api.me();installLogout(account.family);await import('./app.js?v=0.17.1');}
+ try{const account=await api.me();installLogout(account.family);await import('./app.js?v=0.17.1.1');}
  catch(error){clearSessionToken();showLogin(error instanceof ApiError&&error.status===401?'Sesi sudah berakhir. Silakan masuk lagi.':'Tidak dapat memverifikasi sesi keluarga.');}
 }
 
