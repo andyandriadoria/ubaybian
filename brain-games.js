@@ -1,6 +1,6 @@
-import {createArcadeSound} from './brain-games-audio.js?v=0.16.0';
+import {createArcadeSound} from './brain-games-audio.js?v=0.16.1';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {arcadeStatus,arcadeCount,arcadeLabel,keypadValue,validArcadeAnswer,arcadeSeconds,nextStreak,arcadeAchievement,arcadeReceipt} from './brain-games-model.js?v=0.16.0';
+import {arcadeStatus,arcadeCount,arcadeLabel,keypadValue,validArcadeAnswer,arcadeSeconds,nextStreak,arcadeAchievement,arcadeReceipt} from './brain-games-model.js?v=0.16.1';
 import {apiBase,backendEnabled} from './config.js';
 import {findProfile} from './profiles.js';
 
@@ -25,7 +25,7 @@ function button(label,cls,fn){const node=el('button',cls,label);node.type='butto
 function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
 function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
 
-function openMathReactor(profile){
+export function openMathReactor(profile){
   if(activeReactor||document.querySelector('dialog[open]'))return;
 
   let sessionId='';
@@ -212,7 +212,7 @@ function openMathReactor(profile){
       if(isNewBest){audio.stop();audio.play('record');}newBestBadge.hidden=!isNewBest;resultHero.dataset.record=String(isNewBest);bestCard.value.textContent=arcadeLabel(bestScore);xpCardResult.value.textContent=achievement.xp===null?'—':'+'+achievement.xp;dailyCard.value.textContent=dailyXp===null?'—':dailyXp+'/'+dailyCap;bestChip.strong.textContent=arcadeLabel(bestScore);bestText.textContent=arcadeLabel(bestScore);updateXpBar();
       renderAchievement(achievement);resultTitle.tabIndex=-1;resultTitle.focus({preventScroll:true});resultNote.textContent=(remainingDailyXp===0?'Batas XP game hari ini tercapai.':'Hasil tersimpan ke profilmu.')+(savedScore!==snapshot.score?' Skor tercatat mengikuti batas skor sistem.':'');
       resultCaption.textContent=savedScore===snapshot.score?'SCORE · jawaban benar':'SCORE · skor tercatat';animateScore(resultScore,savedScore);if(achievement.xp!==null){xpCardResult.card.dataset.reward=String(achievement.xp>0);animateXp(achievement.xp);}if(dailyXp!==null&&dailyCap>0)dailyFill.style.width=clamp(dailyXp/dailyCap*100,0,100)+'%';
-      window.dispatchEvent(new Event('hashchange'));
+      if(location.hash.endsWith('/arcade'))document.dispatchEvent(new CustomEvent('ubaybian:arcade-refresh',{detail:{profileId:profile.id}}));else window.dispatchEvent(new Event('hashchange'));
     }catch(error){if(stillHere()){resultHero.dataset.save='unknown';resultNote.textContent='Hasil belum dapat dikonfirmasi. Coba konfirmasi ulang sesi ini.';resultNote.classList.add('error');retrySave.hidden=false;}}
     finally{saving=false;if(stillHere()){replay.disabled=!!pending;done.disabled=false;input.disabled=true;submit.disabled=true;}}
   }
@@ -240,7 +240,7 @@ function openMathReactor(profile){
 
   function close(force=false){
     if(closed)return;if((playing||saving||starting||pending)&&!force){if(!confirm(pending?'Hasil misi belum terkonfirmasi. Keluar akan menutup kesempatan konfirmasi ulang di layar ini. Tetap keluar?':'Speed Math masih berjalan. Yakin mau keluar?'))return;}
-    closed=true;playing=false;starting=false;requestController?.abort();audio.dispose();if(countdownTimer!==null)clearTimeout(countdownTimer);if(timerId)clearInterval(timerId);if(flashTimer)clearTimeout(flashTimer);if(pulseTimer)clearTimeout(pulseTimer);if(scoreFrame!==null)cancelAnimationFrame(scoreFrame);if(xpFrame!==null)cancelAnimationFrame(xpFrame);document.removeEventListener('keydown',onKey);window.removeEventListener('hashchange',onRoute);document.removeEventListener('visibilitychange',onVisibility);if(overlay.open)overlay.close();overlay.remove();document.body.style.overflow=previousBodyOverflow;if(activeReactor?.close===close)activeReactor=null;if(location.hash===route&&opener?.isConnected)opener.focus({preventScroll:true});
+    closed=true;playing=false;starting=false;requestController?.abort();audio.dispose();if(countdownTimer!==null)clearTimeout(countdownTimer);if(timerId)clearInterval(timerId);if(flashTimer)clearTimeout(flashTimer);if(pulseTimer)clearTimeout(pulseTimer);if(scoreFrame!==null)cancelAnimationFrame(scoreFrame);if(xpFrame!==null)cancelAnimationFrame(xpFrame);document.removeEventListener('keydown',onKey);window.removeEventListener('hashchange',onRoute);document.removeEventListener('visibilitychange',onVisibility);if(overlay.open)overlay.close();overlay.remove();document.body.style.overflow=previousBodyOverflow;if(activeReactor?.close===close)activeReactor=null;if(location.hash===route&&opener?.isConnected)opener.focus({preventScroll:true});if(location.hash===route&&route.endsWith('/arcade'))document.dispatchEvent(new CustomEvent('ubaybian:arcade-closed',{detail:{profileId:profile.id}}));
   }
 }
 

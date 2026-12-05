@@ -73,3 +73,7 @@ Promotes the tested v0.15.0–v0.15.4 Speed Math Reactor experience to the famil
 ## v0.16.0 — Signature Memory Grid
 
 Violet futuristic chamber, isolated native dialog, scan/recall/feedback/result phases, shared original arcade sound preferences, confirmed score/rewards, same-session retry and responsive tiles. Existing four unique numbers 1–19, 3-second scan, four answer choices, five rounds and shared 50 XP cap preserved. No backend or bank edits. Preview first.
+
+## v0.16.1 — UbayBian Arcade Hub
+
+One Home Arcade entry replaces two game tiles; dedicated per-profile route, two playable games, four non-interactive future game concepts, shared XP and game records from existing status API, locally shared audio settings, in-place refresh after confirmed game results, focus restoration. Memory Grid retains numeric rules and record until v0.16.2. No backend or bank changes. Preview first.

@@ -1,4 +1,4 @@
-import {openSignatureReview} from './review-modal.js?v=0.16.0';
+import {openSignatureReview} from './review-modal.js?v=0.16.1';
 import {apiBase,backendEnabled} from './config.js';
 import {findProfile} from './profiles.js';
 
@@ -89,10 +89,10 @@ function tileByName(name){return [...document.querySelectorAll('.side-tile')].fi
 function subtitle(tile,value){const node=tile?.querySelector('.side-tile-sub');setText(node,value);}
 function enhanceTiles(){
  const profile=profileFromHash();if(!profile)return;let changed=false;
- const actions={Review:()=>openReview(profile),'Brain Games':()=>openSpeedMath(profile),'Memory Grid':()=>openMemoryGrid(profile),'Reward Shop':()=>openRewardShop(profile)};
+ const actions={Review:()=>openReview(profile),'Reward Shop':()=>openRewardShop(profile)};
  for(const [name,action] of Object.entries(actions)){
   const tile=tileByName(name);if(!tile||tile.dataset.extraEnhanced)continue;changed=true;tile.dataset.extraEnhanced='1';tile.classList.remove('coming-soon');tile.classList.add('clickable-tile');tile.setAttribute('role','button');tile.tabIndex=0;tile.addEventListener('click',action);tile.addEventListener('keydown',(event)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();action();}});
-  if(name==='Brain Games')subtitle(tile,'Speed Math 60 detik');if(name==='Memory Grid')subtitle(tile,'Ingat posisi 4 angka');if(name==='Reward Shop')subtitle(tile,'Tukar coins dengan hadiah');
+  if(name==='Reward Shop')subtitle(tile,'Tukar coins dengan hadiah');
  }
  if(changed)scheduleSync();
 }

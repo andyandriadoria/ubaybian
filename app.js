@@ -1,14 +1,15 @@
-import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.16.0';
-import {renderRobotLab} from './robot-lab.js?v=0.16.0';
+import {renderArcadeHub} from './arcade-hub.js?v=0.16.1';
+import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.16.1';
+import {renderRobotLab} from './robot-lab.js?v=0.16.1';
 import {renderSignatureReport} from './signature-report.js?v=0.12.5';
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.4';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.16.1';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.16.0';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.16.0';
+import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.16.1';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.16.1';
 import {createCompanion,updateCompanion} from './learning-companion.js?v=0.11.7';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
-import {createApiClient,ApiError} from './api.js?v=0.16.0';
+import {createApiClient,ApiError} from './api.js?v=0.16.1';
 import {newIdempotencyKey} from './quiz.js?v=0.11.7';
 
 const main=document.querySelector('#main');
@@ -55,7 +56,7 @@ function routeState(){
  const parts=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
  const profile=findProfile(parts[0]);
  if(!profile)return {page:'profiles',profile:null};
- const page=['report','robot'].includes(parts[1])?parts[1]:'home';
+ const page=['report','robot','arcade'].includes(parts[1])?parts[1]:'home';
  return {page,profile};
 }
 function chooseProfile(id){
@@ -131,18 +132,17 @@ function sidebar(profile,dashboard,signature=false){
  }
  aside.append(profileCard,badgeList(profile,dashboard,signature));
  const reviewTile=element('div',{class:'side-tile review-tile'},[text('span','🔁','side-tile-icon'),element('div',{},[text('div','Review','side-tile-text'),text('div',stats.reviewTotal?`${stats.reviewTotal} soal perlu diulang`:'Semua aman untuk sekarang','side-tile-sub')])]);
- const games=element('div',{class:'side-tile coming-soon'},[text('span','🧠','side-tile-icon'),element('div',{},[text('div','Brain Games','side-tile-text'),text('div','Tahap berikutnya','side-tile-sub')])]);
- const memory=element('div',{class:'side-tile coming-soon'},[text('span','🧩','side-tile-icon'),element('div',{},[text('div','Memory Grid','side-tile-text'),text('div','Tahap berikutnya','side-tile-sub')])]);
+ const arcade=element('div',{class:'side-tile clickable-tile arcade-home-tile',role:'button',tabindex:'0','aria-label':'Buka UbayBian Arcade'},[text('span','🎮','side-tile-icon'),element('div',{},[text('div','Arcade','side-tile-text'),text('div','Play & Train · 2 game','side-tile-sub')])]);arcade.addEventListener('click',()=>navTo('arcade'));arcade.addEventListener('keydown',e=>{if(!e.repeat&&['Enter',' '].includes(e.key)){e.preventDefault();navTo('arcade');}});
  const rewards=element('div',{class:'side-tile coming-soon'},[text('span','🎁','side-tile-icon'),element('div',{},[text('div','Reward Shop','side-tile-text'),text('div','Tahap berikutnya','side-tile-sub')])]);
  if(signature){
   const activity = element('section',{class:'signature-activities'},[text('h2','Aktivitas lainnya')]);
-  for(const [tile,icon] of [[reviewTile,'review'],[games,'brain'],[memory,'memory'],[rewards,'gift']]){
+  for(const [tile,icon] of [[reviewTile,'review'],[arcade,'gamepad'],[rewards,'gift']]){
    tile.querySelector('.side-tile-icon').replaceChildren(signatureIcon(icon));
    tile.append(controlIcon('chevron','sig-icon sig-tile-chevron'));
    activity.append(tile);
   }
   aside.append(activity);
- }else aside.append(reviewTile,games,memory,rewards);
+ }else aside.append(reviewTile,arcade,rewards);
  return aside;
 }
 
@@ -595,13 +595,17 @@ async function loadDashboardPage(profile,page,force=false){
 function renderHome(profile){const hash=`#/${profile.id}/home`;if(location.hash===hash)render();else location.hash=hash;}
 
 function render(){
+ main.querySelector('.arcade-hub')?.dispose?.();
  document.body.classList.remove('signature-learning','signature-assessment');activeQuiz=null;const state=routeState();
- if(state.page==='profiles'){showProfiles();return;}
+ if(state.page==='profiles'){++viewToken;showProfiles();return;}
+ if(state.page==='arcade'){++viewToken;setTopbar(state.profile,'arcade');preference(state.profile.id);const hub=renderArcadeHub(state.profile);main.replaceChildren(hub);hub.refreshStatus();document.title=state.profile.name+' · UbayBian Arcade';window.scrollTo(0,0);return;}
  loadDashboardPage(state.profile,state.page);
  document.title=`${state.profile.name} · UbayBian`;
  window.scrollTo({top:0,behavior:'instant'});
 }
 
+document.addEventListener('ubaybian:arcade-refresh',event=>{const hub=main.querySelector('.arcade-hub');if(hub?.dataset.profile!==event.detail?.profileId)return;api?.invalidateDashboard(event.detail.profileId);hub.refreshStatus();});
+document.addEventListener('ubaybian:arcade-closed',event=>{const hub=main.querySelector('.arcade-hub');if(hub?.dataset.profile===event.detail?.profileId)hub.refreshSound();});
 if(switchButton)switchButton.addEventListener('click',()=>{preference(null);location.hash='';});
 if(navHome)navHome.addEventListener('click',()=>navTo('home'));
 if(navReport)navReport.addEventListener('click',()=>navTo('report'));

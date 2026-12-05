@@ -11,6 +11,7 @@ const illustrations={
   "global-citizenship": "<path d=\"M36 8q15 13 3 29-8 9-20 5\" stroke=\"#397e86\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"23\" cy=\"21\" r=\"17\" fill=\"#68b8c3\" stroke=\"#398b96\"/><path d=\"m12 9 7 5-4 7-7 1-1-4m22-13-3 7 4 4 8-1 3 7-4 5-6-2-4 7 2 5-7 1-3-7 3-6-6-5 2-5\" fill=\"#b9dfa3\"/><ellipse cx=\"23\" cy=\"21\" rx=\"9\" ry=\"17\" fill=\"none\" stroke=\"#d7f2e9\"/><path d=\"M6 21h34M9 13h28M9 29h28\" stroke=\"#d7f2e9\" opacity=\".75\"/><path d=\"M23 39v5m-9 1h19\" stroke=\"#397e86\" stroke-width=\"3\" stroke-linecap=\"round\"/>"
 };
 const glyphs={
+ gamepad:'<path d="M7 7h10c3 0 4 2 5 6l1 3c1 4-3 5-5 2l-2-3H8l-2 3c-2 3-6 2-5-2l1-3c1-4 2-6 5-6zM6 10v5m-2-2.5h4m8 0h.01m3-2h.01m0 5h.01"/>',
  book:'<path d="M12 6v15M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2z"/>',
  flag:'<path d="M5 21V4m0 1c5-4 9 4 14 0v11c-5 4-9-4-14 0"/>',
  home:'<path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/>',
