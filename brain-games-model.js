@@ -1,0 +1,9 @@
+/* Presentation only — backend remains authoritative for earned XP and best score. */
+const count=v=>(typeof v==='number'||(typeof v==='string'&&v.trim()!==''))&&Number.isSafeInteger(Number(v))&&Number(v)>=0?Number(v):null;
+export function arcadeStatus(state){
+ const best=count(state?.games?.['speed-math']?.best),xp=count(state?.dailyXp),cap=count(state?.dailyXpCap);
+ const valid=xp!==null&&cap!==null&&cap>0;
+ return {best,xp:valid?xp:null,cap:valid?cap:null,remaining:valid?Math.max(0,cap-xp):null,percent:valid?Math.min(100,Math.round(xp/cap*100)):null};
+}
+export const arcadeCount=count;
+export const arcadeLabel=v=>v===null?'—':String(v);

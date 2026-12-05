@@ -45,3 +45,7 @@ Compact selector, feedback and completion UI; preserve complete long explanation
 ## v0.14.4 — Signature Review Production Release
 
 Promotes the reviewed v0.14.0–v0.14.3 Review experience to family production: subject selector, deliberate answer confirmation, source-based feedback, recovery-first completion and fresh queue revalidation. Retains existing five-question Review limit, backend selection, academic records, grading, XP, coins, achievements and assessment settings. Production wiring verifies release module versions, no demo scripts, existing family API configuration and backend contract compatibility. No backend deployment, database migration or question bank changes. Rollback baseline: b2cf7437d19986a5c31caf873e4ddd52acde2e6f. Real authenticated student session verification remains manual to avoid modifying learning history.
+
+## v0.15.0 — Signature Brain Games
+
+Signature Arcade foundation for the existing Speed Math Reactor: native modal, profile companion, compact mission setup, score/timer HUD, result presentation, verified server metrics, accessible focus and route cleanup. Existing 60-second addition/subtraction gameplay, reward and daily cap rules unchanged. Memory Grid remains separate. Preview first; no backend or bank changes.
