@@ -85,3 +85,7 @@ Featured native Home entry above badges; original controller illustration and cy
 ## v0.16.1.2 — Arcade Home CTA refinement
 
 Informational featured card, native Enter Arcade button as sole navigation target, game names exclusively inside Hub. No gameplay or reward changes.
+
+## v0.16.1.3 — Arcade library declutter
+
+Remove the Daily Arcade XP card from the Hub only. Keep per-game records, inline loading/error retry and live refresh. Game reward displays and shared daily XP cap unchanged.
