@@ -15,7 +15,7 @@ function dashboardKey(baseUrl,profileId){return `${baseUrl}::${String(profileId|
 function clearDashboardCache(){dashboardCache.clear();dashboardInflight.clear();}
 export function invalidateDashboardCache(profileId=''){
  const suffix=`::${String(profileId||'')}`;
- for(const key of [...dashboardCache.keys()])if(!profileId||key.endsWith(suffix))dashboardCache.delete(key);
+ for(const map of [dashboardCache,dashboardInflight])for(const key of [...map.keys()])if(!profileId||key.endsWith(suffix))map.delete(key);
 }
 
 export class ApiError extends Error{
@@ -53,13 +53,18 @@ export function createApiClient(baseUrl,fetchImpl=globalThis.fetch){
   if(token)headers.set('Authorization',`Bearer ${token}`);
   return parseResponse(await fetchImpl(`${baseUrl}${path}`,{...options,headers}));
  };
- const refreshDashboard=(profileId,key)=>{
-  if(dashboardInflight.has(key))return dashboardInflight.get(key);
-  const pending=call(`/v1/dashboard/${encodeURIComponent(profileId)}`,{method:'GET'})
-   .then((data)=>{dashboardCache.set(key,{data,fetchedAt:Date.now()});return data;})
-   .finally(()=>dashboardInflight.delete(key));
-  dashboardInflight.set(key,pending);
-  return pending;
+ const refreshDashboard=(profileId,key,{fresh=false}={})=>{
+  const owner=getSessionToken(),existing=dashboardInflight.get(key);
+  if(!fresh&&existing?.owner===owner)return existing.promise;
+  const ticket={owner,promise:null};
+  ticket.promise=call(`/v1/dashboard/${encodeURIComponent(profileId)}`,{method:'GET',...(fresh?{cache:'no-store'}:{})})
+   .then(data=>{
+    if(dashboardInflight.get(key)===ticket&&getSessionToken()===owner)dashboardCache.set(key,{data,fetchedAt:Date.now(),owner});
+    return data;
+   })
+   .finally(()=>{if(dashboardInflight.get(key)===ticket)dashboardInflight.delete(key);});
+  dashboardInflight.set(key,ticket);
+  return ticket.promise;
  };
  return Object.freeze({
   async login({username,password}){
@@ -71,12 +76,12 @@ export function createApiClient(baseUrl,fetchImpl=globalThis.fetch){
   async logout(){try{return await call('/v1/auth/logout',{method:'POST',body:'{}'});}finally{clearSessionToken();}},
   async dashboard(profileId,{force=false,fresh=false}={}){
    // Review recovery needs a new request, not a pre-answer in-flight dashboard.
-   if(fresh)return call(`/v1/dashboard/${encodeURIComponent(profileId)}`,{method:'GET',cache:'no-store'});
    const key=dashboardKey(baseUrl,profileId);
-   const cached=dashboardCache.get(key);
+   if(fresh){dashboardCache.delete(key);return refreshDashboard(profileId,key,{fresh:true});}
+   const record=dashboardCache.get(key),cached=record?.owner===getSessionToken()?record:null;
    const age=cached?Date.now()-cached.fetchedAt:Infinity;
    if(!force&&cached&&age<DASHBOARD_HARD_TTL_MS){
-    if(age>=DASHBOARD_SOFT_TTL_MS&&!dashboardInflight.has(key))refreshDashboard(profileId,key).catch(()=>{});
+    if(age>=DASHBOARD_SOFT_TTL_MS&&dashboardInflight.get(key)?.owner!==getSessionToken())refreshDashboard(profileId,key).catch(()=>{});
     return cached.data;
    }
    return refreshDashboard(profileId,key);

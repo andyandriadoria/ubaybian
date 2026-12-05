@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('signature report is the single report entrypoint; old sources remain for rollback',()=>{const html=read('index.html');for(const p of ['report.css','report-polish.css','report-final.css','report.js','report-polish.js','report-final.js'])assert.ok(!html.includes('"'+p+'?'),p);assert.match(html,/signature-report\.css\?v=/);assert.match(read('app.js'),/renderSignatureReport\(profile,dashboard\)/);});
+test('shell observers are scoped to root changes, not animated question or report descendants',()=>{assert.match(read('home.js'),/observer.observe\(document.querySelector\('#main'\),\{childList:true\}\)/);assert.match(read('shell.js'),/observer.observe\(main, \{childList:true\}\)/);});

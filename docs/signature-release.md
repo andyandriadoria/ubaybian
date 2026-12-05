@@ -133,3 +133,8 @@ Preview. Defer loading artwork by 140ms without delaying data delivery; clear pr
 ## v0.18.2 — Signature Loading & Transition Production Release
 
 Promote approved v0.18.0–v0.18.1 to the family channel. Profile-aware loading and destination skeletons, 140ms deferred artwork (no minimum wait), stable navigation, reduced motion, route guards, explicit read retry, and family session verification. The 18-second limit bounds UI waiting, not the underlying network request. No preview fixtures, backend deployment, data migration, or question-bank changes. Existing quiz and assessment write flows remain unchanged. Rollback baseline: 140767a0ab6412addcaf321a4873a2a772a7136e. Authenticated production interactions and physical-device checks require family verification.
+
+
+## v0.19.0 — Signature Experience Audit & System Optimization
+
+Preview. Baseline inventory: 61 stylesheets and 25 scripts directly referenced by production index; 866,731 raw bytes. Retire six superseded Report entrypoints (39,372 raw bytes) from index only; preserve source for rollback. Scope shell observers to route-root changes; keep remaining legacy layers pending visual regression. Harden dashboard cache ownership and in-flight invalidation against late responses after fresh reads, progress changes and session switches. No curriculum, scoring, reward, database, backend or authentication contract change. Browser DOM smoke checks do not substitute for physical-device or authenticated production testing.

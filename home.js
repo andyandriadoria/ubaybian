@@ -82,6 +82,6 @@ import {signatureIcon} from './signature-icons.js?v=0.11.4';
     const rewards=document.querySelector('.home-rewards[open]');
     if(rewards&&event.key==='Escape'){rewards.open=false;rewards.querySelector('summary')?.focus();}
   });
-  const observer=new MutationObserver(schedule);observer.observe(document.documentElement,{childList:true,subtree:true});
+  const observer=new MutationObserver(schedule);observer.observe(document.querySelector('#main'),{childList:true});observer.observe(document.querySelector('.topbar'),{childList:true});observer.observe(document.body,{attributes:true,attributeFilter:['data-profile']});
   window.addEventListener('hashchange',schedule);window.addEventListener('load',schedule);schedule();
 })();
