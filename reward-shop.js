@@ -1,6 +1,6 @@
 /* Signature Reward Shop — presentation only; server owns balances and approvals. */
 import {controlIcon} from './signature-ui.js?v=0.11.4';
-import {hasParentAccess} from './parent-access.js?v=0.20.2';
+import {hasParentAccess} from './parent-access.js?v=0.20.3';
 const el=(tag,cls='',copy)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(copy!==undefined)n.textContent=copy;return n;};
 const fmt=n=>new Intl.NumberFormat('id-ID').format(n);
 const amount=v=>((typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&Number.isSafeInteger(Number(v))&&Number(v)>=0)?Number(v):null;

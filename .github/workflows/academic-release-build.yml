@@ -1,0 +1,31 @@
+name: Academic release build
+on:
+  push:
+    branches: ['release/signature-v0.20.3']
+permissions:
+  contents: write
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build pinned public source bundle (no credentials)
+        run: |
+          mkdir -p "$RUNNER_TEMP/academic-build"
+          npx --yes esbuild@0.25.12 backend/src/worker.js --bundle --format=esm --platform=browser --target=es2022 --outfile="$RUNNER_TEMP/academic-build/worker.mjs"
+          node --check "$RUNNER_TEMP/academic-build/worker.mjs"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/academic-build/source-sha.txt"
+          cd "$RUNNER_TEMP/academic-build"
+          sha256sum worker.mjs > SHA256SUMS
+      - name: Publish reproducible bundle on dedicated build branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan build/academic-v0.20.3
+          cp "$RUNNER_TEMP/academic-build/"* .
+          git add worker.mjs source-sha.txt SHA256SUMS
+          git commit -m "Bundle academic release source $GITHUB_SHA"
+          git push origin HEAD:refs/heads/build/academic-v0.20.3

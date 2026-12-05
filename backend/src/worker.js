@@ -1,8 +1,8 @@
 import app from './index.js';
 import { corsHeaders, json, withCors } from './http.js';
-import { ensureProductionLaunchBaseline } from './launch-baseline.js';
+import { LAUNCH_BASELINE_KEY } from './launch-baseline.js';
 
-const VERSION = '0.9.2';
+const VERSION = '0.9.3';
 let baselineSnapshot = null;
 let baselineInflight = null;
 
@@ -12,11 +12,18 @@ function isSetupRequest(request) {
   return request.method === 'POST' && path === '/v1/setup';
 }
 
+// Production release must never re-run the historical destructive launch reset.
+export async function readProductionLaunchBaseline(env) {
+  const row=await env.DB.prepare('SELECT reset_at FROM launch_resets WHERE reset_key = ?').bind(LAUNCH_BASELINE_KEY).first();
+  if(!row) throw new Error('Historical launch marker missing; manual investigation required.');
+  return {alreadyApplied:true,ready:true,resetAt:Number(row.reset_at||0)};
+}
+
 async function productionLaunchBaseline(env) {
   if (baselineSnapshot) return baselineSnapshot;
   if (baselineInflight) return baselineInflight;
 
-  baselineInflight = ensureProductionLaunchBaseline(env)
+  baselineInflight = readProductionLaunchBaseline(env)
     .then((result) => {
       // The launch reset is immutable once applied. Keep it in isolate memory so normal
       // API requests do not query launch_resets repeatedly for the lifetime of this Worker.
