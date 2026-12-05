@@ -1,10 +1,10 @@
 import {apiBase,backendEnabled} from './config.js';
-import {getSessionToken} from './api.js?v=0.16.4';
+import {getSessionToken} from './api.js?v=0.16.5';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {createArcadeSound} from './brain-games-audio.js?v=0.16.4';
-import {openMathReactor} from './brain-games.js?v=0.16.4';
-import {openMatrix} from './memory-matrix.js?v=0.16.4';
-import {ARCADE_GAMES,hubStatus} from './arcade-hub-model.js?v=0.16.4';
+import {createArcadeSound} from './brain-games-audio.js?v=0.16.5';
+import {openMathReactor} from './brain-games.js?v=0.16.5';
+import {openMatrix} from './memory-matrix.js?v=0.16.5';
+import {ARCADE_GAMES,hubStatus} from './arcade-hub-model.js?v=0.16.5';
 const el=(tag,cls='',value)=>{const n=document.createElement(tag);n.className=cls;if(value!==undefined)n.textContent=value;return n;};
 const btn=(label,cls,fn)=>{const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;};
 function cover(game){
@@ -35,7 +35,7 @@ export function renderArcadeHub(profile){
  function refreshSound(){const fresh=createArcadeSound();const p=fresh.preferences;fresh.dispose();audio.set(p);syncSound();}
  syncSound();soundTools.append(volume,volumeLabel,mute);nav.append(back,profileLabel,soundTools);
  const hero=el('header','ah-hero'),copy=el('div','ah-hero-copy');copy.append(el('p','ah-kicker','SIGNATURE GAME LIBRARY'),el('h1','','UbayBian Arcade'),el('p','ah-subtitle','Train your brain. Play your way.'),el('p','ah-tagline','PLAY · THINK · ACHIEVE'));
- const heroArt=el('div','ah-hero-art'),img=el('img');img.src=profile.id==='bian'?'assets/companion-bian-focus.svg':'assets/companion-ubay-focus.svg';img.alt='';const controllerArt=el('img','ah-controller');controllerArt.src='assets/arcade-controller.svg?v=0.16.4';controllerArt.alt='';heroArt.append(controllerArt,img);hero.append(copy,heroArt);
+ const heroArt=el('div','ah-hero-art'),img=el('img');img.src=profile.id==='bian'?'assets/companion-bian-focus.svg':'assets/companion-ubay-focus.svg';img.alt='';const controllerArt=el('img','ah-controller');controllerArt.src='assets/arcade-controller.svg?v=0.16.5';controllerArt.alt='';heroArt.append(controllerArt,img);hero.append(copy,heroArt);
  const gameHead=el('div','ah-section-head'),gameMeta=el('div','ah-game-meta'),note=el('span','ah-note','Memuat rekor…');note.setAttribute('role','status');const retry=btn('Muat ulang rekor','ah-retry',()=>refresh());retry.hidden=true;gameMeta.append(note,retry);gameHead.append(el('h2','','Choose your game'),gameMeta);
  const library=el('div','ah-library'),records=new Map();
  for(const game of ARCADE_GAMES.filter(g=>g.available)){

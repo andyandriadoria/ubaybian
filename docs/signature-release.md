@@ -97,3 +97,11 @@ New spatial pattern game replaces numeric grid in Hub; separate memory-matrix ga
 ## v0.16.3 — Immersive Memory Matrix Experience
 
 Three-second mission preparation and one-second round preparation; dedicated original synth cues with shared sound preferences, profile-specific companion poses, exact-position feedback, session-local best streak, confirmed perfect mission celebration. Existing score, timing of pattern observation, game ID and reward contract unchanged. Preview only.
+
+## v0.16.4 — Signature Arcade Experience Refinement
+
+Library cover polish, audio mixing, confirmed reward feedback, atomic XP cap and persisted receipt; SQLite regression coverage. Preview only.
+
+## v0.16.5 — UbayBian Arcade Production Release
+
+Promote tested v0.16.4 to family channel. Backend v0.8.5 adds independent memory-matrix records and atomic daily XP cap; existing DB and launch marker retained, no migrations or question-bank changes. Deploy backend before frontend. Rollback baselines: frontend 2b856d5c5436817281b970daabcd5e8f60f0492a; Worker version b6808a26-7343-4573-b0df-bf7088657f24. Authenticated live gameplay and physical audio/touch require family verification. Client scores remain subject to server bounds, not server-side replay of moves.
