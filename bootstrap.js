@@ -5,6 +5,10 @@ const main=document.querySelector('#main');
 const switchButton=document.querySelector('#switch-profile');
 const profileNav=document.querySelector('#profile-nav');
 const api=backendEnabled?createApiClient(apiBase):null;
+function clearProfileRoute(){
+ try{localStorage.removeItem('ubaybian:last-profile:v1');}catch{}
+ history.replaceState(null,'',location.pathname+location.search);
+}
 const FAMILY_USERNAME=String(globalThis.UBAYBIAN_FAMILY_USERNAME||'keluarga').trim();
 
 function node(tag,attrs={},children=[]){
@@ -74,7 +78,7 @@ function showLogin(message=''){
  toggle.addEventListener('click',()=>{if(!busy)react('privacy');});
  form.addEventListener('submit',async event=>{
   event.preventDefault();if(busy||!form.reportValidity())return;busy=true;mask();password.readOnly=true;toggle.disabled=true;submit.disabled=true;form.setAttribute('aria-busy','true');react('loading');submitLabel.textContent='Memeriksa…';status.textContent='';
-  try{await api.login({username:FAMILY_USERNAME,password:password.value});password.value='';react('success');submitLabel.textContent='Selamat datang!';status.textContent='Petualanganmu dimulai!';await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?0:650));location.reload();}
+  try{await api.login({username:FAMILY_USERNAME,password:password.value});password.value='';clearProfileRoute();react('success');submitLabel.textContent='Selamat datang!';status.textContent='Petualanganmu dimulai!';await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?0:650));location.reload();}
   catch(error){busy=false;react('support');password.readOnly=false;toggle.disabled=false;submit.disabled=false;form.removeAttribute('aria-busy');submitLabel.textContent="Let's Go!";status.textContent=error instanceof ApiError&&error.status===401?'Password belum tepat. Yuk, coba lagi.':error instanceof ApiError&&error.status===429?'Terlalu banyak percobaan. Coba lagi nanti.':'Belum bisa masuk. Periksa koneksi dan coba lagi.';if(error instanceof ApiError&&error.status===401)password.setAttribute('aria-invalid','true');password.focus({preventScroll:true});}
  });
 }
@@ -84,7 +88,7 @@ function installLogout(family){
  const old=document.querySelector('#logout-family');if(old)old.remove();
  const logout=node('button',{id:'logout-family',class:'quiet family-logout',type:'button',text:'Keluar'});
  logout.title=`Keluar dari ${family?.displayName||'akun keluarga'}`;
- logout.addEventListener('click',async()=>{logout.disabled=true;try{await api.logout();}catch{clearSessionToken();}location.hash='';location.reload();});
+ logout.addEventListener('click',async()=>{logout.disabled=true;try{await api.logout();}catch{clearSessionToken();}clearProfileRoute();location.reload();});
  topbar.append(logout);
 }
 
@@ -97,9 +101,9 @@ document.addEventListener('click',(event)=>{
 });
 
 async function start(){
- if(!backendEnabled){await import('./app.js?v=0.17.0.1');return;}
+ if(!backendEnabled){await import('./app.js?v=0.17.1');return;}
  if(!getSessionToken()){showLogin();return;}
- try{const account=await api.me();installLogout(account.family);await import('./app.js?v=0.17.0.1');}
+ try{const account=await api.me();installLogout(account.family);await import('./app.js?v=0.17.1');}
  catch(error){clearSessionToken();showLogin(error instanceof ApiError&&error.status===401?'Sesi sudah berakhir. Silakan masuk lagi.':'Tidak dapat memverifikasi sesi keluarga.');}
 }
 
