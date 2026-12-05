@@ -72,3 +72,15 @@ body.adventure-home .signature-layout .arcade-feature{position:relative;isolatio
  body.adventure-home .signature-layout:has(.arcade-feature) .signature-activities .side-tile-text{font-size:13px;line-height:1.2}
  body.adventure-home .signature-layout:has(.arcade-feature) .signature-activities .side-tile-sub{font-size:11px;line-height:1.2}
 }
+
+/* Portrait tablet: fill the two-column supporting workspace rather than creating a third row. */
+@media(min-width:701px) and (max-width:950px){
+ body.adventure-home .signature-layout:has(.arcade-feature) .side-menu{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start;gap:10px!important}
+ body.adventure-home .signature-layout:has(.arcade-feature) .signature-activities{grid-column:auto!important;grid-row:auto!important;align-self:start}
+ body.adventure-home .signature-layout:has(.arcade-feature) .side-profile{padding:12px;gap:7px}
+ body.adventure-home .signature-layout:has(.arcade-feature) .side-profile .profile-avatar,body.adventure-home .signature-layout:has(.arcade-feature) .side-profile .profile-avatar img{width:46px;height:46px}
+ body.adventure-home .signature-layout:has(.arcade-feature) .signature-level-progress{padding:8px;gap:5px}
+ body.adventure-home .signature-layout:has(.arcade-feature) .badge-card{padding:10px}
+ body.adventure-home .signature-layout:has(.arcade-feature) .signature-activities{padding:10px 12px 3px}
+ body.adventure-home .signature-layout:has(.arcade-feature) .signature-activities .side-tile{min-height:48px;padding-block:4px!important}
+}
