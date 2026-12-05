@@ -109,3 +109,7 @@ Promote tested v0.16.4 to family channel. Backend v0.8.5 adds independent memory
 ## v0.17.0 — Signature Welcome & Login Experience
 
 Asymmetric warm ivory/navy welcome with original companion assets, local-time greeting, accessible password visibility, pending/error states, duplicate submit guard and existing authentication contract. No backend or academic data changes. Preview login is isolated and simulated; production stays v0.16.5. Profile selection/loading redesign follows in v0.17.1–2.
+
+## v0.17.0.1 — Signature Welcome Final Polish
+
+Refined composition and typography, subtle ambient light, compass icon and signature footer, original robot closed-eye privacy poses, friendly verification/error states and short confirmed-login celebration. No authentication or backend changes. Reduced motion supported. Preview only.
