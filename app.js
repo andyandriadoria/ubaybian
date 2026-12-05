@@ -66,6 +66,7 @@ function chooseProfile(id){
 function navTo(page){const state=routeState();if(state.profile)location.hash=`/${state.profile.id}/${page}`;}
 function setTopbar(profile,page){
  document.body.dataset.profile=profile?.id||'';
+ document.body.classList.toggle('signature-profile',!profile&&page==='profiles');
  if(profileNav)profileNav.hidden=!profile;
  if(switchButton)switchButton.hidden=!profile;
  [[navHome,'home'],[navReport,'report'],[navRobot,'robot']].forEach(([node,id])=>{if(node)node.classList.toggle('active',page===id);});
@@ -77,15 +78,50 @@ function loadingCard(label='Menyiapkan ruang belajar…'){
 
 function showProfiles(){
  setTopbar(null,'profiles');
- main.replaceChildren();
- const intro=element('section',{class:'profile-intro'},[text('p','UBAYBIAN FAMILY','eyebrow'),text('h1','Siapa yang mau belajar?'),text('p','Pilih profil. Progres, XP, coins, badge, dan review tersimpan terpisah untuk masing-masing anak.','intro')]);
- const grid=element('div',{class:'profile-grid'});
- for(const profile of profiles){
-  const card=button('',`profile-card ${profile.color}`,()=>chooseProfile(profile.id));
-  card.append(text('span',profile.icon,'avatar'),text('span',profile.name,'profile-name'),text('span',`Grade ${profile.grade} · ${profile.level}`,'profile-meta'),text('span',`${profile.subjects.length} mata pelajaran`,'profile-count'),element('span',{class:'profile-enter'},[text('span','Masuk'),controlIcon('chevron','sig-icon')]));
-  grid.append(card);
+ document.body.classList.remove('adventure-home','adventure-shell');
+ document.title='Pilih profil · UbayBian';
+ const heading=element('header',{class:'sp-heading'},[
+  text('p','YOUR LEARNING ADVENTURE','sp-kicker'),
+  element('h1',{id:'sp-title',text:'Siapa yang mau belajar?'}),
+  text('p','Pilih ruang belajarmu dan mulai petualangan hari ini.','sp-subtitle')
+ ]);
+ const grid=element('div',{class:'sp-grid'});
+ const statusText=text('span','Pilih profilmu. Progres belajar tetap terpisah.');
+ const status=element('p',{class:'sp-status',role:'status','aria-live':'polite','aria-atomic':'true'},[element('span',{class:'sp-status-mark','aria-hidden':'true'}),statusText]);
+ const scene=element('section',{class:'sp-scene','aria-labelledby':'sp-title'},[heading,grid,status]);
+ let entering=false;
+ const cards=[];
+ for(const [index,profile] of profiles.entries()){
+  const card=element('button',{class:'sp-card',type:'button','data-child':profile.id,'aria-label':'Masuk sebagai '+profile.name+', Grade '+profile.grade});
+  const poses={happy:'assets/companion-'+profile.id+'-happy.svg',celebrate:'assets/companion-'+profile.id+'-celebrate.svg'};
+  const robot=element('img',{class:'sp-robot',src:robotAsset(profile),alt:'',width:240,height:240});
+  const preload=new Image();preload.src=poses.celebrate;
+  const art=element('span',{class:'sp-art','aria-hidden':'true'},[text('span','EXPLORER '+String(index+1).padStart(2,'0'),'sp-index'),text('span','✦','sp-spark'),robot]);
+  const identity=element('span',{class:'sp-identity'},[element('span',{},[text('strong',profile.name,'sp-name'),text('span',profile.level,'sp-level')]),text('span','Grade '+profile.grade,'sp-grade')]);
+  const welcome=profile.id==='ubay'?'Ready for your next challenge?':'Ready for a fun adventure?';
+  const message=text('span',welcome,'sp-message');
+  const enter=text('span','Masuk sebagai '+profile.name);
+  card.append(art,element('span',{class:'sp-copy'},[identity,message,element('span',{class:'sp-enter'},[enter,controlIcon('chevron','sig-icon')])]));
+  const react=(active)=>{if(entering)return;card.dataset.active=String(active);robot.src=active?poses.happy:robotAsset(profile);};
+  card.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')react(true);});
+  card.addEventListener('pointerleave',()=>{if(document.activeElement!==card)react(false);});
+  card.addEventListener('focus',()=>react(true));
+  card.addEventListener('blur',()=>react(false));
+  card.addEventListener('click',()=>{
+   if(entering)return;
+   entering=true;scene.dataset.entering='true';card.dataset.selected='true';
+   cards.forEach(item=>item.setAttribute('aria-disabled','true'));
+   robot.src=poses.celebrate;message.textContent='Great to see you, '+profile.name+'!';
+   enter.textContent='Let’s go!';statusText.textContent='Menyiapkan ruang belajar '+profile.name+'…';
+   const originalHash=location.hash;
+   const go=()=>{if(scene.isConnected&&location.hash===originalHash&&!document.querySelector('#logout-family')?.disabled)chooseProfile(profile.id);};
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)go();else setTimeout(go,420);
+  });
+  cards.push(card);grid.append(card);
  }
- main.append(intro,grid,text('p','Login keluarga tetap aktif; kamu bisa berpindah profil kapan saja.','hint'));
+ main.replaceChildren(scene);
+ window.scrollTo({top:0,behavior:'instant'});
+ main.focus({preventScroll:true});
 }
 
 function badgeList(profile,dashboard,signature=false){
@@ -618,5 +654,5 @@ if(navRobot)navRobot.addEventListener('click',()=>navTo('robot'));
 const brand=document.querySelector('.brand');if(brand)brand.addEventListener('click',(event)=>{event.preventDefault();const state=routeState();if(state.profile)navTo('home');else location.hash='';});
 window.addEventListener('hashchange',()=>{if(guardExamNavigation())return;if(activeQuiz&&document.body.classList.contains('signature-learning')){history.replaceState(null,'',`#/${activeQuiz.profile.id}/home`);requestQuizExit();return;}render();});
 window.addEventListener('beforeunload',event=>{if(examInProgress()||(activeQuiz&&document.body.classList.contains('signature-learning')&&!activeQuiz.lastResult?.sessionComplete)){event.preventDefault();event.returnValue='';}});
-if(!location.hash){const saved=findProfile(preference());if(saved)history.replaceState(null,'',`#/${saved.id}/home`);}
+// An empty route always shows the chooser. Never auto-enter a previous child's profile.
 render();
