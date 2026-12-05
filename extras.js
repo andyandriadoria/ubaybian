@@ -1,6 +1,6 @@
-import {openSignatureRewardShop} from './reward-shop.js?v=0.19.4';
-import {invalidateDashboardCache} from './api.js?v=0.19.4';
-import {openSignatureReview} from './review-modal.js?v=0.19.4';
+import {openSignatureRewardShop} from './reward-shop.js?v=0.19.5';
+import {invalidateDashboardCache} from './api.js?v=0.19.5';
+import {openSignatureReview} from './review-modal.js?v=0.19.5';
 import {apiBase,backendEnabled} from './config.js';
 import {findProfile} from './profiles.js';
 

@@ -175,3 +175,8 @@ Preview. Scope responsive guardrails to Signature routes, prioritize vertical sc
 ## v0.19.4 — Functional Regression & Performance Validation
 
 Preview candidate. Preserve quiz answer payload and idempotency key on uncertain network responses, allow final answer replay after family ownership verification, reject stale session responses and mismatched dashboard profile, deduplicate sidebar reads. Backend fix staged only; coordinated deployment required before production release. No change to grading, reward prices, published bank selection or DB schema.
+
+
+## v0.19.5 — Signature System Production Release
+
+Consolidate the audited v0.19.0–v0.19.4 frontend into the family channel and coordinate backend 0.8.6 (final-answer replay only). No schema migration, reset, scoring, reward, PIN, question-bank or academic-policy changes. Existing launch reset marker stays unchanged. Demo fixtures remain exclusively in the isolated Signature Preview Worker. Rollback: frontend main baseline 9dff68ea81371964fc27d741921b04de4091f60d; backend previous deployed version 712cfa3e-0e44-4a6b-9275-7020de9a889e. Roll back code, never reset or roll back the live D1 database. Verify production health, family channel, anonymous authorization denial, and login screen after deployment. Physical device and authenticated real-family transaction checks remain manual; do not generate academic or reward records in production for QA.
