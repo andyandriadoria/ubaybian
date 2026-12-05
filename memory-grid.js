@@ -1,8 +1,8 @@
 import {apiBase,backendEnabled} from './config.js';
 import {findProfile} from './profiles.js';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {createArcadeSound} from './brain-games-audio.js?v=0.16.3';
-import {MEMORY_ROUNDS,SCAN_MS,memoryRound,memoryStatus,memoryReceipt} from './memory-grid-model.js?v=0.16.3';
+import {createArcadeSound} from './brain-games-audio.js?v=0.16.4';
+import {MEMORY_ROUNDS,SCAN_MS,memoryRound,memoryStatus,memoryReceipt} from './memory-grid-model.js?v=0.16.4';
 const SESSION_KEY='ubaybian:family-session:v1';
 let active=null;
 const token=()=>{try{return localStorage.getItem(SESSION_KEY)||'';}catch{return '';}};
