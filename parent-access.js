@@ -227,8 +227,7 @@ function ensureGate(panel){
   const copy=create('div','parent-access-gate-copy');
   copy.append(create('strong','parent-access-state',''),create('span','parent-access-detail',''));
   gate.append(copy,create('div','parent-access-gate-actions'));
-  const history=panel.querySelector('.ub-request-list');
-  if(history)history.before(gate);else panel.append(gate);
+  panel.append(gate);
   return gate;
 }
 
@@ -282,7 +281,7 @@ function renderGate(panel){
   }else if(pinConfigured===true&&unlocked){
     mode='unlocked';stateText='Parent Access terbuka';detailText=`Terkunci otomatis dalam ${formatRemaining(parent.expiresAt)}.`;
   }else if(pinConfigured===true){
-    mode='locked';stateText='Parent Access terkunci';detailText='Masukkan PIN untuk Setujui atau Tolak reward.';
+    mode='locked';stateText='Parent Access terkunci';detailText='Khusus orang tua · Setujui atau tolak hadiah.';
   }
 
   setText(state,stateText);setText(detail,detailText);renderActions(gate,mode);

@@ -151,3 +151,8 @@ Merge production startup hotfix into Signature Preview; retain v0.19.0 cache and
 ## v0.19.1 — Signature Reward Shop Refresh
 
 Preview only. Replace legacy cosmic decorators with direct light Signature modal, verified available/total/reserved wallet, reward cards, pending/approved/rejected states, preserved Parent Access PIN and backend endpoints, bounded modal focus, duplicate write guard and explicit read recovery. No reward catalog, coin accounting, backend or bank changes. Demo fixture uses synthetic values only and rejects writes.
+
+
+## v0.19.1.1 — Signature Reward Shop Final Polish
+
+Preview. Fixed wallet outside scrolling content, compact responsive layout, original SVG snack/book/toy illustrations, exact coin shortfall, separate active requests and collapsible completed history, compact Parent Access. Retain server catalog text, prices, balance accounting, PIN contract, and duplicate submission guard. No backend or production data changes. Long active lists and short viewports may still scroll.

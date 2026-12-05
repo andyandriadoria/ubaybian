@@ -1,7 +1,7 @@
 import {controlIcon} from './signature-ui.js?v=0.11.4';
 // Practice + Assessment consistency layer
 import { apiBase, backendEnabled } from './config.js';
-import { createApiClient } from './api.js?v=0.19.1';
+import { createApiClient } from './api.js?v=0.19.1.1';
 import { findProfile } from './profiles.js';
 
 const main = document.querySelector('#main');
