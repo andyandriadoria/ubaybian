@@ -1,4 +1,6 @@
-import {openSignatureReview} from './review-modal.js?v=0.18.3';
+import {openSignatureRewardShop} from './reward-shop.js?v=0.19.1.2';
+import {invalidateDashboardCache} from './api.js?v=0.19.1.2';
+import {openSignatureReview} from './review-modal.js?v=0.19.1.2';
 import {apiBase,backendEnabled} from './config.js';
 import {findProfile} from './profiles.js';
 
@@ -73,16 +75,9 @@ async function openMemoryGrid(profile){
  async function finish(){phase='done';next.disabled=true;start.disabled=false;question.textContent='Game selesai! 👏';try{const data=await call(`/v1/games/${profile.id}/finish`,{method:'POST',body:JSON.stringify({sessionId,score:scoreValue})});best.textContent=`Best: ${data.games?.['memory-grid']?.best||scoreValue}`;feedback.textContent=`Skor ${scoreValue}/5 · +${data.xpEarned} XP · Game XP hari ini ${data.dailyXp}/${data.dailyXpCap}`;feedback.className='ub-modal-status success';cache.delete(profile.id);syncSidebar();refreshApp();}catch(error){feedback.textContent=error.message;feedback.className='ub-modal-status error';}}
 }
 
-async function openRewardShop(profile){
- const {box}=modal('Reward Shop','🎁');const loading=status('Memuat saldo dan reward…');box.append(loading);
- async function render(shop){
-  box.querySelectorAll('.ub-shop-content').forEach((node)=>node.remove());loading.remove();const content=el('div','ub-shop-content');const wallet=el('div','ub-wallet');wallet.append(el('div','ub-wallet-main',`🪙 ${number(shop.balance)} coins`),el('div','ub-wallet-sub',shop.reserved?`${number(shop.reserved)} coins sedang menunggu persetujuan`:`${number(shop.available)} coins tersedia`));content.append(wallet);
-  const list=el('div','ub-reward-list');for(const reward of shop.rewards||[]){const card=el('article','ub-reward-card');const copy=el('div','ub-reward-copy');copy.append(el('strong','',reward.name),el('p','',reward.desc),el('span','ub-reward-cost',`${number(reward.cost)} coins`));const request=button(shop.available>=reward.cost?'Minta Tukar':'Coins belum cukup','ub-primary',async()=>{request.disabled=true;try{const result=await call(`/v1/rewards/${profile.id}/requests`,{method:'POST',body:JSON.stringify({rewardId:reward.id})});await render(result.shop);cache.delete(profile.id);syncSidebar();}catch(error){alert(error.message);request.disabled=false;}});request.disabled=shop.available<reward.cost;card.append(el('span','ub-reward-icon','🎁'),copy,request);list.append(card);}content.append(el('h3','ub-section-title','Pilihan hadiah'),list);
-  const history=el('div','ub-request-list');const requests=shop.requests||[];if(!requests.length)history.append(status('Belum ada permintaan penukaran.'));
-  for(const item of requests){const row=el('div','ub-request-row');const info=el('div','');info.append(el('strong','',item.rewardName),el('span','',`${number(item.cost)} coins · ${item.status==='pending'?'menunggu':item.status==='approved'?'disetujui':'ditolak'}`));row.append(info);if(item.status==='pending'){const controls=el('div','ub-parent-actions');controls.append(button('Setujui','ub-approve',()=>resolve(item.id,'approved')),button('Tolak','ub-reject',()=>resolve(item.id,'rejected')));row.append(controls);}history.append(row);}content.append(el('h3','ub-section-title','Persetujuan orang tua'),el('p','ub-modal-copy','Permintaan anak tidak langsung memotong coins. Setujui di sini setelah orang tua siap memberikan hadiahnya.'),history);box.append(content);
-  async function resolve(id,decision){try{const result=await call(`/v1/rewards/${profile.id}/requests/${id}/resolve`,{method:'POST',body:JSON.stringify({decision})});await render(result.shop);cache.delete(profile.id);syncSidebar();refreshApp();}catch(error){alert(error.message);}}
- }
- try{await render(await call(`/v1/rewards/${profile.id}`));}catch(error){loading.textContent=error.message;loading.classList.add('error');}
+function openRewardShop(profile){
+ if(activeModal)activeModal.close(true);
+ openSignatureRewardShop(profile,{call,onChange:approval=>{cache.delete(profile.id);invalidateDashboardCache(profile.id);syncSidebar();if(approval)refreshApp();}});
 }
 
 function tileByName(name){return [...document.querySelectorAll('.side-tile')].find((tile)=>tile.querySelector('.side-tile-text')?.textContent.trim()===name);}

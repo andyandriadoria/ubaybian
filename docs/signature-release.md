@@ -138,3 +138,8 @@ Promote approved v0.18.0–v0.18.1 to the family channel. Profile-aware loading 
 ## v0.18.3 — Signature Startup Hotfix
 
 Prevent the legacy blue shell flashing during cold start, reload, login/logout reload, or delayed module initialization. Static first-paint Signature screen precedes all stylesheet/module references; independent startup guard hands off on first rendered content and provides a reload link if startup stalls. No backend, authentication, question-bank or progress changes. Production-only hotfix, with matching fix in next preview release. Physical iPad browser verification still required.
+
+
+## v0.19.1.2 — Signature Reward Shop Production Release
+
+Promote the approved Reward Shop refresh and final polish only, on top of v0.18.3 startup hotfix. Keep unrelated v0.19.0 cache and Report/observer audit changes in preview pending separate review. Fixed wallet, original SVG illustrations, exact coin shortfall, active requests, collapsed history and compact Parent Access. Preserve backend catalog, prices, PIN contract, balance accounting and existing authentication. No preview fixtures, database changes or backend deployment. Rollback baseline: 3eda6c947e990bdc0463c32cc724d6f145021328. Real transactions and physical iPad checks remain family verification tasks.

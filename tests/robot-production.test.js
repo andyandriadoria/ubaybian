@@ -16,7 +16,8 @@ test('family release contains all six original robot illustrations and productio
  assert.doesNotMatch(html,/preview-api|preview-robot-qa|preview-learning|preview-assessment|preview-notice|preview-celebrate|demo evolusi/i);
  assert.doesNotMatch(config,/preview-api|preview-only/);
  assert.match(html,/src="public-config\.js\?/);
- for(const name of ['brain-games.js','memory-grid.js','reward-shop.js','parent-access.js','learning-audit.js','review-modal.css'])assert.ok(html.includes(name),name);
+ for(const name of ['brain-games.js','memory-grid.js','parent-access.js','learning-audit.js','review-modal.css'])assert.ok(html.includes(name),name);
+ assert.match(read('extras.js'),/import \{openSignatureRewardShop\} from '\.\/reward-shop\.js\?v=/);
  assert.doesNotMatch(html,/<script[^>]+src="robot-lab(?:-polish|-evolution|-micro|-state|-terminal)?\.js/);
 });
 test('release references use one current module version and retain family channel',()=>{
