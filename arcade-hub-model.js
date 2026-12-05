@@ -1,7 +1,7 @@
 const count=v=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0?v:null;
 export const ARCADE_GAMES=Object.freeze([
  {id:'speed-math',name:'Speed Math Reactor',skill:'SPEED & ACCURACY',description:'Taklukkan hitung cepat dalam 60 detik.',accent:'cyan',icon:'flame',max:60,available:true},
- {id:'memory-grid',name:'Memory Grid',skill:'FOCUS & MEMORY',description:'Ingat posisi angka dalam lima ronde.',accent:'violet',icon:'memory',max:5,available:true},
+ {id:'memory-matrix',name:'Memory Matrix',skill:'FOCUS & MEMORY',description:'Ingat pola cahaya dan nyalakan kembali.',accent:'violet',icon:'memory',max:5,available:true},
  {id:'sequence-reactor',name:'Sequence Reactor',skill:'Urutan & suara',accent:'amber',icon:'flame',available:false},
  {id:'robot-memory-match',name:'Robot Memory Match',skill:'Pengenalan objek',accent:'emerald',icon:'memory',available:false},
  {id:'memory-pathfinder',name:'Memory Pathfinder',skill:'Logika spasial',accent:'blue',icon:'flag',available:false},

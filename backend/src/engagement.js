@@ -6,6 +6,7 @@ const GAME_DAILY_XP_CAP = 50;
 const GAME_RULES = Object.freeze({
   'speed-math': Object.freeze({ maxScore: 60, xpFromScore: (score) => score }),
   'memory-grid': Object.freeze({ maxScore: 5, xpFromScore: (score) => score }),
+  'memory-matrix': Object.freeze({ maxScore: 5, xpFromScore: (score) => score }),
 });
 
 export function gameRewardForScore(gameId, scoreValue) {
@@ -111,6 +112,7 @@ export async function gameStatus(env, familyId, profile) {
   const games = {
     'speed-math': { best: 0, plays: 0, totalScore: 0 },
     'memory-grid': { best: 0, plays: 0, totalScore: 0 },
+    'memory-matrix': { best: 0, plays: 0, totalScore: 0 },
   };
   for (const row of rows.results || []) {
     if (!(row.game_id in GAME_RULES)) continue;

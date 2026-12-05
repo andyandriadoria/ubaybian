@@ -89,3 +89,7 @@ Informational featured card, native Enter Arcade button as sole navigation targe
 ## v0.16.1.3 — Arcade library declutter
 
 Remove the Daily Arcade XP card from the Hub only. Keep per-game records, inline loading/error retry and live refresh. Game reward displays and shared daily XP cap unchanged.
+
+## v0.16.2 — Memory Matrix Gameplay Transformation
+
+New spatial pattern game replaces numeric grid in Hub; separate memory-matrix game ID, legacy records preserved. Five rounds, one point/XP per exact pattern, shared 50 XP cap. Bian 3–4 square grid, 3–5 lights, 4.5–5s observe; Ubay 4–5 square grid, 4–7 lights, 3–4s observe. Preview simulation only. Backend support committed but not deployed; production release requires coordinated backend deployment. No DB schema changes.

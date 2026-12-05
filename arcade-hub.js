@@ -3,7 +3,7 @@ import {getSessionToken} from './api.js?v=0.16.1.3';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
 import {createArcadeSound} from './brain-games-audio.js?v=0.16.1.3';
 import {openMathReactor} from './brain-games.js?v=0.16.1.3';
-import {openMemory} from './memory-grid.js?v=0.16.1.3';
+import {openMatrix} from './memory-matrix.js?v=0.16.1.3';
 import {ARCADE_GAMES,hubStatus} from './arcade-hub-model.js?v=0.16.1.3';
 const el=(tag,cls='',value)=>{const n=document.createElement(tag);n.className=cls;if(value!==undefined)n.textContent=value;return n;};
 const btn=(label,cls,fn)=>{const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;};
@@ -42,13 +42,13 @@ export function renderArcadeHub(profile){
   const card=el('article','ah-game');card.dataset.accent=game.accent;card.dataset.game=game.id;
   const detail=el('div','ah-game-detail');detail.append(el('p','ah-kicker',game.skill),el('h3','',game.name),el('p','ah-description',game.description));
   const best=el('span','ah-record','Rekor · —');records.set(game.id,best);
-  const play=btn('','ah-play',()=>{if(!here()||document.querySelector('dialog[open]'))return;audio.stop();play.focus({preventScroll:true});if(game.id==='speed-math')openMathReactor(profile);else if(game.id==='memory-grid')openMemory(profile,play);});play.setAttribute('aria-label','Main '+game.name);play.setAttribute('aria-haspopup','dialog');setActionContent(play,'PLAY','play');
+  const play=btn('','ah-play',()=>{if(!here()||document.querySelector('dialog[open]'))return;audio.stop();play.focus({preventScroll:true});if(game.id==='speed-math')openMathReactor(profile);else if(game.id==='memory-matrix')openMatrix(profile,play);});play.setAttribute('aria-label','Main '+game.name);play.setAttribute('aria-haspopup','dialog');setActionContent(play,'PLAY','play');
   const bottom=el('div','ah-game-bottom');bottom.append(best,play);detail.append(bottom);card.append(cover(game),detail);library.append(card);
  }
  const futureHead=el('div','ah-section-head');futureHead.append(el('h2','','Next adventures'),el('span','','Coming soon'));
  const future=el('div','ah-future');for(const game of ARCADE_GAMES.filter(g=>!g.available)){const item=el('article','ah-future-card');item.dataset.accent=game.accent;const icon=el('span','ah-future-icon');icon.append(controlIcon(game.icon));const text=el('div');text.append(el('h3','',game.name),el('p','',game.skill));item.append(icon,text);future.append(item);}
  root.append(nav,hero,gameHead,library,futureHead,future);
- function showStatus(m){for(const [id,n] of records){const value=m.records[id];n.textContent='Rekor · '+(value===null?'—':value+(id==='memory-grid'?'/5':''));}}
+ function showStatus(m){for(const [id,n] of records){const value=m.records[id];n.textContent='Rekor · '+(value===null?'—':value+(id==='memory-matrix'?'/5':''));}}
  async function refresh(){if(!here())return;const seq=++serial;controller?.abort();const c=new AbortController();controller=c;note.textContent='Memuat rekor…';retry.hidden=true;showStatus(hubStatus(null));const timer=setTimeout(()=>c.abort(),12000);
   try{if(!backendEnabled)throw Error('Backend belum aktif');const headers=new Headers({Accept:'application/json'});if(owner)headers.set('Authorization','Bearer '+owner);const response=await fetch(apiBase+'/v1/games/'+encodeURIComponent(profile.id)+'/status',{headers,cache:'no-store',signal:c.signal});if(!response.ok)throw Error('Status tidak tersedia');const data=await response.json();if(!here()||seq!==serial)return;const m=hubStatus(data);showStatus(m);const confirmed=Object.values(m.records).every(v=>v!==null);note.textContent=confirmed?ARCADE_GAMES.filter(g=>g.available).length+' game tersedia':'Rekor belum terkonfirmasi';retry.hidden=confirmed;
   }catch{if(here()&&seq===serial){note.textContent='Rekor belum dapat dimuat.';retry.hidden=false;}}finally{clearTimeout(timer);if(controller===c)controller=null;}
