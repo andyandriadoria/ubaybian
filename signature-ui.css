@@ -2,6 +2,9 @@
 :root{
  --ub-navy:#112e47;--ub-blue:#185ba0;--ub-blue-dark:#124e90;--ub-cloud:#f3f5f8;--ub-paper:#fff;
  --ub-ink:#18304a;--ub-muted:#475d71;--ub-line:#dbe3eb;--ub-focus:#a97619;--ub-gold:#f6ca65;
+ /* Shared warm Signature palette; cool learning surfaces remain distinct. */
+ --ub-warm-paper:#f7f5ef;--ub-warm-ink:#18364c;--ub-warm-muted:#526979;--ub-warm-line:#dce4e8;
+ --ub-wallet-navy:#17364c;--ub-profile-violet:#614a84;--ub-warm-focus:#b98a35;
  --ub-success:#357e68;--ub-error:#b94b56;--ub-violet:#7354a8;
  --ub-space-1:4px;--ub-space-2:8px;--ub-space-3:12px;--ub-space-4:16px;--ub-space-6:24px;--ub-space-8:32px;--ub-space-12:48px;
  --ub-radius-control:9px;--ub-radius-card:14px;--ub-radius-dialog:20px;

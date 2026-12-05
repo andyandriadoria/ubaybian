@@ -23,3 +23,20 @@ test('quiz calls send bearer session and idempotency key',async()=>{
 });
 
 test('fresh dashboard bypasses a pending pre-answer dashboard',async()=>{let calls=0,resolveOld;const api=createApiClient('https://review-fresh.example.com',async()=>{const i=++calls;if(i===1)await new Promise(r=>resolveOld=r);return {ok:true,status:200,json:async()=>({stats:{reviewTotal:i===1?8:3}})};});const old=api.dashboard('bian');const fresh=await api.dashboard('bian',{fresh:true});assert.equal(fresh.stats.reviewTotal,3);assert.equal(calls,2);resolveOld();await old;});
+
+test('late dashboard response cannot overwrite newer fresh data',async()=>{
+ let calls=0,release;const api=createApiClient('https://fresh-race.example.com',async()=>{const n=++calls;if(n===1)await new Promise(r=>release=r);return {ok:true,status:200,json:async()=>({value:n})};});
+ const old=api.dashboard('ubay');assert.equal((await api.dashboard('ubay',{fresh:true})).value,2);release();await old;assert.equal((await api.dashboard('ubay')).value,2);assert.equal(calls,2);
+});
+test('invalidation detaches pending reads and leaves the other profile cached',async()=>{
+ let calls=0,release;const api=createApiClient('https://invalidate-race.example.com',async(url)=>{const n=++calls;if(n===2)await new Promise(r=>release=r);return {ok:true,status:200,json:async()=>({value:n})};});
+ await api.dashboard('bian');const old=api.dashboard('ubay');api.invalidateDashboard('ubay');assert.equal((await api.dashboard('ubay')).value,3);release();await old;assert.equal((await api.dashboard('ubay')).value,3);assert.equal((await api.dashboard('bian')).value,1);assert.equal(calls,3);
+});
+test('session change rejects old cache ownership and pending response writes',async()=>{
+ setSessionToken('old-test-owner');let calls=0,release;const api=createApiClient('https://session-race.example.com',async()=>{const n=++calls;if(n===1)await new Promise(r=>release=r);return {ok:true,status:200,json:async()=>({value:n})};});
+ try{const old=api.dashboard('ubay');setSessionToken('new-test-owner');assert.equal((await api.dashboard('ubay')).value,2);release();await assert.rejects(old,{code:'SESSION_CHANGED'});assert.equal((await api.dashboard('ubay')).value,2);assert.equal(calls,2);}finally{clearSessionToken();}
+});
+test('concurrent same-profile reads reuse one request',async()=>{
+ let calls=0,release;const api=createApiClient('https://dedup.example.com',async()=>{calls++;await new Promise(r=>release=r);return {ok:true,status:200,json:async()=>({ok:true})};});
+ const a=api.dashboard('ubay'),b=api.dashboard('ubay');assert.equal(calls,1);release();await Promise.all([a,b]);assert.equal(calls,1);
+});

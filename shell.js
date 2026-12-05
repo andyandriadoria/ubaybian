@@ -39,7 +39,7 @@
   }
 
   const observer = new MutationObserver(schedule);
-  observer.observe(main, {childList:true, subtree:true, characterData:true});
+  observer.observe(main, {childList:true});
   window.addEventListener('hashchange', schedule);
   window.addEventListener('load', schedule);
   schedule();

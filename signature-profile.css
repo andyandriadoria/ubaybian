@@ -1,7 +1,7 @@
 /* Signature Profile Selection · v0.17.2. Isolated authenticated chooser. */
 body.signature-profile[data-profile=""]:not(.login-gateway){
  margin:0;padding:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:stretch;
- background:radial-gradient(ellipse at 9% 35%,#e0ebf35c,transparent 44%),radial-gradient(ellipse at 90% 78%,#eadcba55,transparent 45%),#f7f5ef;color:#18364c;overflow-x:hidden;
+ background:radial-gradient(ellipse at 9% 35%,#e0ebf35c,transparent 44%),radial-gradient(ellipse at 90% 78%,#eadcba55,transparent 45%),var(--ub-warm-paper,#f7f5ef);color:var(--ub-warm-ink,#18364c);overflow-x:hidden;
  font-family:"Segoe UI",system-ui,-apple-system,sans-serif
 }
 body.signature-profile[data-profile=""]::before,body.signature-profile[data-profile=""]::after{display:none}
@@ -11,13 +11,13 @@ body.signature-profile[data-profile=""] .shell{
 }
 body.signature-profile[data-profile=""] .topbar{
  display:flex;align-items:center;flex-wrap:nowrap;min-height:76px;margin:0;padding:12px 0;gap:12px;background:transparent;
- border:0;border-radius:0;box-shadow:none;backdrop-filter:none;color:#18364c
+ border:0;border-radius:0;box-shadow:none;backdrop-filter:none;color:var(--ub-warm-ink,#18364c)
 }
 body.signature-profile[data-profile=""] .brand{gap:0;text-shadow:none}
 body.signature-profile[data-profile=""] .brand>.brand-icon,body.signature-profile[data-profile=""] .brand>.brand-wordmark{display:none!important}
 body.signature-profile[data-profile=""] .signature-brand{display:flex!important;align-items:center;gap:10px}
 body.signature-profile[data-profile=""] .signature-brand img{width:43px;height:43px}
-body.signature-profile[data-profile=""] .signature-wordmark{color:#18364c}
+body.signature-profile[data-profile=""] .signature-wordmark{color:var(--ub-warm-ink,#18364c)}
 body.signature-profile[data-profile=""] .version{margin-left:auto;color:#566c7b;background:#eeeae1;border:1px solid #e0dbd0;font-size:11px;padding:6px 10px}
 body.signature-profile[data-profile=""] .family-logout{min-height:40px;color:#344f61;background:transparent;border:1px solid #d4dce0;border-radius:12px;padding:8px 15px;box-shadow:none;font-size:13px}
 body.signature-profile[data-profile=""] .family-logout:hover{background:#eae7df}
@@ -35,13 +35,13 @@ body.signature-profile[data-profile=""] .shell>footer{
 .sp-scene *{box-sizing:border-box}
 .sp-heading{text-align:center;display:grid;justify-items:center;gap:8px}
 .sp-kicker{margin:0;color:#587183;font-size:11px;letter-spacing:.16em;font-weight:800;text-transform:uppercase}
-.sp-heading h1{font-size:clamp(30px,3.5vw,45px);line-height:1.14;letter-spacing:-.035em;color:#17364c;margin:0;font-weight:740}
+.sp-heading h1{font-size:clamp(30px,3.5vw,45px);line-height:1.14;letter-spacing:-.035em;color:var(--ub-wallet-navy,#17364c);margin:0;font-weight:740}
 .sp-subtitle{font-size:15px;line-height:1.5;color:#536b7c;margin:0}
 .sp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .sp-card{
  --accent:#256c96;--accent-ink:#164b6a;--panel:#e7f3f9;--glow:#528cae;--deep:#15354c;
  position:relative;isolation:isolate;min-width:0;display:flex;flex-direction:column;gap:0;padding:0;text-align:left;
- color:#18364c;background:#fff;border:1px solid #dce3e3;border-radius:25px;overflow:hidden;cursor:pointer;
+ color:var(--ub-warm-ink,#18364c);background:#fff;border:1px solid #dce3e3;border-radius:25px;overflow:hidden;cursor:pointer;
  box-shadow:0 8px 24px #18364c0b,0 2px 4px #18364c06;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,opacity .22s ease;
  font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation
 }
@@ -67,7 +67,7 @@ body.signature-profile[data-profile=""] .shell>footer{
 .sp-copy{display:grid;gap:12px;width:100%;flex:1;padding:23px 24px 25px;transition:background .2s ease}
 .sp-card[data-active="true"] .sp-copy,.sp-card[data-selected="true"] .sp-copy{background:var(--panel)}
 .sp-identity{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.sp-name{display:block;font-size:clamp(29px,3vw,36px);font-weight:740;letter-spacing:-.03em;line-height:1;color:#18364c}
+.sp-name{display:block;font-size:clamp(29px,3vw,36px);font-weight:740;letter-spacing:-.03em;line-height:1;color:var(--ub-warm-ink,#18364c)}
 .sp-level{display:block;margin-top:5px;font-size:13px;font-weight:600;color:#526a7a}
 .sp-grade{flex:none;background:var(--panel);color:var(--accent-ink);font-size:12px;font-weight:700;border-radius:9px;padding:7px 10px}
 .sp-message{min-height:22px;line-height:1.45;color:#536b7c;font-size:14px}

@@ -1,11 +1,12 @@
 {
   "name":"ubaybian",
-  "version":"0.19.1-2",
+  "version":"0.19.5",
   "private":true,
   "type":"module",
   "scripts":{
     "test":"node --test tests/*.test.js",
     "check":"node scripts/check-frontend.mjs",
-    "audit:legacy":"node scripts/audit-legacy.mjs"
+    "audit:legacy":"node scripts/audit-legacy.mjs",
+    "audit:experience":"node scripts/audit-experience.mjs"
   }
 }

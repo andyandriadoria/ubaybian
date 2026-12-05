@@ -1,0 +1,68 @@
+/* Signature v0.19.5 · responsive and accessibility guardrails.
+   Keep visible overflow on constrained viewports rather than clipping content. */
+:root{--ub-target-min:44px;--ub-safe-x:12px;--ub-focus-ring:#865b12}
+.skip:focus{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));z-index:2147483001;color:#18364c;background:white;border:2px solid var(--ub-focus-ring);border-radius:8px;padding:12px}
+body:is(.adventure-home,.signature-profile,.signature-welcome,.signature-loading) .topbar{min-width:0}
+body:is(.adventure-home,.signature-profile,.signature-welcome,.signature-loading) .topbar :is(.brand,.signature-brand,.signature-wordmark){min-width:0}
+body.adventure-home .home-profile-menu summary,body.adventure-home .badge-card .badge-view-all,body.adventure-home .home-profile-options button,body.signature-profile .family-logout,body.signature-welcome .welcome-eye,.arcade-hub button,.signature-arcade .arcade-sound-toggle,.signature-memory .memory-tool{min-height:var(--ub-target-min);min-width:var(--ub-target-min)}
+body.signature-welcome .welcome-input{min-height:50px}
+body.signature-welcome .welcome-eye{flex:none}
+body.adventure-home .signature-layout :is(.main-col,.side-menu,fieldset,.home-choice,.home-choice-name){min-width:0}
+body.adventure-home .home-choice-name,body.adventure-home .home-choice-description,.srw-card-copy h4,.srw-request-copy strong,.srw-request-status,.rl-card-title{overflow-wrap:anywhere}
+body.adventure-home .home-choice-name{line-height:1.35}
+body.adventure-home .home-profile-options{max-width:calc(100vw - 24px)}
+body.adventure-home .home-profile-options button{white-space:normal}
+body.adventure-home .home-rewards summary{white-space:normal}
+body.adventure-home .home-release-footer{color:#526979}
+.srw-dialog{min-width:0;max-height:calc(100vh - 28px);max-height:calc(100dvh - max(28px,env(safe-area-inset-top) + env(safe-area-inset-bottom)))}
+.srw-overlay{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.srw-wallet-total,.srw-wallet-row,.srw-card-top,.srw-request{min-width:0}
+.srw-wallet-total strong{overflow-wrap:anywhere}
+.srw-request-status{max-width:100%;white-space:normal}
+.signature-parent-dialog{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-sizing:border-box}
+.signature-parent-dialog .parent-pin-dialog{box-sizing:border-box;width:min(100%,420px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+.signature-parent-dialog .parent-pin-form input{width:100%;min-width:0;font-size:16px!important}
+.signature-parent-dialog .parent-pin-dialog-actions{flex-wrap:wrap}
+.signature-parent-dialog .parent-pin-dialog-actions button{flex:1 1 110px}
+dialog:is(.signature-review,.rl-dialog,.learn-exit-dialog,.sa-dialog,.signature-arcade,.signature-memory){max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+:where(.sp-scene,.welcome-scene,.signature-report,.signature-robot,.signature-learning-screen,.srw-dialog,.signature-parent-dialog,.arcade-hub) :is(button,a[href],summary,input,textarea,select):focus-visible{outline:3px solid var(--ub-focus-ring);outline-offset:2px}
+:where(.signature-arcade,.signature-memory) :is(button,input):focus-visible{outline:3px solid #d3c8ff;outline-offset:2px}
+:where(.sp-scene,.welcome-scene,.signature-report,.signature-robot,.signature-learning-screen,.srw-dialog,.signature-parent-dialog,.arcade-hub) :is(button,summary){touch-action:manipulation}
+:where(.srw-body,.signature-parent-dialog .parent-pin-dialog,dialog) :is(button,input,summary):focus-visible{scroll-margin:12px}
+@media(max-width:950px){
+ body.adventure-home .signature-layout{grid-template-columns:minmax(0,1fr)}
+ body.adventure-home .topbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"brand account" "nav nav"!important;gap:6px 12px;align-items:center;padding:8px max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left))!important}
+ body.adventure-home .topbar .brand{grid-area:brand;justify-self:start}
+ body.adventure-home .topbar .home-profile-menu{grid-area:account;justify-self:end;min-width:0}
+ body.adventure-home .topbar .top-nav{grid-area:nav;position:static!important;transform:none!important;width:100%;justify-content:center;flex-wrap:wrap;gap:4px}
+ body.adventure-home .topbar .top-nav button{flex:1 1 auto;min-width:0;padding:8px 10px;white-space:normal}
+ body.adventure-home .topbar .version{display:none}
+ body.adventure-home .home-profile-menu summary{padding-inline:5px}
+}
+@media(max-width:480px){
+ body.adventure-home .signature-brand img{width:36px;height:36px}
+ body.adventure-home .signature-wordmark{font-size:23px}
+ body.adventure-home .top-nav button{font-size:13px!important}
+ body.adventure-home .home-subjects:has(.home-choice:nth-child(8)),body.adventure-home .home-subjects{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.adventure-home .home-action-buttons>button{flex:1 1 140px;min-width:0}
+ body.adventure-home .home-welcome h1{overflow-wrap:anywhere}
+ body.signature-welcome .version{display:none}
+ .srw-wallet-slot{padding:9px 12px 0}
+ .srw-wallet-summary{gap:4px}
+ .srw-card-top{align-items:flex-start}
+ .srw-request-copy{min-width:min(140px,100%)}
+ .srw-request-status{font-size:12px}
+}
+@media(max-height:550px){
+ .srw-dialog{overflow:auto}
+ .srw-wallet-slot{max-height:none;overflow:visible}
+ .srw-body{overflow:visible}
+ .srw-header,.srw-wallet-slot{flex:none}
+}
+@media(pointer:coarse){.signature-arcade .arcade-sound-toggle,.signature-memory .memory-tool{min-width:44px;height:44px}.sa-number,.sa-review-number{min-height:44px}.signature-report .sr-tab{min-height:44px}}
+@media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto!important}.signature-brand,.home-profile-menu summary svg,.srw-history-summary>svg{transition:none!important}}
+@media(forced-colors:active){:where(.sp-scene,.welcome-scene,.signature-report,.signature-robot,.signature-learning-screen,.srw-dialog,.signature-parent-dialog,.arcade-hub) :is(button,summary,input):focus-visible{outline:3px solid Highlight!important}.top-nav button[aria-current=page]{border-bottom:3px solid Highlight!important}}
+
+/* Badge gallery launcher: legacy compact rules must not shrink the hit area. */
+body.adventure-home .badge-card button.badge-view-all{min-height:44px!important;min-width:44px!important;height:auto!important;flex-shrink:0;line-height:1.3}
+body.adventure-home .badge-card button.badge-view-all:focus-visible{outline:3px solid var(--ub-focus-ring)!important;outline-offset:2px}

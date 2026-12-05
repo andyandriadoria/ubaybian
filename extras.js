@@ -1,11 +1,11 @@
-import {openSignatureRewardShop} from './reward-shop.js?v=0.19.1.2';
-import {invalidateDashboardCache} from './api.js?v=0.19.1.2';
-import {openSignatureReview} from './review-modal.js?v=0.19.1.2';
+import {openSignatureRewardShop} from './reward-shop.js?v=0.19.5';
+import {invalidateDashboardCache} from './api.js?v=0.19.5';
+import {openSignatureReview} from './review-modal.js?v=0.19.5';
 import {apiBase,backendEnabled} from './config.js';
 import {findProfile} from './profiles.js';
 
 const SESSION_KEY='ubaybian:family-session:v1';
-const cache=new Map();
+const cache=new Map(),inflight=new Map();
 let syncTimer=null;
 let activeModal=null;
 
@@ -77,7 +77,7 @@ async function openMemoryGrid(profile){
 
 function openRewardShop(profile){
  if(activeModal)activeModal.close(true);
- openSignatureRewardShop(profile,{call,onChange:approval=>{cache.delete(profile.id);invalidateDashboardCache(profile.id);syncSidebar();if(approval)refreshApp();}});
+ openSignatureRewardShop(profile,{call,onChange:approval=>{cache.delete(profile.id);inflight.delete(profile.id);invalidateDashboardCache(profile.id);syncSidebar();if(approval)refreshApp();}});
 }
 
 function tileByName(name){return [...document.querySelectorAll('.side-tile')].find((tile)=>tile.querySelector('.side-tile-text')?.textContent.trim()===name);}
@@ -94,8 +94,21 @@ function enhanceTiles(){
 function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(syncSidebar,180);}
 async function syncSidebar(){
  const profile=profileFromHash();if(!profile)return;const brain=tileByName('Brain Games'),memory=tileByName('Memory Grid'),reward=tileByName('Reward Shop');if(!brain&&!memory&&!reward)return;
- let data=cache.get(profile.id);if(!data||Date.now()-data.at>15000){try{const [games,shop]=await Promise.all([call(`/v1/games/${profile.id}/status`),call(`/v1/rewards/${profile.id}`)]);data={games,shop,at:Date.now()};cache.set(profile.id,data);}catch{return;}}
- subtitle(brain,`${brain?.closest('.signature-layout')?'Rekor':'Best'} ${data.games.games?.['speed-math']?.best||0} · XP hari ini ${data.games.dailyXp}/${data.games.dailyXpCap}`);subtitle(memory,`${memory?.closest('.signature-layout')?'Rekor':'Best'} ${data.games.games?.['memory-grid']?.best||0}/5`);subtitle(reward,`🪙 ${number(data.shop.balance)} coins${data.shop.reserved?` · ${number(data.shop.reserved)} pending`:''}`);
+ const owner=sessionToken(),key=profile.id;let data=cache.get(key);
+ if(!data||data.owner!==owner||Date.now()-data.at>15000){
+  let ticket=inflight.get(key);
+  if(!ticket||ticket.owner!==owner){
+   ticket={owner,promise:null};const current=ticket;
+   ticket.promise=Promise.all([brain||memory?call(`/v1/games/${key}/status`):Promise.resolve(null),reward?call(`/v1/rewards/${key}`):Promise.resolve(null)]).then(([games,shop])=>{
+    const result={games,shop,at:Date.now(),owner};
+    if(inflight.get(key)===current&&sessionToken()===owner)cache.set(key,result);
+    return result;
+   }).finally(()=>{if(inflight.get(key)===current)inflight.delete(key);});inflight.set(key,ticket);
+  }
+  try{data=await ticket.promise;}catch{return;}
+ }
+ if(sessionToken()!==owner||profileFromHash()?.id!==key)return;
+ if(data.games)subtitle(brain,`${brain?.closest('.signature-layout')?'Rekor':'Best'} ${data.games.games?.['speed-math']?.best||0} · XP hari ini ${data.games.dailyXp}/${data.games.dailyXpCap}`);if(data.games)subtitle(memory,`${memory?.closest('.signature-layout')?'Rekor':'Best'} ${data.games.games?.['memory-grid']?.best||0}/5`);if(data.shop)subtitle(reward,`🪙 ${number(data.shop.balance)} coins${data.shop.reserved?` · ${number(data.shop.reserved)} pending`:''}`);
 }
 
 const observer=new MutationObserver(enhanceTiles);observer.observe(document.documentElement,{childList:true,subtree:true});window.addEventListener('hashchange',()=>setTimeout(enhanceTiles,80));enhanceTiles();

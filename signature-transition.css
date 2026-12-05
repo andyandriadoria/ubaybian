@@ -1,6 +1,6 @@
-/* Signature Loading · v0.19.1.2. Scoped to temporary read-only page states. */
-body.signature-loading{background:#f7f5ef;color:#18364c}
-body.signature-loading-family{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:stretch;background:radial-gradient(ellipse at 12% 30%,#e0ebf360,transparent 45%),#f7f5ef}
+/* Signature Loading · v0.19.1. Scoped to temporary read-only page states. */
+body.signature-loading{background:var(--ub-warm-paper,#f7f5ef);color:var(--ub-warm-ink,#18364c)}
+body.signature-loading-family{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:stretch;background:radial-gradient(ellipse at 12% 30%,#e0ebf360,transparent 45%),var(--ub-warm-paper,#f7f5ef)}
 body.signature-loading-family::before,body.signature-loading-family::after{display:none}
 body.signature-loading-family .shell{flex:1 0 auto;width:100%;max-width:1440px;min-height:0;margin:auto;padding:0 24px;display:grid;grid-template-rows:auto 1fr auto;background:none;border:0;box-shadow:none;overflow:visible}
 body.signature-loading-family .topbar{min-height:76px;padding:12px 0;background:none;box-shadow:none;border:0}
@@ -20,8 +20,8 @@ body.signature-loading-family .shell>footer{background:none;color:#657586;box-sh
 .st-robot{position:relative;width:104px;height:104px;max-width:90%;object-fit:contain;animation:st-float 3.2s ease-in-out infinite}
 .st-copy{min-width:0;display:grid;gap:8px;flex:1}
 .st-kicker{font:750 11px/1.3 "Segoe UI",system-ui,sans-serif;letter-spacing:.14em;color:var(--st-deep);margin:0}
-.st-title{font:740 clamp(24px,3vw,32px)/1.12 "Segoe UI",system-ui,sans-serif;letter-spacing:-.035em;color:#18364c;margin:0}
-.st-detail{font:400 14px/1.5 "Segoe UI",system-ui,sans-serif;color:#526979;margin:0;min-height:21px}
+.st-title{font:740 clamp(24px,3vw,32px)/1.12 "Segoe UI",system-ui,sans-serif;letter-spacing:-.035em;color:var(--ub-warm-ink,#18364c);margin:0}
+.st-detail{font:400 14px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ub-warm-muted,#526979);margin:0;min-height:21px}
 .st-rail{width:min(190px,100%);height:4px;border-radius:8px;background:var(--st-tint);overflow:hidden;margin-top:6px}
 .st-rail span{display:block;width:40%;height:100%;background:var(--st-accent);border-radius:8px;animation:st-travel 1.65s ease-in-out infinite}
 .st-skeleton{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));opacity:.85}

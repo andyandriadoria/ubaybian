@@ -20,6 +20,8 @@ jobs:
           node-version: 22
       - run: npm run check
       - run: npm test
+      - name: Signature dependency audit
+        run: npm run audit:experience
       - name: Legacy reference inventory
         run: npm run audit:legacy
 

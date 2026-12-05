@@ -1,7 +1,7 @@
 /* UbayBian Signature Foundation · tokens are scoped to Home during migration. */
 body.adventure-home {
- --sig-ink:#18304a; --sig-muted:#53677c; --sig-blue:#185ba0; --sig-navy:#112e47;
- --sig-paper:#f4f6f9; --sig-line:#d5dfe9; --sig-gold:#f6ca65;
+ --sig-ink:var(--ub-ink); --sig-muted:#53677c; --sig-blue:var(--ub-blue); --sig-navy:var(--ub-navy);
+ --sig-paper:#f4f6f9; --sig-line:#d5dfe9; --sig-gold:var(--ub-gold);
  --sig-space:8px; --sig-radius:12px;
  --ub-home-text:var(--sig-ink); --ub-home-muted:var(--sig-muted); --ub-home-primary:var(--sig-blue);
  --ub-home-primary-soft:#edf5ff; --ub-home-border:var(--sig-line);

@@ -135,11 +135,48 @@ Preview. Defer loading artwork by 140ms without delaying data delivery; clear pr
 Promote approved v0.18.0–v0.18.1 to the family channel. Profile-aware loading and destination skeletons, 140ms deferred artwork (no minimum wait), stable navigation, reduced motion, route guards, explicit read retry, and family session verification. The 18-second limit bounds UI waiting, not the underlying network request. No preview fixtures, backend deployment, data migration, or question-bank changes. Existing quiz and assessment write flows remain unchanged. Rollback baseline: 140767a0ab6412addcaf321a4873a2a772a7136e. Authenticated production interactions and physical-device checks require family verification.
 
 
+## v0.19.0 — Signature Experience Audit & System Optimization
+
+Preview. Baseline inventory: 61 stylesheets and 25 scripts directly referenced by production index; 866,731 raw bytes. Retire six superseded Report entrypoints (39,372 raw bytes) from index only; preserve source for rollback. Scope shell observers to route-root changes; keep remaining legacy layers pending visual regression. Harden dashboard cache ownership and in-flight invalidation against late responses after fresh reads, progress changes and session switches. No curriculum, scoring, reward, database, backend or authentication contract change. Browser DOM smoke checks do not substitute for physical-device or authenticated production testing.
+
 ## v0.18.3 — Signature Startup Hotfix
 
 Prevent the legacy blue shell flashing during cold start, reload, login/logout reload, or delayed module initialization. Static first-paint Signature screen precedes all stylesheet/module references; independent startup guard hands off on first rendered content and provides a reload link if startup stalls. No backend, authentication, question-bank or progress changes. Production-only hotfix, with matching fix in next preview release. Physical iPad browser verification still required.
 
+## v0.19.0.1 — Signature Startup Preview Alignment
+
+Merge production startup hotfix into Signature Preview; retain v0.19.0 cache and report cleanup. No demo fixture is included in the production startup guard.
+
+
+## v0.19.1 — Signature Reward Shop Refresh
+
+Preview only. Replace legacy cosmic decorators with direct light Signature modal, verified available/total/reserved wallet, reward cards, pending/approved/rejected states, preserved Parent Access PIN and backend endpoints, bounded modal focus, duplicate write guard and explicit read recovery. No reward catalog, coin accounting, backend or bank changes. Demo fixture uses synthetic values only and rejects writes.
+
+
+## v0.19.1.1 — Signature Reward Shop Final Polish
+
+Preview. Fixed wallet outside scrolling content, compact responsive layout, original SVG snack/book/toy illustrations, exact coin shortfall, separate active requests and collapsible completed history, compact Parent Access. Retain server catalog text, prices, balance accounting, PIN contract, and duplicate submission guard. No backend or production data changes. Long active lists and short viewports may still scroll.
 
 ## v0.19.1.2 — Signature Reward Shop Production Release
 
 Promote the approved Reward Shop refresh and final polish only, on top of v0.18.3 startup hotfix. Keep unrelated v0.19.0 cache and Report/observer audit changes in preview pending separate review. Fixed wallet, original SVG illustrations, exact coin shortfall, active requests, collapsed history and compact Parent Access. Preserve backend catalog, prices, PIN contract, balance accounting and existing authentication. No preview fixtures, database changes or backend deployment. Rollback baseline: 3eda6c947e990bdc0463c32cc724d6f145021328. Real transactions and physical iPad checks remain family verification tasks.
+
+
+## v0.19.2 — Legacy Cleanup & Design System Consolidation
+
+Preview only. Reconcile production Reward Shop release ancestry without dropping the preview cache and Report audit. Retire 14 legacy CSS and 5 DOM decoration scripts from direct index references; preserve source for rollback. Signature renderers own the corresponding login, profile, loading, Robot Lab, Practice and Assessment UI. Preserve terminology and remaining compatibility layers until dedicated regression. Consolidate identical warm and cool color values into shared tokens with fallbacks; neutral root canvas. Runtime audit checks direct references and static relative module/CSS dependency reachability, not dynamic asset discovery. No backend, curriculum, scoring, reward, PIN or database changes.
+
+
+## v0.19.3 — Responsive & Accessibility Final Audit
+
+Preview. Scope responsive guardrails to Signature routes, prioritize vertical scrolling over clipping, reflow navigation on portrait and narrow screens, strengthen 44px target sizes for key controls, safe-area and viewport-aware dialog sizing, keyboard focus, accessible current-route semantics and hash-safe skip navigation. Name Parent PIN dialog, announce feedback, make underlying reward modal inert while PIN opens and restore focus on dismissal. Preserve all learning and reward APIs. Browser layout probes are demo-only; no physical iPad, assistive technology or formal WCAG certification claimed.
+
+
+## v0.19.4 — Functional Regression & Performance Validation
+
+Preview candidate. Preserve quiz answer payload and idempotency key on uncertain network responses, allow final answer replay after family ownership verification, reject stale session responses and mismatched dashboard profile, deduplicate sidebar reads. Backend fix staged only; coordinated deployment required before production release. No change to grading, reward prices, published bank selection or DB schema.
+
+
+## v0.19.5 — Signature System Production Release
+
+Consolidate the audited v0.19.0–v0.19.4 frontend into the family channel and coordinate backend 0.8.6 (final-answer replay only). No schema migration, reset, scoring, reward, PIN, question-bank or academic-policy changes. Existing launch reset marker stays unchanged. Demo fixtures remain exclusively in the isolated Signature Preview Worker. Rollback: frontend main baseline 9dff68ea81371964fc27d741921b04de4091f60d; backend previous deployed version 712cfa3e-0e44-4a6b-9275-7020de9a889e. Roll back code, never reset or roll back the live D1 database. Verify production health, family channel, anonymous authorization denial, and login screen after deployment. Physical device and authenticated real-family transaction checks remain manual; do not generate academic or reward records in production for QA.

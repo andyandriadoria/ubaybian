@@ -142,10 +142,9 @@ export async function submitAnswer(env, familyId, sessionId, body, idempotencyKe
   if (!idempotencyKey || idempotencyKey.length > 200) throw new HttpError(422, 'IDEMPOTENCY_REQUIRED', 'Idempotency-Key wajib diisi.');
   const session = await env.DB.prepare('SELECT * FROM quiz_sessions WHERE id = ? AND family_id = ?').bind(sessionId, familyId).first();
   if (!session) throw new HttpError(404, 'SESSION_NOT_FOUND', 'Sesi latihan tidak ditemukan.');
-  if (session.completed_at) throw new HttpError(409, 'SESSION_COMPLETE', 'Sesi latihan sudah selesai.');
-
   const duplicate = await env.DB.prepare('SELECT response_json FROM quiz_answers WHERE session_id = ? AND idempotency_key = ?').bind(sessionId, idempotencyKey).first();
   if (duplicate?.response_json) return JSON.parse(duplicate.response_json);
+  if (session.completed_at) throw new HttpError(409, 'SESSION_COMPLETE', 'Sesi latihan sudah selesai.');
 
   const position = Number(session.current_index);
   const row = await dbQuestion(env, sessionId, position);

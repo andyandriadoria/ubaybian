@@ -47,7 +47,7 @@ import {signatureIcon} from './signature-icons.js?v=0.11.4';
     document.body.classList.toggle('adventure-home',isHome);
     syncProfileMenu(isHome);
     const brand=document.querySelector('.signature-brand');
-    if(brand)brand.hidden=!(isHome||document.body.classList.contains('signature-loading'));
+    if(brand)brand.hidden=!(isHome||document.body.classList.contains('signature-loading')||document.body.classList.contains('signature-welcome')||document.body.classList.contains('signature-profile'));
     for(const [id,label,original,icon] of [['nav-home','Home','🏠 Home','home'],['nav-report','Report','📊 Report','report'],['nav-robot','Robot Lab','🤖 Robot Lab','robot']]){
       const button=document.getElementById(id);
       if(!button)continue;
@@ -82,6 +82,6 @@ import {signatureIcon} from './signature-icons.js?v=0.11.4';
     const rewards=document.querySelector('.home-rewards[open]');
     if(rewards&&event.key==='Escape'){rewards.open=false;rewards.querySelector('summary')?.focus();}
   });
-  const observer=new MutationObserver(schedule);observer.observe(document.documentElement,{childList:true,subtree:true});
+  const observer=new MutationObserver(schedule);observer.observe(document.querySelector('#main'),{childList:true});observer.observe(document.querySelector('.topbar'),{childList:true});observer.observe(document.body,{attributes:true,attributeFilter:['data-profile']});
   window.addEventListener('hashchange',schedule);window.addEventListener('load',schedule);schedule();
 })();
