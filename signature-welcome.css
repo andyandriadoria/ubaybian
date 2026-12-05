@@ -48,3 +48,11 @@ body.signature-welcome .welcome-scene{width:100%;max-width:1160px;display:grid;g
 @media(max-width:900px) and (min-height:801px),(max-width:700px){body.signature-welcome .welcome-scene{grid-template-columns:minmax(0,1fr);gap:22px;max-width:620px}.welcome-hero{min-height:0;padding:25px}.welcome-hero h2{font-size:clamp(32px,5vw,46px)}.welcome-art{max-width:390px;min-height:0;max-height:220px}.welcome-login{max-width:460px;padding:0 12px}.welcome-lock{width:42px;height:42px;margin-bottom:12px}.welcome-intro{margin-bottom:20px}.welcome-private{margin-top:10px}.welcome-login h1{font-size:36px}.welcome-values{justify-content:center}.welcome-kicker{margin-bottom:10px}}
 @media(max-width:480px){body.signature-welcome .shell{padding:0 16px}body.signature-welcome .topbar{min-height:62px;padding-block:9px}.welcome-hero{padding:20px;border-radius:20px}.welcome-art{max-height:155px}.welcome-hero h2{font-size:32px}.welcome-values{font-size:11px;gap:15px}.welcome-login{padding:0 3px}.welcome-lock{display:none}.welcome-login h1{font-size:31px}.welcome-greeting{margin-bottom:5px}.welcome-intro{margin-bottom:15px;font-size:14px}.welcome-private{margin:7px 0 0}body.signature-welcome footer{font-size:10px;min-height:30px;padding:8px 0}}
 @media(prefers-reduced-motion:reduce){.welcome-scene *{animation:none!important;transition:none!important}}
+
+/* Fill available space, including the optional preview notice, rather than adding a viewport-height shell below it. */
+body.login-gateway.signature-welcome{display:flex;flex-direction:column;align-items:stretch}
+body.login-gateway.signature-welcome .shell{flex:1 0 auto;min-height:0;margin:0 auto}
+body.signature-welcome .welcome-demo-note{margin-bottom:12px!important}
+body.signature-welcome .welcome-scene{align-self:center}
+@media(min-width:701px) and (max-height:800px){body.signature-welcome #main{padding-block:8px}.welcome-hero{padding:26px}.welcome-art{max-height:220px}.welcome-private{margin-top:12px}}
+@media(max-width:480px){body.signature-welcome .welcome-demo-note{margin-bottom:8px!important}.welcome-art{max-height:138px}.welcome-hero{padding:17px}.welcome-scene{gap:16px!important}}
