@@ -1,4 +1,4 @@
-/* Signature v0.19.3 · responsive and accessibility guardrails.
+/* Signature v0.19.4 · responsive and accessibility guardrails.
    Keep visible overflow on constrained viewports rather than clipping content. */
 :root{--ub-target-min:44px;--ub-safe-x:12px;--ub-focus-ring:#865b12}
 .skip:focus{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));z-index:2147483001;color:#18364c;background:white;border:2px solid var(--ub-focus-ring);border-radius:8px;padding:12px}

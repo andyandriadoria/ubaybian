@@ -34,7 +34,7 @@ test('invalidation detaches pending reads and leaves the other profile cached',a
 });
 test('session change rejects old cache ownership and pending response writes',async()=>{
  setSessionToken('old-test-owner');let calls=0,release;const api=createApiClient('https://session-race.example.com',async()=>{const n=++calls;if(n===1)await new Promise(r=>release=r);return {ok:true,status:200,json:async()=>({value:n})};});
- try{const old=api.dashboard('ubay');setSessionToken('new-test-owner');assert.equal((await api.dashboard('ubay')).value,2);release();await old;assert.equal((await api.dashboard('ubay')).value,2);assert.equal(calls,2);}finally{clearSessionToken();}
+ try{const old=api.dashboard('ubay');setSessionToken('new-test-owner');assert.equal((await api.dashboard('ubay')).value,2);release();await assert.rejects(old,{code:'SESSION_CHANGED'});assert.equal((await api.dashboard('ubay')).value,2);assert.equal(calls,2);}finally{clearSessionToken();}
 });
 test('concurrent same-profile reads reuse one request',async()=>{
  let calls=0,release;const api=createApiClient('https://dedup.example.com',async()=>{calls++;await new Promise(r=>release=r);return {ok:true,status:200,json:async()=>({ok:true})};});

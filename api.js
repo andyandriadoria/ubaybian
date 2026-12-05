@@ -1,4 +1,4 @@
-import {normalizeSession,normalizeAnswerResult,normalizeExamState,normalizeExamSave,normalizeExamResult} from './quiz.js?v=0.11.7';
+import {normalizeSession,normalizeAnswerResult,normalizeExamState,normalizeExamSave,normalizeExamResult} from './quiz.js?v=0.19.4';
 
 const SESSION_KEY='ubaybian:family-session:v1';
 const DASHBOARD_SOFT_TTL_MS=15_000;
@@ -26,7 +26,7 @@ export function getSessionToken(){
  try{return localStorage.getItem(SESSION_KEY)||'';}catch{return '';}
 }
 export function setSessionToken(value){
- clearDashboardCache();
+ clearDashboardCache();quizSessionProfiles.clear();examSessionProfiles.clear();
  try{if(value)localStorage.setItem(SESSION_KEY,value);else localStorage.removeItem(SESSION_KEY);}catch{/* Storage may be unavailable. */}
 }
 export function clearSessionToken(){setSessionToken('');}
@@ -51,7 +51,9 @@ export function createApiClient(baseUrl,fetchImpl=globalThis.fetch){
   if(!headers.has('Accept'))headers.set('Accept','application/json');
   if(!headers.has('Content-Type'))headers.set('Content-Type','application/json');
   if(token)headers.set('Authorization',`Bearer ${token}`);
-  return parseResponse(await fetchImpl(`${baseUrl}${path}`,{...options,headers}));
+  const data=await parseResponse(await fetchImpl(`${baseUrl}${path}`,{...options,headers}));
+  if(getSessionToken()!==token)throw new ApiError('Sesi keluarga berubah.',409,'SESSION_CHANGED');
+  return data;
  };
  const refreshDashboard=(profileId,key,{fresh=false}={})=>{
   const owner=getSessionToken(),existing=dashboardInflight.get(key);
@@ -59,6 +61,7 @@ export function createApiClient(baseUrl,fetchImpl=globalThis.fetch){
   const ticket={owner,promise:null};
   ticket.promise=call(`/v1/dashboard/${encodeURIComponent(profileId)}`,{method:'GET',...(fresh?{cache:'no-store'}:{})})
    .then(data=>{
+    if(data.profileId!=null&&data.profileId!==profileId)throw new ApiError('Profil data tidak sesuai.',409,'PROFILE_MISMATCH');
     if(dashboardInflight.get(key)===ticket&&getSessionToken()===owner)dashboardCache.set(key,{data,fetchedAt:Date.now(),owner});
     return data;
    })

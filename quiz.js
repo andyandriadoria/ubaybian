@@ -157,3 +157,5 @@ export function newIdempotencyKey(){
  if(globalThis.crypto?.randomUUID)return globalThis.crypto.randomUUID();
  return `ub-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
+
+export function answerAttempt(previous,questionId,answer,skip=false){if(previous?.questionId===questionId)return previous;return Object.freeze({questionId,answer:String(answer??''),skip:Boolean(skip),idempotencyKey:newIdempotencyKey()});}

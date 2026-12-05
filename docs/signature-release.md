@@ -170,3 +170,8 @@ Preview only. Reconcile production Reward Shop release ancestry without dropping
 ## v0.19.3 — Responsive & Accessibility Final Audit
 
 Preview. Scope responsive guardrails to Signature routes, prioritize vertical scrolling over clipping, reflow navigation on portrait and narrow screens, strengthen 44px target sizes for key controls, safe-area and viewport-aware dialog sizing, keyboard focus, accessible current-route semantics and hash-safe skip navigation. Name Parent PIN dialog, announce feedback, make underlying reward modal inert while PIN opens and restore focus on dismissal. Preserve all learning and reward APIs. Browser layout probes are demo-only; no physical iPad, assistive technology or formal WCAG certification claimed.
+
+
+## v0.19.4 — Functional Regression & Performance Validation
+
+Preview candidate. Preserve quiz answer payload and idempotency key on uncertain network responses, allow final answer replay after family ownership verification, reject stale session responses and mismatched dashboard profile, deduplicate sidebar reads. Backend fix staged only; coordinated deployment required before production release. No change to grading, reward prices, published bank selection or DB schema.
