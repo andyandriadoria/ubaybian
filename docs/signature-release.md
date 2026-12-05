@@ -105,3 +105,7 @@ Library cover polish, audio mixing, confirmed reward feedback, atomic XP cap and
 ## v0.16.5 — UbayBian Arcade Production Release
 
 Promote tested v0.16.4 to family channel. Backend v0.8.5 adds independent memory-matrix records and atomic daily XP cap; existing DB and launch marker retained, no migrations or question-bank changes. Deploy backend before frontend. Rollback baselines: frontend 2b856d5c5436817281b970daabcd5e8f60f0492a; Worker version b6808a26-7343-4573-b0df-bf7088657f24. Authenticated live gameplay and physical audio/touch require family verification. Client scores remain subject to server bounds, not server-side replay of moves.
+
+## v0.17.0 — Signature Welcome & Login Experience
+
+Asymmetric warm ivory/navy welcome with original companion assets, local-time greeting, accessible password visibility, pending/error states, duplicate submit guard and existing authentication contract. No backend or academic data changes. Preview login is isolated and simulated; production stays v0.16.5. Profile selection/loading redesign follows in v0.17.1–2.
