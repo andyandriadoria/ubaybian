@@ -146,3 +146,8 @@ Prevent the legacy blue shell flashing during cold start, reload, login/logout r
 ## v0.19.0.1 — Signature Startup Preview Alignment
 
 Merge production startup hotfix into Signature Preview; retain v0.19.0 cache and report cleanup. No demo fixture is included in the production startup guard.
+
+
+## v0.19.1 — Signature Reward Shop Refresh
+
+Preview only. Replace legacy cosmic decorators with direct light Signature modal, verified available/total/reserved wallet, reward cards, pending/approved/rejected states, preserved Parent Access PIN and backend endpoints, bounded modal focus, duplicate write guard and explicit read recovery. No reward catalog, coin accounting, backend or bank changes. Demo fixture uses synthetic values only and rejects writes.
