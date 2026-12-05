@@ -16,7 +16,7 @@ function cover(game){
   make('path',{d:'M137 22L101 69H125L117 109 160 55H135Z',fill:'currentColor'});
   for(const [x,y,t] of [[46,41,'+'],[204,96,'−'],[216,31,'×']]){const n=make('text',{x,y,fill:'currentColor','font-size':22,opacity:.5,'text-anchor':'middle'});n.textContent=t;}
  }else{
-  for(let i=0;i<16;i++){const lit=[1,4,6,11,14].includes(i);make('rect',{x:76+(i%4)*28,y:10+Math.floor(i/4)*28,width:24,height:24,rx:5,fill:'currentColor','fill-opacity':lit?.78:.1,stroke:'currentColor','stroke-opacity':lit?.9:.35});if(lit)make('circle',{cx:88+i%4*28,cy:22+Math.floor(i/4)*28,r:3,fill:'#fff',opacity:.8});}
+  for(let i=0;i<16;i++){const lit=[1,4,6,11,14].includes(i);make('rect',{x:76+(i%4)*28,y:10+Math.floor(i/4)*28,width:24,height:24,rx:5,fill:'currentColor','fill-opacity':lit?.78:.1,stroke:'currentColor','stroke-opacity':lit?.9:.35});if(lit){const x=88+i%4*28,y=22+Math.floor(i/4)*28;make('path',{d:'M'+x+' '+(y-5)+'l5 5 -5 5 -5 -5Z',fill:'#fff',opacity:.9});}}
  }
  make('path',{d:'M18 31V14H35M225 14H242V31M18 99V116H35M225 116H242V99',stroke:'currentColor','stroke-width':1.4,opacity:.35});
  art.append(svg);return art;
@@ -48,10 +48,10 @@ export function renderArcadeHub(profile){
  const futureHead=el('div','ah-section-head');futureHead.append(el('h2','','Next adventures'),el('span','','Coming soon'));
  const future=el('div','ah-future');for(const game of ARCADE_GAMES.filter(g=>!g.available)){const item=el('article','ah-future-card');item.dataset.accent=game.accent;const icon=el('span','ah-future-icon');icon.append(controlIcon(game.icon));const text=el('div');text.append(el('h3','',game.name),el('p','',game.skill));item.append(icon,text);future.append(item);}
  root.append(nav,hero,gameHead,library,futureHead,future);
- function showStatus(m){for(const [id,n] of records){const value=m.records[id];n.textContent='Rekor · '+(value===null?'—':value+(id==='memory-matrix'?'/5':''));}}
- async function refresh(){if(!here())return;const seq=++serial;controller?.abort();const c=new AbortController();controller=c;note.textContent='Memuat rekor…';retry.hidden=true;showStatus(hubStatus(null));const timer=setTimeout(()=>c.abort(),12000);
+ function showStatus(m){for(const [id,n] of records){const value=m.records[id];n.textContent='Rekor · '+(value===null?'—':value+(id==='memory-matrix'?'/5':''));n.dataset.record=value===null?'unknown':'known';}}
+ async function refresh(){if(!here())return;const seq=++serial;controller?.abort();const c=new AbortController();controller=c;note.textContent='Memuat rekor…';retry.hidden=true;const timer=setTimeout(()=>c.abort(),12000);
   try{if(!backendEnabled)throw Error('Backend belum aktif');const headers=new Headers({Accept:'application/json'});if(owner)headers.set('Authorization','Bearer '+owner);const response=await fetch(apiBase+'/v1/games/'+encodeURIComponent(profile.id)+'/status',{headers,cache:'no-store',signal:c.signal});if(!response.ok)throw Error('Status tidak tersedia');const data=await response.json();if(!here()||seq!==serial)return;const m=hubStatus(data);showStatus(m);const confirmed=Object.values(m.records).every(v=>v!==null);note.textContent=confirmed?ARCADE_GAMES.filter(g=>g.available).length+' game tersedia':'Rekor belum terkonfirmasi';retry.hidden=confirmed;
-  }catch{if(here()&&seq===serial){note.textContent='Rekor belum dapat dimuat.';retry.hidden=false;}}finally{clearTimeout(timer);if(controller===c)controller=null;}
+  }catch{if(here()&&seq===serial){note.textContent='Rekor belum diperbarui.';retry.hidden=false;}}finally{clearTimeout(timer);if(controller===c)controller=null;}
  }
- root.refreshStatus=refresh;root.refreshSound=refreshSound;root.dispose=()=>{disposed=true;controller?.abort();audio.dispose();};return root;
+ root.refreshStatus=refresh;root.refreshSound=refreshSound;root.dispose=()=>{disposed=true;controller?.abort();audio.dispose();document.removeEventListener('visibilitychange',silence);};function silence(){if(document.hidden)audio.stop();}document.addEventListener('visibilitychange',silence);return root;
 }

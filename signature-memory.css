@@ -62,3 +62,16 @@ dialog.signature-memory{--violet:#c0b0ff;--muted:#b4c0da;--edge:#405174;--panel:
 @media(min-width:601px) and (max-height:800px){.signature-matrix .matrix-board-wrap{width:min(100%,300px)}}
 @media(max-width:600px){.signature-matrix .matrix-board-wrap{width:min(100%,250px)}.signature-matrix .memory-reaction .memory-small-avatar{width:35px;height:35px}.signature-matrix .matrix-trophy{width:30px}.signature-matrix .matrix-trophy svg{width:18px;height:18px}}
 @media(prefers-reduced-motion:reduce){.signature-matrix *{animation:none!important;transition:none!important;scroll-behavior:auto!important}.signature-matrix[data-phase=recall] .matrix-tile:active{transform:none}}
+
+/* Consistent confirmed reward and record treatment across Arcade. */
+.signature-matrix .memory-result-hero[data-save=unknown]{border-color:#a77b40}
+.signature-matrix .memory-result-hero[data-record=true] .memory-result-score{color:#f4ce78}
+.signature-matrix .memory-result .memory-metric[data-reward=true]{border-color:#438f78;background:#173b3e}
+.signature-matrix .memory-result .memory-metric[data-reward=true] strong{animation:matrix-victory .4s ease-out}
+.signature-matrix .matrix-victory-art:before{content:"";position:absolute;inset:8%;border-radius:50%;border:1px solid #c0b0ff44;box-shadow:0 0 0 9px #c0b0ff0a;pointer-events:none}
+.signature-matrix .memory-result-hero[data-perfect=true] .matrix-victory-art:before{border-color:#f4ce7888;box-shadow:0 0 0 9px #f4ce7814,0 0 22px #f4ce7840}
+.signature-matrix .memory-result-hero h3:focus{outline:none}
+.signature-matrix .matrix-tile{-webkit-tap-highlight-color:transparent}
+@media(min-width:601px) and (max-height:740px){.signature-matrix .matrix-board-wrap{width:min(100%,275px)}.signature-matrix .memory-chamber{min-height:290px;padding:10px}}
+@media(max-width:600px){.signature-matrix .matrix-board-wrap{width:min(100%,270px)}.signature-matrix .matrix-tile{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.signature-matrix *{animation:none!important;transition:none!important}}

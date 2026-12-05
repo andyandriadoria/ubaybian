@@ -93,3 +93,19 @@ body.adventure-home .signature-layout .arcade-feature{row-gap:10px}
 
 /* Hub is a game library, not a reward dashboard. Record status is inline. */
 .arcade-hub .ah-game-meta{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;text-align:right}.arcade-hub .ah-game-meta .ah-retry{min-height:32px;padding:4px 8px;font-size:11px}.arcade-hub .ah-section-head{align-items:center}
+
+/* v0.16.4 — library polish; keep Home informational and XP outside the library. */
+.arcade-hub .ah-game{position:relative;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.arcade-hub .ah-cover{isolation:isolate;position:relative;overflow:hidden}
+.arcade-hub .ah-cover:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#8ac6ee0a 1px,transparent 1px),linear-gradient(#8ac6ee0a 1px,transparent 1px);background-size:22px 22px;mask-image:radial-gradient(ellipse,#000,transparent 80%)}
+.arcade-hub .ah-cover svg{transition:transform .25s ease}
+.arcade-hub .ah-game-detail{grid-template-rows:auto auto 1fr auto}
+.arcade-hub .ah-game-bottom{align-self:end}
+.arcade-hub .ah-record[data-record=unknown]{color:var(--ah-muted)}
+.arcade-hub .ah-play{min-height:44px;min-width:96px}
+.arcade-hub .ah-future-card{opacity:.85}
+.arcade-hub .ah-future-card h3{font-weight:650}
+@media(hover:hover){.arcade-hub .ah-game:has(.ah-play:hover) .ah-cover svg{transform:scale(1.045)}}
+@media(max-width:900px){.arcade-hub .ah-game{grid-template-columns:1fr}}
+@media(max-width:600px){.arcade-hub .ah-library{grid-template-columns:1fr}.arcade-hub .ah-game{grid-template-columns:minmax(90px,.75fr) minmax(0,1.25fr)}.arcade-hub .ah-cover{border-bottom:0;border-right:1px solid #3b4e69}.arcade-hub .ah-game-bottom{display:flex}.arcade-hub .ah-play{width:auto;min-width:76px}}
+@media(prefers-reduced-motion:reduce){.arcade-hub .ah-cover svg{transition:none!important;transform:none!important}}
