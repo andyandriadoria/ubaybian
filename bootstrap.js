@@ -1,5 +1,5 @@
 import {apiBase,backendEnabled} from './config.js';
-import {ApiError,clearSessionToken,createApiClient,getSessionToken} from './api.js?v=0.17.1.2';
+import {ApiError,clearSessionToken,createApiClient,getSessionToken} from './api.js?v=0.17.2';
 
 const main=document.querySelector('#main');
 const switchButton=document.querySelector('#switch-profile');
@@ -42,7 +42,7 @@ function showLogin(message=''){
  const hero=node('section',{class:'welcome-hero','aria-labelledby':'welcome-headline'});
  const headline=node('h2',{id:'welcome-headline'},[text('span','Small steps.'),text('span','Big adventures.','welcome-gold')]);
  const art=node('div',{class:'welcome-art','aria-hidden':'true'},[
-  node('img',{src:'assets/welcome-orbit.svg?v=0.17.1.2',class:'welcome-orbit',alt:'',width:'600',height:'360'}),
+  node('img',{src:'assets/welcome-orbit.svg?v=0.17.2',class:'welcome-orbit',alt:'',width:'600',height:'360'}),
   node('img',{src:'assets/companion-ubay-happy.svg',class:'welcome-robot welcome-ubay',alt:'',width:'240',height:'240'}),
   node('img',{src:'assets/companion-bian-happy.svg',class:'welcome-robot welcome-bian',alt:'',width:'240',height:'240'})
  ]);
@@ -101,9 +101,9 @@ document.addEventListener('click',(event)=>{
 });
 
 async function start(){
- if(!backendEnabled){await import('./app.js?v=0.17.1.2');return;}
+ if(!backendEnabled){await import('./app.js?v=0.17.2');return;}
  if(!getSessionToken()){showLogin();return;}
- try{const account=await api.me();installLogout(account.family);await import('./app.js?v=0.17.1.2');}
+ try{const account=await api.me();installLogout(account.family);await import('./app.js?v=0.17.2');}
  catch(error){clearSessionToken();showLogin(error instanceof ApiError&&error.status===401?'Sesi sudah berakhir. Silakan masuk lagi.':'Tidak dapat memverifikasi sesi keluarga.');}
 }
 

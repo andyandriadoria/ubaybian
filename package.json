@@ -1,6 +1,6 @@
 {
   "name":"ubaybian",
-  "version":"0.17.1-2",
+  "version":"0.17.2",
   "private":true,
   "type":"module",
   "scripts":{

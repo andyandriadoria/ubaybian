@@ -113,3 +113,8 @@ Asymmetric warm ivory/navy welcome with original companion assets, local-time gr
 ## v0.17.0.1 — Signature Welcome Final Polish
 
 Refined composition and typography, subtle ambient light, compass icon and signature footer, original robot closed-eye privacy poses, friendly verification/error states and short confirmed-login celebration. No authentication or backend changes. Reduced motion supported. Preview only.
+
+
+## v0.17.2 — Signature Welcome & Profile Production Release
+
+Promote approved v0.17.1.2 welcome/profile experience to family channel. Original companion privacy and celebration poses, native password controls, explicit profile choice after login, full-card selection without separate CTA or arrow, individual themes, keyboard/touch and reduced-motion support. Existing family authentication and per-profile data paths unchanged; no backend deployment, data migration or question-bank changes. Family login remains shared, not individual profile authentication. Rollback baseline: 6ed519206d82161f6e3893ba76ca1ca094c62898. Authenticated production and physical-device interaction require family verification.
