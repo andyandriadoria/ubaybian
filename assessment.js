@@ -1,10 +1,10 @@
 import {apiBase,backendEnabled} from './config.js';
-import {createApiClient,ApiError} from './api.js?v=0.19.0';
+import {createApiClient,ApiError} from './api.js?v=0.19.0.1';
 import {createCompanion} from './learning-companion.js?v=0.11.7';
 import {findProfile,findSubject} from './profiles.js';
 import {setActionContent,controlIcon} from './signature-ui.js?v=0.11.5.1';
 import {subjectIllustration} from './signature-icons.js?v=0.11.4';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.19.0';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.19.0.1';
 
 const main=document.querySelector('#main'),api=backendEnabled?createApiClient(apiBase):null;
 let activeExam=null,examTimer=null,busy=false,finishing=false,achievementBaseline=null,autoAttempted=false;

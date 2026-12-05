@@ -1,4 +1,4 @@
-/* Signature Loading · v0.19.0. Scoped to temporary read-only page states. */
+/* Signature Loading · v0.19.0.1. Scoped to temporary read-only page states. */
 body.signature-loading{background:#f7f5ef;color:#18364c}
 body.signature-loading-family{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:stretch;background:radial-gradient(ellipse at 12% 30%,#e0ebf360,transparent 45%),#f7f5ef}
 body.signature-loading-family::before,body.signature-loading-family::after{display:none}

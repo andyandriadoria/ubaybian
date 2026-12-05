@@ -138,3 +138,11 @@ Promote approved v0.18.0–v0.18.1 to the family channel. Profile-aware loading 
 ## v0.19.0 — Signature Experience Audit & System Optimization
 
 Preview. Baseline inventory: 61 stylesheets and 25 scripts directly referenced by production index; 866,731 raw bytes. Retire six superseded Report entrypoints (39,372 raw bytes) from index only; preserve source for rollback. Scope shell observers to route-root changes; keep remaining legacy layers pending visual regression. Harden dashboard cache ownership and in-flight invalidation against late responses after fresh reads, progress changes and session switches. No curriculum, scoring, reward, database, backend or authentication contract change. Browser DOM smoke checks do not substitute for physical-device or authenticated production testing.
+
+## v0.18.3 — Signature Startup Hotfix
+
+Prevent the legacy blue shell flashing during cold start, reload, login/logout reload, or delayed module initialization. Static first-paint Signature screen precedes all stylesheet/module references; independent startup guard hands off on first rendered content and provides a reload link if startup stalls. No backend, authentication, question-bank or progress changes. Production-only hotfix, with matching fix in next preview release. Physical iPad browser verification still required.
+
+## v0.19.0.1 — Signature Startup Preview Alignment
+
+Merge production startup hotfix into Signature Preview; retain v0.19.0 cache and report cleanup. No demo fixture is included in the production startup guard.
