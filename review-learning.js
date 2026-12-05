@@ -24,9 +24,12 @@ export function reviewAnswer(question,value){
  return {text:choice?.text?key+'. '+choice.text:key,imageUrl:choice?.imageUrl||''};
 }
 export function reviewQueueCount(dashboard,profileId,subjectId){
- if(dashboard?.profileId!==profileId||!Array.isArray(dashboard.subjects))return null;
+ if(!profileId||!subjectId||!dashboard|| (dashboard.profileId!=null&&dashboard.profileId!==profileId)||!Array.isArray(dashboard.subjects))return null;
  const matching=dashboard.subjects.filter(s=>s?.subjectId===subjectId);
- if(matching.length===1)return count(matching[0].review);
+ if(matching.length===1){const n=count(matching[0].review),total=count(dashboard.stats?.reviewTotal);return n!==null&&(total===null||n<=total)?n:null;}
  if(matching.length===0&&count(dashboard.stats?.reviewTotal)===0)return 0;
  return null;
 }
+
+// The authenticated per-profile endpoint may omit profileId; reject explicit mismatches.
+export const reviewQueueStatus=n=>n===null?'unknown':n===0?'empty':'ready';

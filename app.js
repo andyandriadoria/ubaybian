@@ -1,14 +1,14 @@
-import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount} from './review-learning.js?v=0.14.2';
-import {renderRobotLab} from './robot-lab.js?v=0.14.2';
+import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.14.3';
+import {renderRobotLab} from './robot-lab.js?v=0.14.3';
 import {renderSignatureReport} from './signature-report.js?v=0.12.5';
 import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.4';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.14.2';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.14.2';
+import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.14.3';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.14.3';
 import {createCompanion,updateCompanion} from './learning-companion.js?v=0.11.7';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
-import {createApiClient,ApiError} from './api.js?v=0.11.7';
+import {createApiClient,ApiError} from './api.js?v=0.14.3';
 import {newIdempotencyKey} from './quiz.js?v=0.11.7';
 
 const main=document.querySelector('#main');
@@ -302,14 +302,14 @@ function homeContent(profile, dashboard) {
 }
 
 async function startQuizFromHome(profile,dashboard,settings,startButton,status,onReady=null){
- const token=++viewToken;
+ const token=++viewToken,route=location.hash;
  startButton.disabled=true;status.textContent='';
  const old=[...startButton.childNodes];startButton.textContent='Menyiapkan…';startButton.setAttribute('aria-busy','true');
  try{
   const achievementBaseline=await captureAchievementBaseline(profile.id);
-  if(token!==viewToken||!startButton.isConnected)return false;
+  if(token!==viewToken||location.hash!==route||!startButton.isConnected)return false;
   const session=await api.startQuiz({profileId:profile.id,...settings});
-  if(token!==viewToken||!startButton.isConnected)return false;
+  if(token!==viewToken||location.hash!==route||!startButton.isConnected)return false;
   onReady?.();
   activeQuiz={profile,dashboard,settings,session,achievementBaseline,correct:0,skipped:0,answerHistory:[],locked:false,lastResult:null};
   renderQuiz();return true;
@@ -371,7 +371,7 @@ function reviewFeedbackContent(question,result,submitted){
  if(own||answer){const compare=element('div',{class:'review-answer-pair'+(own&&answer?' paired':'')});if(own)compare.append(answerBlock('Jawaban kamu',own,'review-answer-own'));if(answer)compare.append(answerBlock('Jawaban yang benar',answer,'review-answer-key'));content.append(compare);}
  const explanation=typeof result.explanation==='string'?result.explanation.trim():'';
  content.append(element('section',{class:'review-explanation'},[element('h3',{},[controlIcon('info'),text('span','Pembahasan')]),text('p',explanation||'Pembahasan belum tersedia untuk soal ini.',explanation?'':'review-explanation-missing')]));
- content.append(element('div',{class:'review-reflection'},[controlIcon(kind==='correct'?'check':'review'),text('span',kind==='correct'?'Jawaban kali ini tepat. Ingat alasan di balik jawabanmu.':kind==='skipped'?'Soal ini masih perlu dipelajari kembali.':'Tidak apa-apa. Perhatikan perbedaannya sebelum lanjut.')]));
+ content.append(element('div',{class:'review-reflection'},[controlIcon(kind==='correct'?'check':'review'),text('span',kind==='correct'?'Jawaban kali ini tepat. Pahami alasannya.':kind==='skipped'?'Soal ini masih perlu dipelajari kembali.':'Cermati perbedaan jawaban sebelum lanjut.')]));
  return content;
 }
 
@@ -517,19 +517,19 @@ function showReviewResult(state,summary){
  const message=m.complete?'Pertahankan pemahamanmu dan lanjutkan belajar.':m.remaining===null?'Rincian hasil belum tersedia.':m.remaining>0?'Soal yang belum tepat atau dilewati masih bisa kamu pelajari kembali.':'Terus belajar dengan teliti.';
  const hero=element('section',{class:'review-result-hero'},[
   element('div',{class:'review-result-copy'},[element('div',{class:'learn-result-kicker'},[controlIcon('check'),text('span','REVIEW SELESAI')]),element('div',{class:'learn-result-course'},[subjectIllustration(subject[0]),element('div',{},[text('h1',learningSubjectName(subject[1])),text('p','Grade '+profile.grade+' · '+display(m.total)+' soal')])]),element('h2',{tabindex:'-1',text:heading}),text('p',message,'review-result-message')]),
-  element('div',{class:'review-recovered-count'},[text('strong',display(m.correct)),text('span','soal berhasil diperbaiki')])
+  element('div',{class:'review-recovered-count'},[text('strong',display(m.correct)),text('span','dari '+display(m.total)+' soal diperbaiki')])
  ]);
- const stats=element('div',{class:'review-result-stats'},[['check',m.correct,'Berhasil diperbaiki','correct'],['info',m.wrong,'Belum tepat','wrong'],['skip',m.skipped,'Dilewati','skipped']].map(([icon,value,label,kind])=>element('div',{'data-outcome':kind},[controlIcon(icon),text('strong',display(value)),text('small',label)])));
+ const stats=element('div',{class:'review-result-stats'},[['check',m.correct,'Diperbaiki','correct'],['info',m.wrong,'Belum tepat','wrong'],['skip',m.skipped,'Dilewati','skipped']].map(([icon,value,label,kind])=>element('div',{'data-outcome':kind},[controlIcon(icon),text('strong',display(value)),text('small',label)])));
  const history=state.answerHistory||[],strip=element('div',{class:'learn-result-strip review-result-strip',role:'list','aria-label':'Hasil jawaban menurut urutan soal',style:'--result-count:'+Math.max(1,Math.min(m.total??1,10))});
  const labels={correct:'Berhasil diperbaiki',wrong:'Belum tepat',skipped:'Dilewati'};
- for(let i=0;i<Math.min(m.total??0,history.length);i++){const kind=history[i],label=labels[kind]||'Status tidak tersedia';strip.append(element('div',{class:'learn-result-segment '+(labels[kind]?kind:'unknown'),role:'listitem','aria-label':'Soal '+(i+1)+': '+label,title:'Soal '+(i+1)+': '+label},[text('span',String(i+1)),controlIcon(kind==='correct'?'tick':kind==='wrong'?'close':kind==='skipped'?'skip':'info')]));}
+ for(let i=0;i<Math.min(m.total??0,5);i++){const kind=history[i],label=labels[kind]||'Status tidak tersedia';strip.append(element('div',{class:'learn-result-segment '+(labels[kind]?kind:'unknown'),role:'listitem','aria-label':'Soal '+(i+1)+': '+label,title:'Soal '+(i+1)+': '+label},[text('span',String(i+1)),controlIcon(kind==='correct'?'tick':kind==='wrong'?'close':kind==='skipped'?'skip':'info')]));}
  const queueValue=text('strong','Memuat…','review-queue-value'),queueNote=text('p','Memeriksa antrean pelajaran setelah sesi ini.','review-queue-note');
- const queue=element('section',{class:'review-recovery-summary'},[element('div',{class:'review-queue-heading'},[controlIcon('review'),text('h3','Review pelajaran ini'),queueValue]),queueNote]);
+ const queue=element('section',{class:'review-recovery-summary','aria-live':'polite'},[element('div',{class:'review-queue-heading'},[controlIcon('review'),text('h3','Sisa Review pelajaran ini'),queueValue]),queueNote]);
  const rewards=element('section',{class:'learn-result-reward-section','aria-label':'Reward sesi'},[element('h3',{},[controlIcon('gift'),text('span','Reward sesi')]),element('div',{class:'learn-result-reward-grid'},[['star',summary.xpEarned,'XP','Experience points'],['coin',summary.coinsEarned,'','Coins']].map(([icon,value,unit,label])=>element('div',{class:'learn-result-reward'},[controlIcon(icon),element('div',{},[text('strong',value==null?'—':'+'+formatNumber(value)+(unit?' '+unit:'')),text('small',label)])])))]);
  if(Number(summary.perfectBonusCoins)>0)rewards.append(text('p','Termasuk bonus Perfect +'+formatNumber(summary.perfectBonusCoins)+' coins.','learn-perfect-note'));
  const actions=element('div',{class:'result-actions'}),status=text('p','','start-status');
  const home=button('','sig-button sig-button-primary',()=>renderHome(profile));setActionContent(home,'Kembali Home','home',{trailing:true,well:true});
- const again=button('','sig-button sig-button-secondary',async()=>{home.disabled=true;await startQuizFromHome(profile,state.dashboard,state.settings,again,status);if(home.isConnected)home.disabled=false;});setActionContent(again,'Lanjut Review','review');again.hidden=true;actions.append(again,home);
+ let checkingQueue=false;const again=button('','sig-button sig-button-secondary',async()=>{if(checkingQueue)return;checkingQueue=true;again.disabled=true;home.disabled=true;status.textContent='Memeriksa antrean…';try{const n=await refreshQueue();if(!card.isConnected||location.hash!==route)return;if(n===null||n===0){status.textContent=n===0?'Antrean sudah kosong.':'Antrean belum dapat dikonfirmasi.';return;}const ok=await startQuizFromHome(profile,state.dashboard,state.settings,again,status);if(!ok&&card.isConnected&&location.hash===route)await refreshQueue();}finally{checkingQueue=false;if(card.isConnected){again.disabled=false;home.disabled=false;}}});setActionContent(again,'Lanjut Review','review');again.hidden=true;const retry=button('','sig-button sig-button-secondary review-queue-retry',()=>refreshQueue());setActionContent(retry,'Muat ulang antrean','review');retry.hidden=true;queue.append(retry);actions.append(again,home);
  const companion=createCompanion(profile,m.complete?'perfect':m.correct>0?'result-great':'result-support',1,'learn-result-companion');
  const score=element('div',{class:'review-secondary-score'},[text('span','Nilai sesi (tercatat seperti biasa)'),text('strong',m.score===null?'—':String(m.score)+' / 100')]);
  const card=element('section',{class:'result-panel signature-result-card learn-celebration-card review-result-card'},[hero,stats,element('section',{class:'learn-result-history'},[text('h3','Hasil tiap soal'),strip]),queue,score,rewards,companion,actions,status]);
@@ -537,7 +537,7 @@ function showReviewResult(state,summary){
  const baseline=state.achievementBaseline;state.achievementBaseline=null;
  celebrateSessionAchievements(profile.id,baseline,card);
  const route=location.hash;
- api.dashboard(profile.id,{force:true}).then(fresh=>{if(!card.isConnected||location.hash!==route)return;const n=reviewQueueCount(fresh,profile.id,state.settings.subjectId);state.dashboard=fresh;queueValue.textContent=n===null?'—':formatNumber(n)+' soal';queueNote.textContent=n===null?'Jumlah antrean belum dapat dikonfirmasi.':n===0?'Tidak ada soal yang tercatat perlu diulang pada pelajaran ini.': 'Jumlah antrean terakhir dari sistem, termasuk soal di luar sesi ini.';again.hidden=n===null||n===0;}).catch(()=>{if(card.isConnected){queueValue.textContent='—';queueNote.textContent='Antrean belum berhasil dimuat. Kamu bisa kembali ke Home.';}});
+ let queueRequest=0;async function refreshQueue(){const token=++queueRequest;again.hidden=true;retry.hidden=true;queueValue.textContent='Memuat…';queueNote.textContent='Memeriksa antrean terbaru.';let n=null;try{const fresh=await api.dashboard(profile.id,{fresh:true});if(!card.isConnected||location.hash!==route||token!==queueRequest)return null;n=reviewQueueCount(fresh,profile.id,state.settings.subjectId);if(n!==null)state.dashboard=fresh;}catch{/* show unknown, never zero */}if(!card.isConnected||location.hash!==route||token!==queueRequest)return null;const kind=reviewQueueStatus(n);queue.dataset.state=kind;queueValue.textContent=n===null?'—':formatNumber(n)+' soal';queueNote.textContent=kind==='unknown'?'Antrean belum bisa dikonfirmasi. Coba muat ulang.':kind==='empty'?'Antrean pelajaran ini sudah kosong.':'Termasuk soal di luar sesi ini.';again.hidden=kind!=='ready';retry.hidden=kind!=='unknown';return n;}refreshQueue();
 }
 
 function showResult(state,summary){

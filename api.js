@@ -69,7 +69,9 @@ export function createApiClient(baseUrl,fetchImpl=globalThis.fetch){
   },
   async me(){return call('/v1/auth/me',{method:'GET'});},
   async logout(){try{return await call('/v1/auth/logout',{method:'POST',body:'{}'});}finally{clearSessionToken();}},
-  async dashboard(profileId,{force=false}={}){
+  async dashboard(profileId,{force=false,fresh=false}={}){
+   // Review recovery needs a new request, not a pre-answer in-flight dashboard.
+   if(fresh)return call(`/v1/dashboard/${encodeURIComponent(profileId)}`,{method:'GET',cache:'no-store'});
    const key=dashboardKey(baseUrl,profileId);
    const cached=dashboardCache.get(key);
    const age=cached?Date.now()-cached.fetchedAt:Infinity;

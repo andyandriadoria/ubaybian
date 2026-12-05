@@ -1,4 +1,4 @@
-import {openSignatureReview} from './review-modal.js?v=0.14.0';
+import {openSignatureReview} from './review-modal.js?v=0.14.3';
 import {apiBase,backendEnabled} from './config.js';
 import {findProfile} from './profiles.js';
 
@@ -39,7 +39,7 @@ function modal(title,icon='🤖'){
 
 function openReview(profile){
  if(activeModal)activeModal.close(true);
- openSignatureReview(profile,{load:()=>call('/v1/dashboard/'+encodeURIComponent(profile.id)),start:args=>new Promise(resolve=>{
+ openSignatureReview(profile,{load:()=>call('/v1/dashboard/'+encodeURIComponent(profile.id),{cache:'no-store'}),start:args=>new Promise(resolve=>{
   const event=new CustomEvent('ubaybian:start-review',{cancelable:true,detail:{profileId:profile.id,...args,resolve}});
   if(document.dispatchEvent(event))resolve(false);
  })});

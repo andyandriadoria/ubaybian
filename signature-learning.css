@@ -395,3 +395,20 @@ body.signature-learning .learn-celebration-workspace .learn-celebration-card{pad
 .signature-review-result .result-actions [hidden]{display:none!important}
 @media(max-width:600px){.signature-review-session .review-answer-pair.paired{grid-template-columns:1fr}.signature-review-result .review-result-hero{grid-template-columns:minmax(0,1fr) 100px;padding:13px;gap:8px}.signature-review-result .review-result-hero h2{font-size:18px}.signature-review-result .review-result-message{font-size:12px}.signature-review-result .review-recovered-count{padding:10px 5px}.signature-review-result .review-recovered-count strong{font-size:36px}.signature-review-result .review-recovered-count span{font-size:11px}.signature-review-result .review-result-stats small{font-size:11px}}
 @media(max-width:340px){.signature-review-result .review-result-hero{grid-template-columns:1fr}.signature-review-result .review-recovered-count{justify-items:start;text-align:left}}
+
+/* v0.14.3 — refinement scoped to Review. */
+.signature-review-session .review-feedback-detail{gap:8px}
+.signature-review-session .review-answer-pair>div,.signature-review-session .review-explanation{padding:10px 12px}
+.signature-review-session .review-explanation p{max-width:76ch;overflow-wrap:anywhere;word-break:normal;white-space:pre-wrap;line-height:1.65}
+.signature-review-session .review-answer-pair strong{overflow-wrap:anywhere}
+.signature-review-session .review-reflection{line-height:1.5}
+.signature-review-session .learn-feedback-content{min-width:0}
+.signature-review-result .review-result-hero{padding:16px;gap:12px}
+.signature-review-result .review-recovered-count{padding:12px 8px}
+.signature-review-result .review-result-stats>div{padding:8px 4px}
+.signature-review-result .review-recovery-summary[data-state=empty]{background:#eff7f2;border-color:#b9d9ca}
+.signature-review-result .review-recovery-summary[data-state=unknown] .review-queue-value{color:#52677a}
+.signature-review-result .review-queue-retry{justify-self:start;min-height:44px}
+.signature-review-result .review-result-message{overflow-wrap:anywhere}
+.signature-review-result .review-secondary-score{border-top:1px solid #dfe5eb;padding-top:7px}
+@media(max-width:600px){.signature-review-session .review-answer-pair>div,.signature-review-session .review-explanation{padding:10px}.signature-review-session .review-explanation p{font-size:14px}.signature-review-result .review-result-hero{padding:12px;gap:8px}.signature-review-result .review-recovered-count span{overflow-wrap:anywhere}.signature-review-result .review-result-stats small{line-height:1.3}}

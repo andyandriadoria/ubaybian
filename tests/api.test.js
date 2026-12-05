@@ -21,3 +21,5 @@ test('quiz calls send bearer session and idempotency key',async()=>{
  assert.equal(calls[1].options.headers.get('Idempotency-Key'),'idem-1');
  clearSessionToken();
 });
+
+test('fresh dashboard bypasses a pending pre-answer dashboard',async()=>{let calls=0,resolveOld;const api=createApiClient('https://review-fresh.example.com',async()=>{const i=++calls;if(i===1)await new Promise(r=>resolveOld=r);return {ok:true,status:200,json:async()=>({stats:{reviewTotal:i===1?8:3}})};});const old=api.dashboard('bian');const fresh=await api.dashboard('bian',{fresh:true});assert.equal(fresh.stats.reviewTotal,3);assert.equal(calls,2);resolveOld();await old;});

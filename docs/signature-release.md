@@ -37,3 +37,7 @@ Review-only deliberate choice confirmation, calm teal session accents, completed
 ## v0.14.2 — Review Feedback & Recovery
 
 Review-specific answer comparison and server-provided explanations, supportive reflection, recovery-first completion summary, secondary score, and a separately refreshed subject queue count. Continue Review requests a new session via the existing engine. Missing data remains unknown; successful session answers are not claims of permanent mastery. No grading, XP, queue, backend or bank changes. Preview first.
+
+## v0.14.3 — Review Experience Refinement
+
+Compact selector, feedback and completion UI; preserve complete long explanations. Validate actual dashboard contract (profileId may be omitted by authenticated per-profile endpoint), reject explicit mismatches and inconsistent counts. Fresh queue reads bypass in-flight client cache; recheck before continuation; recover from empty, stale and unavailable queue states. No backend, grading, rewards or bank edits. Preview first.

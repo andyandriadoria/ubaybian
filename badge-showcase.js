@@ -1,4 +1,4 @@
-import {levelUp,showRobotLevelUp} from './robot-lab.js?v=0.14.2';
+import {levelUp,showRobotLevelUp} from './robot-lab.js?v=0.14.3';
 import { apiBase, backendEnabled } from './config.js';
 import {createChoiceMenu,controlIcon,setActionContent,setNavigationContent} from './signature-ui.js?v=0.11.4';
 import { createApiClient } from './api.js?v=0.6.2';
