@@ -5,7 +5,7 @@ import {arcadeReceipt,arcadeAchievement} from '../brain-games-model.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('arcade production uses family channel, current cache keys and one stylesheet',()=>{
  const version=read('version.js').match(/const VERSION = '([^']+)'/)[1], html=read('index.html'), js=read('brain-games.js');
- assert.equal(JSON.parse(read('package.json')).version,version.replace(/^(\d+\.\d+\.\d+)\.(\d+)$/,'JSON.parse(read('package.json')).version-$2'));
+ assert.equal(JSON.parse(read('package.json')).version,version.replace(/^(\d+\.\d+\.\d+)\.(\d+)$/,'$1-$2'));
  assert.match(read('version.js'),/const CHANNEL = '(family|signature preview)'/);
  assert.doesNotMatch(html,/preview[-_]|DESIGN PREVIEW/);
  assert.doesNotMatch(read('public-config.js'),/preview-api|preview-only/);

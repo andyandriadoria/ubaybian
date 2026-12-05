@@ -22,10 +22,10 @@ test('family release contains all six original robot illustrations and productio
 test('release references use one current module version and retain family channel',()=>{
  const version=read('version.js').match(/const VERSION = '([^']+)'/)[1];
  const pkg=JSON.parse(read('package.json'));
- assert.equal(pkg.version,version.replace(/^(\d+\.\d+\.\d+(?:\.\d+)?)\.(\d+)$/,'pkg.version-$2'));
+ assert.equal(pkg.version,version.replace(/^(\d+\.\d+\.\d+)\.(\d+)$/,'$1-$2'));
  assert.match(read('version.js'),/const CHANNEL = '(family|signature preview)'/);
  const files=['app.js','assessment.js','badge-showcase.js','bootstrap.js','index.html'];
- for(const file of files){const source=read(file);for(const m of source.matchAll(/(?:robot-lab|assessment|badge-showcase|bootstrap|app|version)\.js\?v=(\d+\.\d+\.\d+)/g))assert.equal(m[1],version,file+' '+m[0]);}
+ for(const file of files){const source=read(file);for(const m of source.matchAll(/(?:robot-lab|assessment|badge-showcase|bootstrap|app|version)\.js\?v=(\d+\.\d+\.\d+(?:\.\d+)?)/g))assert.equal(m[1],version,file+' '+m[0]);}
 });
 test('existing max-level users are not celebrated again and pending XP is never ownership',()=>{
  const old={xp:3947,level:{level:6}},after={xp:4050,level:{level:6}};
