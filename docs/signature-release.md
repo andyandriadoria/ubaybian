@@ -123,3 +123,8 @@ Promote approved v0.17.1.2 welcome/profile experience to family channel. Origina
 ## v0.18.0 — Signature Loading & Transition Experience
 
 Preview only. Profile-aware loading and destination skeletons, family session verification, slow connection feedback, explicit read retry, route guards, cache reuse and motion preferences. No backend/schema/bank changes. No simulated progress percentages or extra minimum loading time. Existing quiz/exam write flows remain unchanged.
+
+
+## v0.18.1 — Signature Transition Final Polish
+
+Preview. Defer loading artwork by 140ms without delaying data delivery; clear previous profile content immediately, retain Signature navigation, cancel stale visual timers, simplify motion, improve destination-specific skeletons and explicit error feedback. No changes to assessment, data, backend or authentication contract.

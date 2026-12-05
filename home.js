@@ -43,7 +43,7 @@ import {signatureIcon} from './signature-icons.js?v=0.11.4';
   }
   function enhance(){
     scheduled=false;
-    const isHome=Boolean(document.querySelector('.home-screen,.signature-report,.signature-robot,.arcade-hub,.st-view[data-profile]'));
+    const isHome=Boolean(document.querySelector('.home-screen,.signature-report,.signature-robot,.arcade-hub,.st-view[data-profile]'))||(document.body.classList.contains('signature-loading')&&!document.body.classList.contains('signature-loading-family'));
     document.body.classList.toggle('adventure-home',isHome);
     syncProfileMenu(isHome);
     const brand=document.querySelector('.signature-brand');
