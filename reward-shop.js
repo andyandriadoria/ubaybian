@@ -6,7 +6,7 @@ const fmt=n=>new Intl.NumberFormat('id-ID').format(n);
 const amount=v=>((typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&Number.isSafeInteger(Number(v))&&Number(v)>=0)?Number(v):null;
 export function rewardModel(shop){
  const balance=amount(shop?.balance),available=amount(shop?.available),reserved=amount(shop?.reserved);
- const valid=balance!==null&&available!==null&&reserved!==null&&available<=balance;
+ const valid=balance!==null&&available!==null&&reserved!==null&&available===Math.max(0,balance-reserved);
  const rewards=(Array.isArray(shop?.rewards)?shop.rewards:[]).filter(r=>r?.id!=null&&typeof r.name==='string'&&amount(r.cost)!==null).map(r=>({...r,cost:amount(r.cost),affordable:valid&&available>=amount(r.cost)}));
  return {valid,balance,available,reserved,rewards,requests:Array.isArray(shop?.requests)?shop.requests:[]};
 }
@@ -18,7 +18,7 @@ let active=null;
 export function openSignatureRewardShop(profile,{call,onChange}){
  if(!profile||active||document.querySelector('dialog[open],.ub-modal-overlay,.parent-pin-dialog-overlay'))return;
  const route=location.hash,owner=()=>{try{return localStorage.getItem('ubaybian:family-session:v1')||'';}catch{return '';}},token=owner(),opener=document.activeElement;
- let closed=false,busy=false,serial=0,model=null,needsRefresh=false;
+ let closed=false,busy=false,serial=0,model=null,needsRefresh=false,readController=null;
  const overlay=el('div','srw-overlay'),box=el('section','srw-dialog');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','srw-title');box.dataset.profile=profile.id;
  const header=el('header','srw-header'),heading=el('div','srw-heading'),title=el('h2','','Reward Shop');title.id='srw-title';heading.append(el('p','srw-kicker','YOUR REWARDS'),title,el('p','srw-subtitle','Hadiah untuk usaha belajarmu, '+profile.name+'.'));
  const close=btn('','srw-close',()=>dismiss());close.setAttribute('aria-label','Tutup Reward Shop');close.append(controlIcon('close'));header.append(icon('gift','srw-header-icon'),heading,close);
@@ -26,7 +26,7 @@ export function openSignatureRewardShop(profile,{call,onChange}){
  const shell=document.querySelector('.shell'),wasInert=shell?.inert;if(shell)shell.inert=true;
  const oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
  const here=()=>!closed&&overlay.isConnected&&location.hash===route&&owner()===token;
- function dismiss(force=false){if(closed||(!force&&busy))return;closed=true;serial++;active=null;document.removeEventListener('keydown',key);window.removeEventListener('hashchange',routeChange);overlay.remove();if(shell)shell.inert=wasInert;document.body.style.overflow=oldOverflow;if(opener?.isConnected&&location.hash===route)opener.focus({preventScroll:true});}
+ function dismiss(force=false){if(closed||(!force&&busy&&!readController))return;closed=true;serial++;readController?.abort();document.querySelector('.signature-parent-dialog .parent-pin-cancel')?.click();active=null;document.removeEventListener('keydown',key);window.removeEventListener('hashchange',routeChange);overlay.remove();if(shell)shell.inert=wasInert;document.body.style.overflow=oldOverflow;if(opener?.isConnected&&location.hash===route)opener.focus({preventScroll:true});}
  function routeChange(){if(!here())dismiss(true);}
  function key(e){if(document.querySelector('.parent-pin-dialog-overlay'))return;if(e.key==='Escape'){e.preventDefault();dismiss();}if(e.key==='Tab'){const nodes=[...overlay.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled)')].filter(n=>n.getClientRects().length);if(!nodes.length)return;const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&(document.activeElement===first||!overlay.contains(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!overlay.contains(document.activeElement))){e.preventDefault();first.focus();}}}
  document.addEventListener('keydown',key);window.addEventListener('hashchange',routeChange);overlay.addEventListener('click',e=>{if(e.target===overlay)dismiss();});document.body.append(overlay);active=overlay;close.focus({preventScroll:true});
@@ -34,7 +34,7 @@ export function openSignatureRewardShop(profile,{call,onChange}){
  function action(label,cls,allowed,fn){const b=btn(label,cls,fn);b.dataset.rwAction='1';b.dataset.allowed=String(allowed);b.disabled=busy||needsRefresh||!allowed;return b;}
  function state(heading,detail){const n=el('div','srw-state');n.append(icon('gift','srw-state-icon'),el('h3','',heading),el('p','',detail));return n;}
  function failure(copy){content.replaceChildren(state('Reward Shop belum tersedia',copy),btn('Coba lagi','srw-secondary',load));}
- async function load(){if(!here()||busy)return;const seq=++serial;needsRefresh=false;message.textContent='';content.replaceChildren(state('Menyiapkan hadiah…','Memuat saldo coins dan pilihan hadiah.'));lock(true);try{const data=await call('/v1/rewards/'+encodeURIComponent(profile.id),{cache:'no-store'});if(!here()||seq!==serial)return;model=rewardModel(data);if(!model.valid)failure('Saldo belum dapat dikonfirmasi.');else render();}catch(e){if(here()&&seq===serial)failure('Periksa koneksi lalu coba lagi.');}finally{if(here()&&seq===serial)lock(false);}}
+ async function load(){if(!here()||busy)return;const seq=++serial;needsRefresh=false;message.textContent='';content.replaceChildren(state('Menyiapkan hadiah…','Memuat saldo coins dan pilihan hadiah.'));lock(true);const controller=new AbortController();readController=controller;close.disabled=false;const timer=setTimeout(()=>controller.abort(),12000);try{const data=await call('/v1/rewards/'+encodeURIComponent(profile.id),{cache:'no-store',signal:controller.signal});if(!here()||seq!==serial)return;model=rewardModel(data);if(!model.valid)failure('Saldo belum dapat dikonfirmasi.');else render();}catch(e){if(here()&&seq===serial)failure('Periksa koneksi lalu coba lagi.');}finally{clearTimeout(timer);if(readController===controller)readController=null;if(here()&&seq===serial)lock(false);}}
  function render(){
   const m=model;content.replaceChildren();const wallet=el('section','srw-wallet'),balance=el('div','srw-wallet-balance'),total=el('div','srw-wallet-total');total.append(icon('coin','srw-coin'),el('strong','',fmt(m.available)),el('span','','coins'));balance.append(el('span','srw-wallet-label','COINS TERSEDIA'),total,el('p','','Kumpulkan coins, pilih hadiah favoritmu.'));
   const summary=el('div','srw-wallet-summary');for(const [label,value] of [['Total saldo',m.balance],['Menunggu persetujuan',m.reserved]]){const row=el('div','srw-wallet-row');row.append(el('span','',label),el('strong','',fmt(value)+' coins'));summary.append(row);}wallet.append(balance,summary);content.append(wallet);
