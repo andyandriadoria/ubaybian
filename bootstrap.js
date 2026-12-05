@@ -1,5 +1,6 @@
+import {showSignatureLoading,showSignatureError,clearSignatureLoading,awaitRead} from './signature-transition.js?v=0.18.0';
 import {apiBase,backendEnabled} from './config.js';
-import {ApiError,clearSessionToken,createApiClient,getSessionToken} from './api.js?v=0.17.2';
+import {ApiError,clearSessionToken,createApiClient,getSessionToken} from './api.js?v=0.18.0';
 
 const main=document.querySelector('#main');
 const switchButton=document.querySelector('#switch-profile');
@@ -32,6 +33,7 @@ function welcomeIcon(name){
 }
 export function welcomeGreeting(hour){return hour<11?'Good morning, explorers!':hour<17?'Ready for another adventure?':'Welcome back, explorers!';}
 function showLogin(message=''){
+ clearSignatureLoading(main);
  document.body.dataset.profile='';
  document.body.classList.add('login-gateway','signature-welcome');
  if(switchButton)switchButton.hidden=true;
@@ -42,7 +44,7 @@ function showLogin(message=''){
  const hero=node('section',{class:'welcome-hero','aria-labelledby':'welcome-headline'});
  const headline=node('h2',{id:'welcome-headline'},[text('span','Small steps.'),text('span','Big adventures.','welcome-gold')]);
  const art=node('div',{class:'welcome-art','aria-hidden':'true'},[
-  node('img',{src:'assets/welcome-orbit.svg?v=0.17.2',class:'welcome-orbit',alt:'',width:'600',height:'360'}),
+  node('img',{src:'assets/welcome-orbit.svg?v=0.18.0',class:'welcome-orbit',alt:'',width:'600',height:'360'}),
   node('img',{src:'assets/companion-ubay-happy.svg',class:'welcome-robot welcome-ubay',alt:'',width:'240',height:'240'}),
   node('img',{src:'assets/companion-bian-happy.svg',class:'welcome-robot welcome-bian',alt:'',width:'240',height:'240'})
  ]);
@@ -101,10 +103,16 @@ document.addEventListener('click',(event)=>{
 });
 
 async function start(){
- if(!backendEnabled){await import('./app.js?v=0.17.2');return;}
+ if(!backendEnabled){await import('./app.js?v=0.18.0');return;}
  if(!getSessionToken()){showLogin();return;}
- try{const account=await api.me();installLogout(account.family);await import('./app.js?v=0.17.2');}
- catch(error){clearSessionToken();showLogin(error instanceof ApiError&&error.status===401?'Sesi sudah berakhir. Silakan masuk lagi.':'Tidak dapat memverifikasi sesi keluarga.');}
+ const loading=showSignatureLoading(main,{page:'family'});
+ try{
+  const account=await awaitRead(()=>api.me());installLogout(account.family);
+  await import('./app.js?v=0.18.0');
+ }catch(error){
+  if(error instanceof ApiError&&(error.status===401||error.status===403)){clearSessionToken();showLogin('Sesi sudah berakhir. Silakan masuk lagi.');}
+  else showSignatureError(main,{page:'family',onRetry:()=>location.reload()});
+ }finally{loading.dispose();}
 }
 
 start();

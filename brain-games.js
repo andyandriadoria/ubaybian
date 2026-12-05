@@ -1,6 +1,6 @@
-import {createArcadeSound} from './brain-games-audio.js?v=0.17.2';
+import {createArcadeSound} from './brain-games-audio.js?v=0.18.0';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {arcadeStatus,arcadeCount,arcadeLabel,keypadValue,validArcadeAnswer,arcadeSeconds,nextStreak,arcadeAchievement,arcadeReceipt} from './brain-games-model.js?v=0.17.2';
+import {arcadeStatus,arcadeCount,arcadeLabel,keypadValue,validArcadeAnswer,arcadeSeconds,nextStreak,arcadeAchievement,arcadeReceipt} from './brain-games-model.js?v=0.18.0';
 import {apiBase,backendEnabled} from './config.js';
 import {findProfile} from './profiles.js';
 

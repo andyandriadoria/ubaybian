@@ -1,4 +1,4 @@
-import {openSignatureReview} from './review-modal.js?v=0.17.2';
+import {openSignatureReview} from './review-modal.js?v=0.18.0';
 import {apiBase,backendEnabled} from './config.js';
 import {findProfile} from './profiles.js';
 

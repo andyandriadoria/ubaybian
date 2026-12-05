@@ -1,15 +1,16 @@
-import {renderArcadeHub} from './arcade-hub.js?v=0.17.2';
-import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.17.2';
-import {renderRobotLab} from './robot-lab.js?v=0.17.2';
+import {showSignatureLoading,showSignatureError,clearSignatureLoading,arriveSignature,awaitRead} from './signature-transition.js?v=0.18.0';
+import {renderArcadeHub} from './arcade-hub.js?v=0.18.0';
+import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.18.0';
+import {renderRobotLab} from './robot-lab.js?v=0.18.0';
 import {renderSignatureReport} from './signature-report.js?v=0.12.5';
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.17.2';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.18.0';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.17.2';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.17.2';
+import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.18.0';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.18.0';
 import {createCompanion,updateCompanion} from './learning-companion.js?v=0.11.7';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
-import {createApiClient,ApiError} from './api.js?v=0.17.2';
+import {createApiClient,ApiError} from './api.js?v=0.18.0';
 import {newIdempotencyKey} from './quiz.js?v=0.11.7';
 
 const main=document.querySelector('#main');
@@ -70,10 +71,6 @@ function setTopbar(profile,page){
  if(profileNav)profileNav.hidden=!profile;
  if(switchButton)switchButton.hidden=!profile;
  [[navHome,'home'],[navReport,'report'],[navRobot,'robot']].forEach(([node,id])=>{if(node)node.classList.toggle('active',page===id);});
-}
-
-function loadingCard(label='Menyiapkan ruang belajar…'){
- return element('section',{class:'loading-card'},[text('span','🤖','loading-icon'),text('strong',label),text('p','Sebentar ya, data progres sedang disiapkan.')]);
 }
 
 function showProfiles(){
@@ -170,7 +167,7 @@ function sidebar(profile,dashboard,signature=false){
  const reviewTile=element('div',{class:'side-tile review-tile'},[text('span','🔁','side-tile-icon'),element('div',{},[text('div','Review','side-tile-text'),text('div',stats.reviewTotal?`${stats.reviewTotal} soal perlu diulang`:'Semua aman untuk sekarang','side-tile-sub')])]);
  const arcade=element('section',{class:'arcade-feature arcade-home-tile','aria-label':'UbayBian Arcade'},[
   element('span',{class:'af-copy'},[text('span','UBAYBIAN ARCADE','af-kicker'),text('strong','Arcade','af-title'),text('span','Play. Think. Level up.','af-description')]),
-  element('img',{src:'assets/arcade-controller.svg?v=0.17.2',class:'af-art',alt:'',width:'240',height:'170'})
+  element('img',{src:'assets/arcade-controller.svg?v=0.18.0',class:'af-art',alt:'',width:'240',height:'170'})
  ]);
  const enterArcade=element('button',{type:'button',class:'af-cta','aria-label':'Enter Arcade'},[controlIcon('play'),text('span','Enter Arcade'),controlIcon('arrow')]);
  enterArcade.addEventListener('click',()=>navTo('arcade'));arcade.append(enterArcade);aside.append(arcade,badgeList(profile,dashboard,signature));
@@ -626,16 +623,26 @@ function reportContent(profile,dashboard){return renderSignatureReport(profile,d
 function robotContent(profile,dashboard){return renderRobotLab(profile,dashboard);}
 
 async function loadDashboardPage(profile,page,force=false){
- const token=++viewToken;setTopbar(profile,page);preference(profile.id);main.replaceChildren(loadingCard());
+ const token=++viewToken,route=location.hash;setTopbar(profile,page);preference(profile.id);
+ const stillHere=()=>token===viewToken&&location.hash===route&&!document.querySelector('#logout-family')?.disabled;
+ const loading=showSignatureLoading(main,{profile,page});
  try{
-  const dashboard=await api.dashboard(profile.id);if(token!==viewToken)return;
+  const dashboard=await awaitRead(()=>api.dashboard(profile.id,force?{fresh:true}:{}));
+  if(!stillHere())return;
+  if(dashboard?.profileId&&dashboard.profileId!==profile.id)throw new Error('Profile mismatch');
   const content=page==='report'?reportContent(profile,dashboard):page==='robot'?robotContent(profile,dashboard):homeContent(profile,dashboard);
-  main.replaceChildren(page==='report'||page==='robot'?content:learningLayout(profile,dashboard,content));
- }catch(error){if(token!==viewToken)return;main.replaceChildren(element('section',{class:'loading-card error-state'},[text('span','🛠️','loading-icon'),text('strong','Ruang belajar belum bisa dibuka'),text('p',errorMessage(error))]));}
+  const view=page==='report'||page==='robot'?content:learningLayout(profile,dashboard,content);
+  clearSignatureLoading(main);main.replaceChildren(view);arriveSignature(view);
+ }catch(error){
+  if(!stillHere())return;
+  const auth=error instanceof ApiError&&(error.status===401||error.status===403);
+  showSignatureError(main,{profile,page,auth,onRetry:()=>{if(stillHere()){if(auth)location.reload();else loadDashboardPage(profile,page,true);}}});
+ }finally{loading.dispose();}
 }
 function renderHome(profile){const hash=`#/${profile.id}/home`;if(location.hash===hash)render();else location.hash=hash;}
 
 function render(){
+ clearSignatureLoading(main);
  main.querySelector('.arcade-hub')?.dispose?.();
  document.body.classList.remove('signature-learning','signature-assessment');activeQuiz=null;const state=routeState();
  if(state.page==='profiles'){++viewToken;showProfiles();return;}
