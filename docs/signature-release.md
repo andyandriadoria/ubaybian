@@ -93,3 +93,7 @@ Remove the Daily Arcade XP card from the Hub only. Keep per-game records, inline
 ## v0.16.2 — Memory Matrix Gameplay Transformation
 
 New spatial pattern game replaces numeric grid in Hub; separate memory-matrix game ID, legacy records preserved. Five rounds, one point/XP per exact pattern, shared 50 XP cap. Bian 3–4 square grid, 3–5 lights, 4.5–5s observe; Ubay 4–5 square grid, 4–7 lights, 3–4s observe. Preview simulation only. Backend support committed but not deployed; production release requires coordinated backend deployment. No DB schema changes.
+
+## v0.16.3 — Immersive Memory Matrix Experience
+
+Three-second mission preparation and one-second round preparation; dedicated original synth cues with shared sound preferences, profile-specific companion poses, exact-position feedback, session-local best streak, confirmed perfect mission celebration. Existing score, timing of pattern observation, game ID and reward contract unchanged. Preview only.
