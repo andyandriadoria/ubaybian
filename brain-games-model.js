@@ -17,3 +17,6 @@ export function keypadValue(value,key){
  if(/^[0-9]$/.test(key)&&clean.length<3)return clean+key;
  return clean;
 }
+
+export const arcadeSeconds=(deadline,now)=>Math.max(0,Math.min(60,Math.ceil((deadline-now)/1000)));
+export const nextStreak=(streak,correct)=>correct?Math.max(0,Number.isSafeInteger(streak)?streak:0)+1:0;

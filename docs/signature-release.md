@@ -53,3 +53,7 @@ Signature Arcade foundation for the existing Speed Math Reactor: native modal, p
 ## v0.15.1 — Signature Arcade Visual Transformation
 
 Dark futuristic arena, cyan/gold instrument HUD, larger profile character, integrated numeric keypad with read-only answer slot and physical keyboard support, adaptive two-column arena and compact mobile layout, unified result screen. Existing timer, generator, score, rewards and API endpoints preserved. Countdown, combo/streak and sound deferred to subsequent gameplay refinement. Preview first.
+
+## v0.15.2 — Immersive Gameplay & Interaction
+
+Three-second countdown plus GO before 60-second deadline; responsive score/robot reaction, session-only combo, final five-second cues, nine original Web Audio cues, locally saved mute and volume (default 40%). No reward multiplier, bank or backend edits. Audio unavailable or blocked fails silently. Preview first.

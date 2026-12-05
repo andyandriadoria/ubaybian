@@ -1,5 +1,6 @@
+import {createArcadeSound} from './brain-games-audio.js?v=0.15.2';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {arcadeStatus,arcadeCount,arcadeLabel,keypadValue,validArcadeAnswer} from './brain-games-model.js?v=0.15.1';
+import {arcadeStatus,arcadeCount,arcadeLabel,keypadValue,validArcadeAnswer,arcadeSeconds,nextStreak} from './brain-games-model.js?v=0.15.2';
 import {apiBase,backendEnabled} from './config.js';
 import {findProfile} from './profiles.js';
 
@@ -29,7 +30,8 @@ function openMathReactor(profile){
 
   let sessionId='';
   let timerId=null;
-  let flashTimer=null;
+  let flashTimer=null,pulseTimer=null,countdownTimer=null,deadline=0,streak=0,bestStreak=0,scoreFrame=null;
+  const audio=createArcadeSound();
   let timeLeft=60;
   let scoreValue=0;
   let correctAnswer=0,challengeIndex=0;
@@ -51,7 +53,12 @@ function openMathReactor(profile){
   brandText.append(el('p','reactor-kicker','UBAYBIAN ARCADE'),el('h2','reactor-title','Speed Math Reactor'),el('p','reactor-subtitle','Speed challenge · '+profile.name+' · Grade '+profile.grade));
   const bolt=el('div','reactor-bolt');bolt.append(controlIcon('flame'));brand.append(bolt,brandText);
   const closeBtn=button('×','reactor-close',()=>close());closeBtn.setAttribute('aria-label','Tutup Math Reactor');
-  top.append(brand,closeBtn);
+  const soundToggle=button('','arcade-sound-toggle',()=>{audio.set({enabled:!audio.preferences.enabled});audio.unlock();syncSound();if(audio.preferences.enabled)audio.play('tap');});
+  const volumeWrap=el('label','arcade-volume','Volume'),volume=el('input');volume.type='range';volume.min='0';volume.max='100';volume.step='5';volume.setAttribute('aria-label','Volume suara arcade');const volumeValue=el('output');volumeWrap.append(volume,volumeValue);
+  volume.addEventListener('input',()=>{audio.set({volume:Number(volume.value)});audio.unlock();syncSound();});
+  volume.addEventListener('change',()=>audio.play('tap'));
+  function syncSound(){const p=audio.preferences;soundToggle.textContent=p.enabled?'🔊':'🔇';soundToggle.setAttribute('aria-label',p.enabled?'Matikan suara arcade':'Aktifkan suara arcade');soundToggle.setAttribute('aria-pressed',String(p.enabled));soundToggle.title=p.enabled?'Sound on':'Sound off';volume.value=String(p.volume);volumeValue.textContent=p.volume+'%';volume.disabled=!p.enabled||!audio.supported;soundToggle.disabled=!audio.supported;}
+  syncSound();const topActions=el('div','arcade-top-actions');topActions.append(volumeWrap,soundToggle,closeBtn);top.append(brand,topActions);
   const stage=el('div','reactor-stage');
   shell.append(top,stage);overlay.append(shell);document.body.append(overlay);document.body.style.overflow='hidden';
 
@@ -80,15 +87,18 @@ function openMathReactor(profile){
   const missionLabel=el('div','arcade-mission-label');missionLabel.append(avatar,el('span','','MISSION ACTIVE'),el('span','arcade-live-dot'));
   const input=el('input','reactor-input');input.type='text';input.readOnly=true;input.inputMode='none';input.autocomplete='off';input.placeholder='—';input.setAttribute('aria-label','Jawaban Speed Math');input.setAttribute('aria-describedby','arcade-input-help');
   const help=el('p','arcade-input-help','Masukkan jawabanmu');help.id='arcade-input-help';
-  questionCard.append(challenge,question,input,help);
+  const reaction=el('div','arcade-reaction'),reactionArt=el('img');reactionArt.src=img.src;reactionArt.alt='';const reactionText=el('span','','Fokus dan jawab dengan teliti.');reaction.append(reactionArt,reactionText);
+  questionCard.append(challenge,question,input,help,reaction);
   const answerDock=el('div','reactor-answer-dock'),keypad=el('div','arcade-keypad');keypad.setAttribute('role','group');keypad.setAttribute('aria-label','Keypad angka');
   const keys=['1','2','3','4','5','6','7','8','9','clear','0','back'];
   const keyButtons=keys.map(key=>{const b=button(key==='clear'?'C':key==='back'?'⌫':key,'arcade-key',()=>applyKey(key));b.dataset.key=key;b.setAttribute('aria-label',key==='clear'?'Hapus semua':key==='back'?'Hapus satu angka':key);if(key==='clear'||key==='back')b.classList.add('arcade-key-tool');keypad.append(b);return b;});
   const submit=button('SUBMIT','reactor-submit',submitAnswer);setActionContent(submit,'SUBMIT · Jawab','arrow',{trailing:true});
   const playMeta=el('div','reactor-play-meta');const xpDuring=el('span','','Game XP hari ini: —');playMeta.append(xpDuring,el('span','reactor-key','Keyboard / Enter ↵'));
   const flash=el('div','reactor-flash','');flash.setAttribute('role','status');flash.setAttribute('aria-live','polite');
-  const arena=el('div','arcade-arena'),controls=el('div','arcade-controls');controls.append(keypad,submit);answerDock.append(questionCard,controls);arena.append(answerDock,flash);
-  play.append(missionLabel,hud,finalLabel,arena,playMeta);
+  const arena=el('div','arcade-arena'),controls=el('div','arcade-controls');controls.append(keypad,submit);answerDock.append(questionCard,controls);const countdown=el('div','arcade-countdown'),countdownNumber=el('strong','','3');countdown.setAttribute('role','status');countdown.setAttribute('aria-live','polite');countdown.append(countdownNumber,el('span','','GET READY'));countdown.hidden=true;
+  arena.append(answerDock,flash,countdown);
+  const combo=el('div','arcade-combo'),comboText=el('span','','COMBO · 0');combo.append(controlIcon('flame'),comboText);combo.dataset.hot='false';combo.setAttribute('aria-live','polite');
+  play.append(missionLabel,hud,combo,finalLabel,arena,playMeta);
 
   /* Result */
   const result=el('section','reactor-view reactor-result');result.hidden=true;
@@ -99,15 +109,15 @@ function openMathReactor(profile){
   const newBestBadge=el('div','reactor-new-best','Rekor pribadi baru!');newBestBadge.hidden=true;
   const resultGrid=el('div','reactor-result-grid');
   const bestCard=metricCard('Rekor terbaik','—');const xpCardResult=metricCard('XP didapat','—');const dailyCard=metricCard('XP hari ini','—');
-  resultGrid.append(bestCard.card,xpCardResult.card,dailyCard.card);
+  const comboCard=metricCard('Combo terbaik sesi','0');resultGrid.append(bestCard.card,xpCardResult.card,dailyCard.card,comboCard.card);
   const resultActions=el('div','reactor-result-actions');const replay=button('Main Lagi','reactor-main-btn',()=>startMission(replay,resultNote));const done=button('Selesai','reactor-ghost-btn',()=>close());resultActions.append(replay,done);
   const resultNote=el('p','reactor-save-note','');resultNote.setAttribute('role','status');const resultHero=el('div','arcade-result-hero'),resultCopy=el('div','arcade-result-copy'),scoreBlock=el('div','arcade-score-block');const resultArt=el('img','arcade-result-avatar');resultArt.src=img.src;resultArt.alt='';resultCopy.append(complete,resultTitle,el('p','','Reactor selesai. Terus asah kemampuanmu!'),newBestBadge);scoreBlock.append(resultScore,resultCaption);resultHero.append(resultArt,resultCopy,scoreBlock);result.append(resultHero,resultGrid,resultActions,resultNote);
 
   stage.append(ready,play,result);
   activeReactor={close};
 
-  function applyKey(key){if(!playing||closed)return;input.value=keypadValue(input.value,key);submit.disabled=!validArcadeAnswer(input.value);input.focus({preventScroll:true});}
-  overlay.addEventListener('keydown',event=>{if(!playing||closed||event.ctrlKey||event.altKey||event.metaKey||event.isComposing)return;if(/^[0-9]$/.test(event.key)||['Backspace','Delete'].includes(event.key)){event.preventDefault();if(!event.repeat)applyKey(event.key==='Backspace'?'back':event.key==='Delete'?'clear':event.key);}else if(event.key==='Enter'&&event.target===input){event.preventDefault();if(!event.repeat)submitAnswer();}});
+  function applyKey(key){if(!playing||closed||expired())return;const next=keypadValue(input.value,key);if(next!==input.value){input.value=next;audio.play('tap');}submit.disabled=!validArcadeAnswer(input.value);input.focus({preventScroll:true});}
+  overlay.addEventListener('keydown',event=>{if(!playing||closed||event.ctrlKey||event.altKey||event.metaKey||event.isComposing||event.target===volume||event.target===soundToggle||event.target===closeBtn)return;if(/^[0-9]$/.test(event.key)||['Backspace','Delete'].includes(event.key)){event.preventDefault();if(!event.repeat)applyKey(event.key==='Backspace'?'back':event.key==='Delete'?'clear':event.key);}else if(event.key==='Enter'&&event.target===input){event.preventDefault();if(!event.repeat)submitAnswer();}});
   overlay.addEventListener('click',(event)=>{if(event.target===overlay)close();});
   const onKey=(event)=>{if(event.key==='Escape'&&overlay.open){event.preventDefault();close();}};overlay.addEventListener('cancel',e=>{e.preventDefault();close();});const onRoute=()=>{if(location.hash!==route)close(true);};document.addEventListener('keydown',onKey);window.addEventListener('hashchange',onRoute);
 
@@ -134,22 +144,26 @@ function openMathReactor(profile){
   }
 
   async function startMission(trigger,note){
-    if(closed||playing||saving||starting)return;starting=true;
+    if(closed||playing||saving||starting)return;starting=true;audio.unlock();audio.play('activation');
     trigger.disabled=true;note.textContent='Menyiapkan misi…';note.classList.remove('error');
     try{
       const data=await call(`/v1/games/${encodeURIComponent(profile.id)}/start`,{method:'POST',body:JSON.stringify({gameId:'speed-math'})});
-      if(closed||location.hash!==route)return;if(!data?.sessionId)throw new Error('Sesi permainan belum tersedia.');sessionId=data.sessionId;remainingDailyXp=arcadeCount(data.remainingDailyXp)??remainingDailyXp;timeLeft=60;scoreValue=0;challengeIndex=0;playing=true;
-      ready.hidden=true;result.hidden=true;play.hidden=false;input.disabled=false;keyButtons.forEach(b=>b.disabled=false);submit.disabled=true;flash.textContent='';flash.className='reactor-flash';scoreText.textContent='0';bestText.textContent=arcadeLabel(bestScore);finalLabel.textContent='';
+      if(closed||location.hash!==route)return;if(!data?.sessionId)throw new Error('Sesi permainan belum tersedia.');sessionId=data.sessionId;remainingDailyXp=arcadeCount(data.remainingDailyXp)??remainingDailyXp;timeLeft=60;scoreValue=0;challengeIndex=0;streak=0;bestStreak=0;playing=false;deadline=0;if(scoreFrame!==null)cancelAnimationFrame(scoreFrame);scoreFrame=null;
+      ready.hidden=true;result.hidden=true;play.hidden=false;input.disabled=true;keyButtons.forEach(b=>b.disabled=true);submit.disabled=true;input.value='';question.textContent='';comboText.textContent='COMBO · 0';combo.dataset.hot='false';reactionText.textContent='Fokus dan jawab dengan teliti.';flash.textContent='';flash.className='reactor-flash';scoreText.textContent='0';bestText.textContent=arcadeLabel(bestScore);finalLabel.textContent='';
       play.classList.remove('is-warning','is-critical','flash-correct','flash-wrong');timerNumber.textContent='60';timer.style.setProperty('--progress','100');
-      xpDuring.textContent='Sisa XP game hari ini: '+arcadeLabel(remainingDailyXp);nextQuestion();
-      timerId=setInterval(tick,1000);
-    }catch(error){if(!closed){trigger.disabled=false;note.textContent=error.message;note.classList.add('error');}}finally{starting=false;}
+      xpDuring.textContent='Sisa XP game hari ini: '+arcadeLabel(remainingDailyXp);
+      countdown.hidden=false;countdownNumber.textContent='3';audio.play('count');let step=3;
+      const advance=()=>{if(closed||location.hash!==route)return;step--;countdownNumber.textContent=step>0?String(step):'GO!';audio.play(step>0?'count':'go');if(step>0){countdownTimer=setTimeout(advance,1000);return;}countdownTimer=setTimeout(()=>{countdownTimer=null;if(closed||location.hash!==route)return;countdown.hidden=true;playing=true;starting=false;deadline=performance.now()+60000;input.disabled=false;keyButtons.forEach(b=>b.disabled=false);nextQuestion();timerId=setInterval(tick,100);},350);};
+      countdownTimer=setTimeout(advance,1000);
+    }catch(error){if(!closed){trigger.disabled=false;note.textContent=error.message;note.classList.add('error');}}finally{if(countdownTimer===null)starting=false;}
   }
 
+  function expired(){if(playing&&performance.now()>=deadline){finishMission();return true;}return false;}
   function tick(){
-    if(!playing)return;timeLeft=Math.max(0,timeLeft-1);timerNumber.textContent=String(timeLeft);timer.style.setProperty('--progress',String((timeLeft/60)*100));
+    if(!playing)return;const previous=timeLeft;timeLeft=arcadeSeconds(deadline,performance.now());if(timeLeft===previous)return;timerNumber.textContent=String(timeLeft);timer.style.setProperty('--progress',String((timeLeft/60)*100));
     play.classList.toggle('is-warning',timeLeft<=10&&timeLeft>5);play.classList.toggle('is-critical',timeLeft<=5);
-    finalLabel.textContent=timeLeft<=5&&timeLeft>0?`${timeLeft} DETIK TERAKHIR`:timeLeft<=10&&timeLeft>5?'10 detik terakhir':'';
+    finalLabel.textContent=timeLeft<=10&&timeLeft>0?timeLeft+' DETIK TERAKHIR':'';
+    if(timeLeft>0&&timeLeft<=5)audio.play('final');
     if(timeLeft<=0)finishMission();
   }
 
@@ -159,21 +173,21 @@ function openMathReactor(profile){
   }
 
   function submitAnswer(){
-    if(!playing||closed)return;const raw=input.value.trim();if(!validArcadeAnswer(raw)){input.focus({preventScroll:true});return;}
-    const correct=Number(raw)===correctAnswer;
-    if(correct){scoreValue+=1;scoreText.textContent=String(scoreValue);scoreText.classList.remove('reactor-score-pop');void scoreText.offsetWidth;scoreText.classList.add('reactor-score-pop');showFlash('CORRECT! +1 skor','correct');pulseArena('correct');}
-    else{showFlash('KEEP GOING! Belum tepat.','wrong');pulseArena('wrong');}
+    if(!playing||closed||expired())return;const raw=input.value.trim();if(!validArcadeAnswer(raw)){input.focus({preventScroll:true});return;}
+    const correct=Number(raw)===correctAnswer;streak=nextStreak(streak,correct);bestStreak=Math.max(bestStreak,streak);comboText.textContent=streak>=3?streak+' COMBO! · Keep it up!':'COMBO · '+streak;combo.dataset.hot=String(streak>=3);
+    if(correct){scoreValue+=1;audio.play(streak>=3&&streak%3===0?'combo':'correct');reactionText.textContent=streak>=3?'Amazing! Teruskan!':'Nice! Jawaban tepat.';scoreText.textContent=String(scoreValue);scoreText.classList.remove('reactor-score-pop');void scoreText.offsetWidth;scoreText.classList.add('reactor-score-pop');showFlash('CORRECT! +1 skor','correct');pulseArena('correct');}
+    else{audio.play('wrong');reactionText.textContent='Tidak apa-apa, lanjut!';showFlash('KEEP GOING! Belum tepat.','wrong');pulseArena('wrong');}
     nextQuestion();
   }
 
   function showFlash(message,kind){
     if(flashTimer)clearTimeout(flashTimer);flash.textContent=message;flash.className=`reactor-flash ${kind} show`;flashTimer=setTimeout(()=>{flash.className='reactor-flash';flash.textContent='';},650);
   }
-  function pulseArena(kind){play.classList.remove('flash-correct','flash-wrong');void play.offsetWidth;play.classList.add(kind==='correct'?'flash-correct':'flash-wrong');setTimeout(()=>play.classList.remove('flash-correct','flash-wrong'),360);}
+  function pulseArena(kind){if(pulseTimer)clearTimeout(pulseTimer);play.classList.remove('flash-correct','flash-wrong');void play.offsetWidth;play.classList.add(kind==='correct'?'flash-correct':'flash-wrong');pulseTimer=setTimeout(()=>play.classList.remove('flash-correct','flash-wrong'),360);}
 
   async function finishMission(){
-    if(!playing)return;playing=false;saving=true;if(timerId){clearInterval(timerId);timerId=null;}timeLeft=0;timerNumber.textContent='0';timer.style.setProperty('--progress','0');input.blur();input.disabled=true;keyButtons.forEach(b=>b.disabled=true);submit.disabled=true;finalLabel.textContent='';
-    const previousBest=bestScore;resultTitle.textContent='Good game!';resultHero.dataset.record='false';newBestBadge.hidden=true;bestCard.value.textContent='—';xpCardResult.value.textContent='—';dailyCard.value.textContent='—';ready.hidden=true;play.hidden=true;result.hidden=false;resultScore.textContent=String(scoreValue);resultNote.textContent='Menyimpan hasil misi…';resultNote.classList.remove('error');replay.disabled=true;done.disabled=true;
+    if(!playing)return;playing=false;saving=true;audio.stop();audio.play('complete');if(timerId){clearInterval(timerId);timerId=null;}timeLeft=0;timerNumber.textContent='0';timer.style.setProperty('--progress','0');input.blur();input.disabled=true;keyButtons.forEach(b=>b.disabled=true);submit.disabled=true;finalLabel.textContent='';
+    const previousBest=bestScore;resultCaption.textContent='SCORE · jawaban benar';resultTitle.textContent='Good game!';resultHero.dataset.record='false';newBestBadge.hidden=true;bestCard.value.textContent='—';xpCardResult.value.textContent='—';dailyCard.value.textContent='—';ready.hidden=true;play.hidden=true;result.hidden=false;resultScore.textContent=String(scoreValue);comboCard.value.textContent=String(bestStreak);resultNote.textContent='Menyimpan hasil misi…';resultNote.classList.remove('error');replay.disabled=true;done.disabled=true;
     try{
       const data=await call(`/v1/games/${encodeURIComponent(profile.id)}/finish`,{method:'POST',body:JSON.stringify({sessionId,score:scoreValue})});
       if(closed||location.hash!==route)return;
@@ -182,7 +196,7 @@ function openMathReactor(profile){
       if(closed||location.hash!==route)return;
       bestScore=saved.best;dailyXp=saved.xp;dailyCap=saved.cap;remainingDailyXp=saved.remaining;
       const isNewBest=previousBest!==null&&bestScore!==null&&savedScore>previousBest&&bestScore===savedScore;
-      newBestBadge.hidden=!isNewBest;resultHero.dataset.record=String(isNewBest);bestCard.value.textContent=arcadeLabel(bestScore);xpCardResult.value.textContent=xpEarned===null?'—':'+'+xpEarned;dailyCard.value.textContent=dailyXp===null?'—':dailyXp+'/'+dailyCap;bestChip.strong.textContent=arcadeLabel(bestScore);bestText.textContent=arcadeLabel(bestScore);updateXpBar();
+      if(isNewBest){audio.stop();audio.play('record');}newBestBadge.hidden=!isNewBest;resultHero.dataset.record=String(isNewBest);bestCard.value.textContent=arcadeLabel(bestScore);xpCardResult.value.textContent=xpEarned===null?'—':'+'+xpEarned;dailyCard.value.textContent=dailyXp===null?'—':dailyXp+'/'+dailyCap;bestChip.strong.textContent=arcadeLabel(bestScore);bestText.textContent=arcadeLabel(bestScore);updateXpBar();
       resultTitle.textContent=isNewBest?'New Personal Best!':'Good game!';resultTitle.tabIndex=-1;resultTitle.focus({preventScroll:true});resultNote.textContent=remainingDailyXp===0?'Batas XP game hari ini tercapai.':'Hasil tersimpan ke profilmu.';
       animateScore(resultScore,savedScore);
       window.dispatchEvent(new Event('hashchange'));
@@ -192,12 +206,12 @@ function openMathReactor(profile){
 
   function animateScore(node,target){
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){node.textContent=String(target);return;}
-    const start=performance.now();const duration=430;function frame(now){const progress=clamp((now-start)/duration,0,1);node.textContent=String(Math.round(target*(1-Math.pow(1-progress,3))));if(progress<1)requestAnimationFrame(frame);}requestAnimationFrame(frame);
+    const start=performance.now();const duration=430;function frame(now){const progress=clamp((now-start)/duration,0,1);node.textContent=String(Math.round(target*(1-Math.pow(1-progress,3))));if(!closed&&progress<1)scoreFrame=requestAnimationFrame(frame);else scoreFrame=null;}scoreFrame=requestAnimationFrame(frame);
   }
 
   function close(force=false){
     if(closed)return;if((playing||saving||starting)&&!force){if(!confirm('Speed Math masih berjalan atau sedang menyimpan hasil. Yakin mau keluar?'))return;}
-    closed=true;playing=false;if(timerId)clearInterval(timerId);if(flashTimer)clearTimeout(flashTimer);document.removeEventListener('keydown',onKey);window.removeEventListener('hashchange',onRoute);if(overlay.open)overlay.close();overlay.remove();document.body.style.overflow=previousBodyOverflow;if(activeReactor?.close===close)activeReactor=null;if(location.hash===route&&opener?.isConnected)opener.focus({preventScroll:true});
+    closed=true;playing=false;starting=false;audio.dispose();if(countdownTimer!==null)clearTimeout(countdownTimer);if(timerId)clearInterval(timerId);if(flashTimer)clearTimeout(flashTimer);if(pulseTimer)clearTimeout(pulseTimer);if(scoreFrame!==null)cancelAnimationFrame(scoreFrame);document.removeEventListener('keydown',onKey);window.removeEventListener('hashchange',onRoute);if(overlay.open)overlay.close();overlay.remove();document.body.style.overflow=previousBodyOverflow;if(activeReactor?.close===close)activeReactor=null;if(location.hash===route&&opener?.isConnected)opener.focus({preventScroll:true});
   }
 }
 
