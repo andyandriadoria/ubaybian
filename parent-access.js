@@ -140,7 +140,7 @@ function closeDialog(overlay){
 
 function openParentDialog(mode,onDone){
   document.querySelector('.parent-pin-dialog-overlay')?.remove();
-  const overlay=create('div','parent-pin-dialog-overlay');
+  const overlay=create('div','parent-pin-dialog-overlay signature-parent-dialog');
   overlay.setAttribute('role','dialog');
   overlay.setAttribute('aria-modal','true');
   const dialog=create('section','parent-pin-dialog');
@@ -199,9 +199,9 @@ function openParentDialog(mode,onDone){
   const submit=create('button','parent-pin-submit',mode==='unlock'?'Buka Access':'Simpan PIN');submit.type='submit';
   actions.append(cancel,submit);form.append(feedback,actions);dialog.append(icon,title,note,form);overlay.append(dialog);
   overlay.addEventListener('click',event=>{if(event.target===overlay)closeDialog(overlay);});
-  const onKey=event=>{if(event.key==='Escape')closeDialog(overlay);};
+  const onKey=event=>{if(event.key==='Escape'){event.stopImmediatePropagation();closeDialog(overlay);}if(event.key==='Tab'){const nodes=[...dialog.querySelectorAll('input,button:not(:disabled)')];const first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}};
   document.addEventListener('keydown',onKey);
-  overlay.__cleanup=()=>document.removeEventListener('keydown',onKey);
+  const opener=document.activeElement;overlay.__cleanup=()=>{document.removeEventListener('keydown',onKey);if(opener?.isConnected)opener.focus({preventScroll:true});};
   document.body.append(overlay);
 }
 
@@ -227,8 +227,7 @@ function ensureGate(panel){
   const copy=create('div','parent-access-gate-copy');
   copy.append(create('strong','parent-access-state',''),create('span','parent-access-detail',''));
   gate.append(copy,create('div','parent-access-gate-actions'));
-  const history=panel.querySelector('.ub-request-list');
-  if(history)history.before(gate);else panel.append(gate);
+  panel.append(gate);
   return gate;
 }
 
@@ -255,7 +254,7 @@ function renderActions(gate,mode){
     const lock=create('button','parent-access-lock','Kunci');lock.type='button';lock.addEventListener('click',lockNow);
     actions.append(change,lock);
   }else if(mode==='locked'){
-    const open=create('button','parent-access-open','🔐 Buka dengan PIN');open.type='button';
+    const open=create('button','parent-access-open','Buka dengan PIN');open.type='button';
     open.addEventListener('click',()=>openParentDialog('unlock',renderAll));actions.append(open);
   }
 }
@@ -282,14 +281,15 @@ function renderGate(panel){
   }else if(pinConfigured===true&&unlocked){
     mode='unlocked';stateText='Parent Access terbuka';detailText=`Terkunci otomatis dalam ${formatRemaining(parent.expiresAt)}.`;
   }else if(pinConfigured===true){
-    mode='locked';stateText='Parent Access terkunci';detailText='Masukkan PIN untuk Setujui atau Tolak reward.';
+    mode='locked';stateText='Parent Access terkunci';detailText='Khusus orang tua · Setujui atau tolak hadiah.';
   }
 
   setText(state,stateText);setText(detail,detailText);renderActions(gate,mode);
 }
 
+export function hasParentAccess(){return pinConfigured===true&&Boolean(readParentSession());}
 function decoratePanel(panel){
-  if(!panel.closest('.reward-chamber'))return;
+  if(!panel.closest('.srw-dialog'))return;
   panel.classList.add('parent-access-v0545');
   renderGate(panel);
 }
