@@ -99,7 +99,7 @@ function openMathReactor(profile){
 
   input.addEventListener('keydown',(event)=>{if(event.key==='Enter'){event.preventDefault();submitAnswer();}});
   overlay.addEventListener('click',(event)=>{if(event.target===overlay)close();});
-  const onKey=(event)=>{if(event.key==='Escape'){event.preventDefault();close();}};overlay.addEventListener('cancel',e=>{e.preventDefault();close();});const onRoute=()=>{if(location.hash!==route)close(true);};document.addEventListener('keydown',onKey);window.addEventListener('hashchange',onRoute);
+  const onKey=(event)=>{if(event.key==='Escape'&&overlay.open){event.preventDefault();close();}};overlay.addEventListener('cancel',e=>{e.preventDefault();close();});const onRoute=()=>{if(location.hash!==route)close(true);};document.addEventListener('keydown',onKey);window.addEventListener('hashchange',onRoute);
 
   try{overlay.showModal();closeBtn.focus({preventScroll:true});}catch{close(true);return;}
   loadStatus();
@@ -107,7 +107,9 @@ function openMathReactor(profile){
   function metricCard(label,value){const card=el('div','reactor-result-card');card.append(el('span','',label));const strong=el('strong','',value);card.append(strong);return {card,value:strong};}
 
   function updateXpBar(){
-    
+    const valid=dailyXp!==null&&dailyCap!==null&&dailyCap>0,percent=valid?clamp(Math.round(dailyXp/dailyCap*100),0,100):0;
+    xpValue.textContent=valid?dailyXp+' / '+dailyCap+' XP':'— XP';xpFill.style.width=percent+'%';if(valid)xpTrack.setAttribute('aria-valuenow',String(percent));else xpTrack.removeAttribute('aria-valuenow');
+    xpDuring.textContent='Game XP hari ini: '+(valid?dailyXp+'/'+dailyCap:'—');
   }
 
   async function loadStatus(){
@@ -155,7 +157,7 @@ function openMathReactor(profile){
   }
 
   function showFlash(message,kind){
-    if(flashTimer)clearTimeout(flashTimer);flash.textContent=message;flash.className=`reactor-flash ${kind} show`;flashTimer=setTimeout(()=>{flash.className='reactor-flash';},650);
+    if(flashTimer)clearTimeout(flashTimer);flash.textContent=message;flash.className=`reactor-flash ${kind} show`;flashTimer=setTimeout(()=>{flash.className='reactor-flash';flash.textContent='';},650);
   }
   function pulseArena(kind){play.classList.remove('flash-correct','flash-wrong');void play.offsetWidth;play.classList.add(kind==='correct'?'flash-correct':'flash-wrong');setTimeout(()=>play.classList.remove('flash-correct','flash-wrong'),360);}
 
@@ -171,7 +173,7 @@ function openMathReactor(profile){
       bestScore=saved.best;dailyXp=saved.xp;dailyCap=saved.cap;remainingDailyXp=saved.remaining;
       const isNewBest=previousBest!==null&&bestScore!==null&&savedScore>previousBest&&bestScore===savedScore;
       newBestBadge.hidden=!isNewBest;bestCard.value.textContent=arcadeLabel(bestScore);xpCardResult.value.textContent=xpEarned===null?'—':'+'+xpEarned;dailyCard.value.textContent=dailyXp===null?'—':dailyXp+'/'+dailyCap;bestChip.strong.textContent=arcadeLabel(bestScore);bestText.textContent=arcadeLabel(bestScore);updateXpBar();
-      resultTitle.textContent=isNewBest?'Rekor baru!':'Misi selesai';resultNote.textContent=remainingDailyXp===0?'Batas XP game hari ini tercapai.':'Hasil tersimpan ke profilmu.';
+      resultTitle.textContent=isNewBest?'Rekor baru!':'Misi selesai';resultTitle.tabIndex=-1;resultTitle.focus({preventScroll:true});resultNote.textContent=remainingDailyXp===0?'Batas XP game hari ini tercapai.':'Hasil tersimpan ke profilmu.';
       animateScore(resultScore,savedScore);
       window.dispatchEvent(new Event('hashchange'));
     }catch(error){if(!closed){resultNote.textContent='Hasil belum dapat dikonfirmasi: '+error.message;resultNote.classList.add('error');}}
