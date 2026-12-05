@@ -41,3 +41,7 @@ Review-specific answer comparison and server-provided explanations, supportive r
 ## v0.14.3 — Review Experience Refinement
 
 Compact selector, feedback and completion UI; preserve complete long explanations. Validate actual dashboard contract (profileId may be omitted by authenticated per-profile endpoint), reject explicit mismatches and inconsistent counts. Fresh queue reads bypass in-flight client cache; recheck before continuation; recover from empty, stale and unavailable queue states. No backend, grading, rewards or bank edits. Preview first.
+
+## v0.14.4 — Signature Review Production Release
+
+Promotes the reviewed v0.14.0–v0.14.3 Review experience to family production: subject selector, deliberate answer confirmation, source-based feedback, recovery-first completion and fresh queue revalidation. Retains existing five-question Review limit, backend selection, academic records, grading, XP, coins, achievements and assessment settings. Production wiring verifies release module versions, no demo scripts, existing family API configuration and backend contract compatibility. No backend deployment, database migration or question bank changes. Rollback baseline: b2cf7437d19986a5c31caf873e4ddd52acde2e6f. Real authenticated student session verification remains manual to avoid modifying learning history.
