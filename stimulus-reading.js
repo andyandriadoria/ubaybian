@@ -37,3 +37,10 @@ export function createReadingPanel(context){
  }
  return panel;
 }
+
+export function readingSetRange(context,current,total){
+ const order=Number(context?.order),size=Number(context?.total),position=Number(current),count=Number(total);
+ if(![order,size,position,count].every(Number.isInteger)||order<1||size<2||order>size)return null;
+ const start=position-order+1,end=start+size-1;
+ return start>=1&&end<=count?{start,end}:null;
+}
