@@ -13,7 +13,7 @@ import {
   assessmentDefinitionForBlueprint,
   publicAssessmentDefinition,
 } from './assessment/registry.js';
-import { academicPolicy, balancedAssessment, ACADEMIC_STRATEGY } from './assessment/academic-engine.js';
+import { academicPolicy, balancedAssessment, ACADEMIC_STRATEGY, validateAssessmentStimulusPublication } from './assessment/academic-engine.js';
 import { examRewardForSession } from './exam-rewards.js';
 import { randomToken, sha256Base64Url } from './security.js';
 
@@ -110,9 +110,10 @@ async function loadQuestionBank(env, profileSlug, subjectId) {
   let available = parsePublishedQuestions(rows);
   if (!available.length) throw new HttpError(422, 'NO_PUBLISHED_QUESTIONS', 'Belum ada soal Aktif/Published yang siap untuk pelajaran ini.');
 
+  validateAssessmentStimulusPublication(rows, available);
   if (available.some((question) => question.stimulusId)) {
     const stimulusRows = await readSheetValues(env, profileSlug, 'STIMULUS');
-    available = attachStimuli(available, parsePublishedStimuli(stimulusRows), sheetName, { allowPartial: true });
+    available = attachStimuli(available, parsePublishedStimuli(stimulusRows), sheetName, { allowPartial: false });
   }
   return available;
 }
@@ -203,7 +204,7 @@ export async function startExam(env, familyId, profile, subjectId) {
   const definition = {
     id, blueprintId: id, profileSlug: profile.slug, subjectId, grade: policy.grade,
     academicYear: policy.academicYear, semester, assessmentType: 'assessment',
-    blueprintVersion: 2, status: 'active',
+    blueprintVersion: 3, status: 'active',
     selectionStrategy: { type: ACADEMIC_STRATEGY },
   };
 

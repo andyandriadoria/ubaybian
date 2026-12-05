@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { academicPolicy, balancedAssessment } from '../src/assessment/academic-engine.js';
+import { academicPolicy, balancedAssessment, validateAssessmentStimulusPublication } from '../src/assessment/academic-engine.js';
 import { drawAssessmentQuestions } from '../src/exam-service.js';
 const question=(id,difficulty='Mudah',extra={})=>({id:String(id),difficulty,topic:'Topic '+(id%6),semester:'1',type:'text',prompt:'Question '+id,answerKey:'1',choices:[],...extra});
 const counts=rows=>['Mudah','Sedang','Sulit'].map(d=>rows.filter(q=>q.difficulty===d).length);
@@ -59,4 +59,19 @@ test('policy preserves existing durations, supports next grade, and uses July Ja
   assert.deepEqual(academicPolicy({slug:'bian',grade:3},'science',before),{grade:3,durationMinutes:60,academicYear:'2026/2027',difficultyTargets:[15,12,3]});
   assert.equal(academicPolicy({slug:'ubay',grade:8},'math',after).academicYear,'2027/2028');
   assert.throws(()=>academicPolicy({slug:'bian',grade:3},'informatika'),{code:'ASSESSMENT_POLICY_INVALID'});
+});
+
+test('equal-distance fallback preserves easy quota if hard unavailable',()=>{
+  const rows=Array.from({length:90},(_,i)=>question(i,i<50?'Mudah':'Sedang'));
+  for(let i=0;i<5;i++)assert.deepEqual(counts(balancedAssessment(rows,[15,12,3])),[15,15,0]);
+});
+test('Assessment blocks partial publication across original Sheet rows',()=>{
+  const row=(id,status,stimulus,order)=>{const r=Array(21).fill('');r[0]=id;r[17]=status;r[19]=stimulus;r[20]=order;return r};
+  const active=[question(1,'Mudah',{stimulusId:'s',stimulusOrder:1})];
+  assert.throws(()=>validateAssessmentStimulusPublication([[],row('1','Aktif','s',1),row('2','Draft','s',2)],active),{code:'EXAM_STIMULUS_PARTIAL_PUBLICATION'});
+  assert.doesNotThrow(()=>validateAssessmentStimulusPublication([[],row('1','Aktif','s',1),row('2','Published','s',2),row('3','Draft','other',1)],active));
+});
+test('Assessment rejects invalid order before draw, even with adequate singles',()=>{
+  const rows=[...bank,question(99,'Mudah',{stimulusId:'gap',stimulusOrder:2})];
+  assert.throws(()=>balancedAssessment(rows,[9,15,6]),{code:'STIMULUS_ORDER_INVALID'});
 });
