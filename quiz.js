@@ -11,7 +11,7 @@ function requireObject(value,label){if(!value||typeof value!=='object'||Array.is
 export function normalizeQuestion(input){
  const q=requireObject(input,'Soal');
  for(const field of forbiddenQuestionFields)if(field in q)throw new Error('Payload soal memuat kunci jawaban sebelum dijawab.');
- const id=text(q.id,120);const prompt=text(q.prompt,4000);const type=text(q.type,40);
+ const id=text(q.id,120);const prompt=text(q.prompt,20000);const type=text(q.type,40);
  if(!id||!prompt||!allowedTypes.has(type))throw new Error('Payload soal belum lengkap.');
  const choices=Array.isArray(q.choices)?q.choices.map((choice,index)=>{
    const item=requireObject(choice,`Pilihan ${index+1}`);
@@ -20,7 +20,15 @@ export function normalizeQuestion(input){
    return Object.freeze({id:choiceId,text:choiceText,imageUrl});
  }):[];
  if((type==='multiple-choice'||type==='image-choice')&&choices.length<2)throw new Error('Pilihan jawaban belum lengkap.');
- return Object.freeze({id,type,prompt,imageUrl:safeHttpsUrl(q.imageUrl),choices,difficulty:text(q.difficulty,30)});
+ let readingContext=null;
+ const c=q.readingContext;
+ if(c&&typeof c==='object'&&!Array.isArray(c)){
+   const order=Number(c.order),total=Number(c.total),id=text(c.id,160),questionPrompt=text(c.questionPrompt,20000),body=text(c.text,50000),imageUrl=safeHttpsUrl(c.imageUrl);
+   if(id&&questionPrompt&&(body||imageUrl)&&Number.isInteger(order)&&Number.isInteger(total)&&order>=1&&total>=order){
+     readingContext=Object.freeze({id,title:text(c.title,500),text:body,imageUrl,order,total,questionPrompt,questionImageUrl:safeHttpsUrl(c.questionImageUrl)});
+   }
+ }
+ return Object.freeze({id,type,prompt,imageUrl:safeHttpsUrl(q.imageUrl),choices,difficulty:text(q.difficulty,30),...(readingContext?{readingContext}:{})});
 }
 
 export function normalizeSession(input){

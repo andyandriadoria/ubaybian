@@ -6,6 +6,7 @@ import {
   parsePublishedQuestions,
   parsePublishedStimuli,
   publicQuestion,
+  readReadingContext,
   questionForSnapshot,
   selectGroupedQuestions,
   sheetConfig,
@@ -26,6 +27,7 @@ function questionFromDb(row) {
     explanation: row.explanation || '',
     answerKey: row.answer_key,
     choices: JSON.parse(row.choices_json || '[]'),
+    readingContext: readReadingContext(row.stimulus_json),
   };
 }
 
@@ -103,7 +105,7 @@ export async function startQuiz(env, familyId, profile, subjectId, requestedLimi
     if (!available.length) throw new HttpError(422, 'NO_REVIEW_QUESTIONS', 'Belum ada soal yang perlu diulang untuk pelajaran ini.');
   }
 
-  const selected = selectGroupedQuestions(available, limit, profile.slug, mode).map(questionForSnapshot);
+  const selected = reindexStimulusContext(selectGroupedQuestions(available, limit, profile.slug, mode)).map(questionForSnapshot);
   if (!selected.length) throw new HttpError(422, 'NO_SESSION_QUESTIONS', 'Belum ada kombinasi soal yang dapat membentuk sesi ini.');
 
   const sessionId = randomToken(24);
@@ -114,8 +116,8 @@ export async function startQuiz(env, familyId, profile, subjectId, requestedLimi
   ];
   selected.forEach((question, index) => statements.push(
     env.DB.prepare(`INSERT INTO quiz_session_questions
-      (session_id, position, question_id, question_type, prompt, image_url, choices_json, answer_key, explanation, difficulty)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
+      (session_id, position, question_id, question_type, prompt, image_url, choices_json, answer_key, explanation, difficulty, stimulus_json)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
         sessionId,
         index,
         question.id,
@@ -126,6 +128,7 @@ export async function startQuiz(env, familyId, profile, subjectId, requestedLimi
         question.answerKey,
         question.explanation || '',
         question.difficulty,
+        question.readingContext ? JSON.stringify(question.readingContext) : null,
       ),
   ));
   await env.DB.batch(statements);

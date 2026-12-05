@@ -6,6 +6,7 @@ import {
   parsePublishedQuestions,
   parsePublishedStimuli,
   publicQuestion,
+  readReadingContext,
   sheetConfig,
 } from './questions.js';
 import { publicExamBlueprint } from './exam-blueprints.js';
@@ -27,6 +28,7 @@ function questionFromDb(row) {
     explanation: row.explanation || '',
     answerKey: row.answer_key,
     choices: JSON.parse(row.choices_json || '[]'),
+    readingContext: readReadingContext(row.stimulus_json),
   };
 }
 
@@ -213,8 +215,8 @@ export async function startExam(env, familyId, profile, subjectId) {
   const deadlineAt = now + (blueprint.durationMinutes * 60 * 1000);
   const questionStatements = selected.map((question, index) => (
     env.DB.prepare(`INSERT INTO exam_session_questions
-      (session_id, position, question_id, question_type, prompt, image_url, choices_json, answer_key, explanation, difficulty)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      (session_id, position, question_id, question_type, prompt, image_url, choices_json, answer_key, explanation, difficulty, stimulus_json)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .bind(
         sessionId,
         index,
@@ -226,6 +228,7 @@ export async function startExam(env, familyId, profile, subjectId) {
         question.answerKey || '',
         question.explanation || '',
         question.difficulty,
+        question.readingContext ? JSON.stringify(question.readingContext) : null,
       )
   ));
 

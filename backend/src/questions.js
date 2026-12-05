@@ -191,13 +191,31 @@ export function questionForSnapshot(question) {
   if (stimulus.text) parts.push(stimulus.text);
   if (stimulus.total > 1) parts.push(`Question ${stimulus.order} of ${stimulus.total}`);
   parts.push(question.prompt);
-  return { ...question, prompt: parts.join('\n\n'), imageUrl: question.imageUrl || stimulus.imageUrl || '' };
+  return { ...question, prompt: parts.join('\n\n'), imageUrl: question.imageUrl || stimulus.imageUrl || '',
+    readingContext: { id: stimulus.id, title: stimulus.title || '', text: stimulus.text || '',
+      imageUrl: stimulus.imageUrl || '', order: stimulus.order, total: stimulus.total,
+      questionPrompt: question.prompt, questionImageUrl: question.imageUrl || '' } };
+}
+
+export function readReadingContext(raw) {
+  try {
+    const c = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!c || typeof c.id !== 'string' || !c.id || typeof c.questionPrompt !== 'string' || !c.questionPrompt) return null;
+    const order = Number(c.order), total = Number(c.total);
+    if (!Number.isInteger(order) || !Number.isInteger(total) || order < 1 || total < order) return null;
+    const text = String(c.text || ''), imageUrl = safeHttpsUrl(c.imageUrl);
+    if (!text && !imageUrl) return null;
+    return { id:c.id, title:String(c.title || ''), text, imageUrl, order, total,
+      questionPrompt:c.questionPrompt, questionImageUrl:safeHttpsUrl(c.questionImageUrl) };
+  } catch { return null; }
 }
 
 export function publicQuestion(question) {
+  const readingContext = readReadingContext(question.readingContext);
   return {
     id: question.id, type: question.type, prompt: question.prompt, imageUrl: question.imageUrl || '', difficulty: question.difficulty,
     choices: question.choices.map(({ id, text, imageUrl }) => ({ id, text, imageUrl: imageUrl || '' })),
+    ...(readingContext ? { readingContext } : {}),
   };
 }
 

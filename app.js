@@ -1,3 +1,4 @@
+import {readingPresentation,createReadingPanel} from './stimulus-reading.js?v=0.20.2';
 import {showSignatureLoading,showSignatureError,clearSignatureLoading,arriveSignature,awaitRead} from './signature-transition.js?v=0.20.1';
 import {renderArcadeHub} from './arcade-hub.js?v=0.20.1';
 import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.20.1';
@@ -383,23 +384,7 @@ function learningTopbar(profile,action){
  const brand=element('div',{class:'learn-brand'},[element('img',{src:'assets/ubaybian-signature-mark.svg',alt:'',width:42,height:42}),element('div',{},[element('span',{class:'learn-wordmark'},[text('span','ubay'),text('b','bian')]),text('small','LEARN · PLAY · GROW')])]);
  return element('header',{class:'learn-topbar'},[brand,element('div',{class:'learn-profile'},[element('img',{src:robotAsset(profile),alt:'',width:34,height:34}),element('div',{},[text('strong',profile.name),text('small','Grade '+profile.grade)])]),action]);
 }
-function learningPrompt(question,panel){
- const prompt=String(question.prompt||'');
- // Existing quiz API embeds published stimulus in a snapshot prompt.
- const parts=prompt.split('\n\n');
- let title='',body='',questionText=prompt,context='';
- if(parts.length>=2&&parts[0].startsWith('📖 ')){
-  title=parts.shift().slice(3).trim();questionText=parts.pop();
-  if(/^Question \d+ of \d+$/.test(parts.at(-1)||''))context=parts.pop();
-  body=parts.join('\n\n');
- }
- if(title){
-  const passage=element('section',{class:'learn-stimulus','aria-label':'Bacaan soal'},[element('div',{class:'learn-stimulus-heading'},[controlIcon('info'),text('strong',title),context?text('small',context):null])]);
-  if(body)passage.append(text('div',body,'learn-stimulus-text'));
-  panel.append(passage);
- }
- panel.append(element('h2',{id:'learn-question-title',class:'learn-question-text',tabindex:'-1',text:questionText}));
-}
+function learningPrompt(view,panel){panel.append(element('h2',{id:'learn-question-title',class:'learn-question-text',tabindex:'-1',text:view.question}));}
 
 function reviewFeedbackContent(question,result,submitted){
  const content=element('div',{class:'review-feedback-detail'});
@@ -441,7 +426,7 @@ function learningFeedback(nodes,question,result,submitted){
 }
 function renderQuiz(){
  const state=activeQuiz;if(!state)return;
- const {profile,session}=state,question=session.question,subject=subjectTuple(profile,state.settings.subjectId);
+ const {profile,session}=state,question=session.question,subject=subjectTuple(profile,state.settings.subjectId),view=readingPresentation(question);
  const total=Math.max(1,Number(session.progress.total)||1),current=Math.max(1,Number(session.progress.current)||1);
  const mode=state.settings.mode==='review'?'Review':Number(state.settings.limit)===5?'Quick Practice':'Practice';
  setTopbar(profile,'home');document.body.classList.remove('adventure-shell','adventure-transition-shell','adventure-home');document.body.classList.add('signature-learning');main.replaceChildren();
@@ -456,8 +441,8 @@ function renderQuiz(){
  if(phase)panel.append(phase);
  const type=question.type==='text'?'Isian singkat':question.type==='image-choice'?'Pilihan gambar':'Pilihan ganda';
  panel.append(element('div',{class:'learn-question-meta'},[text('span',type),text('span',question.difficulty||'') ]));
- learningPrompt(question,panel);
- if(question.imageUrl)panel.append(element('div',{class:'learn-question-image'},[element('img',{src:question.imageUrl,alt:'Gambar soal',referrerpolicy:'no-referrer'})]));
+ learningPrompt(view,panel);
+ if(view.imageUrl)panel.append(element('div',{class:'learn-question-image'},[element('img',{src:view.imageUrl,alt:'Gambar soal',referrerpolicy:'no-referrer'})]));
  const answerArea=element('div',{class:'learn-answer-area'});
  let check=null,input=null,selectedChoice=null,selectedButton=null;
  if(question.type==='text'){
@@ -485,11 +470,12 @@ function renderQuiz(){
  feedback.classList.add('ready');feedback.append(controlIcon('info'),text('span',isReview?reviewInstruction(question.type):question.type==='text'?'Tulis jawaban, lalu periksa.':'Pilih satu jawaban. Pilihanmu langsung diperiksa.'));
  const actionStatus=text('span','','learn-action-status');
  panel.append(answerArea,response);
+ if(view.context){const body=element('div',{class:'sig-reading-question'});while(panel.firstChild)body.append(panel.firstChild);panel.classList.add('sig-reading-layout');panel.append(createReadingPanel(view.context),body);}
  const companion=createCompanion(profile,current===total?'final':'ready',current);
  const dock=element('section',{class:'learn-action-dock','aria-label':'Navigasi sesi'},[companion,element('div',{class:'learn-bottom-actions'},[skip,actionStatus,check,next])]);
  card.append(element('div',{class:'learn-workspace learn-active-workspace'},[hero,panel,dock]));
  state.nodes={card,answerArea,feedback,rewards,next,skip,counter,exit,check,input,actionStatus,companion,profile,isReview,phase,hasSelection:()=>selectedChoice!==null,questionIndex:current};
- main.append(card);window.scrollTo(0,0);panel.querySelector('h2').focus({preventScroll:true});
+ main.append(card);window.scrollTo(0,0);panel.querySelector('#learn-question-title').focus({preventScroll:true});
 }
 
 async function submitQuizAnswer(answer,selectedButton,skip){
