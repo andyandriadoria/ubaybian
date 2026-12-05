@@ -1,15 +1,15 @@
-import {renderArcadeHub} from './arcade-hub.js?v=0.17.0.1';
-import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.17.0.1';
-import {renderRobotLab} from './robot-lab.js?v=0.17.0.1';
+import {renderArcadeHub} from './arcade-hub.js?v=0.17.1.1';
+import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.17.1.1';
+import {renderRobotLab} from './robot-lab.js?v=0.17.1.1';
 import {renderSignatureReport} from './signature-report.js?v=0.12.5';
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.17.0.1';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.17.1.1';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.17.0.1';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.17.0.1';
+import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.17.1.1';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.17.1.1';
 import {createCompanion,updateCompanion} from './learning-companion.js?v=0.11.7';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
-import {createApiClient,ApiError} from './api.js?v=0.17.0.1';
+import {createApiClient,ApiError} from './api.js?v=0.17.1.1';
 import {newIdempotencyKey} from './quiz.js?v=0.11.7';
 
 const main=document.querySelector('#main');
@@ -86,23 +86,23 @@ function showProfiles(){
   text('p','Pilih ruang belajarmu dan mulai petualangan hari ini.','sp-subtitle')
  ]);
  const grid=element('div',{class:'sp-grid'});
- const statusText=text('span','Pilih profilmu. Progres belajar tetap terpisah.');
- const status=element('p',{class:'sp-status',role:'status','aria-live':'polite','aria-atomic':'true'},[element('span',{class:'sp-status-mark','aria-hidden':'true'}),statusText]);
+ const statusText=text('span','Ruang belajar pribadi · Progres tersimpan terpisah.');
+ const status=element('p',{class:'sp-status',role:'status','aria-live':'polite','aria-atomic':'true'},[element('span',{class:'sp-status-mark','aria-hidden':'true'},[controlIcon('check','sig-icon')]),statusText]);
  const scene=element('section',{class:'sp-scene','aria-labelledby':'sp-title'},[heading,grid,status]);
  let entering=false;
  const cards=[];
- for(const [index,profile] of profiles.entries()){
+ for(const profile of profiles){
   const card=element('button',{class:'sp-card',type:'button','data-child':profile.id,'aria-label':'Masuk sebagai '+profile.name+', Grade '+profile.grade});
   const poses=profile.id==='bian'?{happy:'assets/companion-bian-happy.svg',celebrate:'assets/companion-bian-celebrate.svg'}:{happy:'assets/companion-ubay-happy.svg',celebrate:'assets/companion-ubay-celebrate.svg'};
   const robot=element('img',{class:'sp-robot',src:robotAsset(profile),alt:'',width:240,height:240});
-  const preload=new Image();preload.src=poses.celebrate;
-  const art=element('span',{class:'sp-art','aria-hidden':'true'},[text('span','EXPLORER '+String(index+1).padStart(2,'0'),'sp-index'),text('span','✦','sp-spark'),robot]);
+  for(const src of Object.values(poses)){const preload=new Image();preload.src=src;}
+  const art=element('span',{class:'sp-art','aria-hidden':'true'},[text('span',profile.id==='ubay'?'COSMIC SPIDER BOT':'COSMIC SCOUT','sp-index'),text('span','✦','sp-spark'),element('span',{class:'sp-platform'}),robot]);
   const identity=element('span',{class:'sp-identity'},[element('span',{},[text('strong',profile.name,'sp-name'),text('span',profile.level,'sp-level')]),text('span','Grade '+profile.grade,'sp-grade')]);
   const welcome=profile.id==='ubay'?'Ready for your next challenge?':'Ready for a fun adventure?';
   const message=text('span',welcome,'sp-message');
   const enter=text('span','Masuk sebagai '+profile.name);
   card.append(art,element('span',{class:'sp-copy'},[identity,message,element('span',{class:'sp-enter'},[enter,controlIcon('chevron','sig-icon')])]));
-  const react=(active)=>{if(entering)return;card.dataset.active=String(active);robot.src=active?poses.happy:robotAsset(profile);};
+  const react=(active)=>{if(entering)return;card.dataset.active=String(active);const src=active?poses.happy:robotAsset(profile);if(robot.getAttribute('src')!==src)robot.src=src;message.textContent=active?'Hi, '+profile.name+'! '+welcome:welcome;};
   card.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')react(true);});
   card.addEventListener('pointerleave',()=>{if(document.activeElement!==card)react(false);});
   card.addEventListener('focus',()=>react(true));
@@ -170,7 +170,7 @@ function sidebar(profile,dashboard,signature=false){
  const reviewTile=element('div',{class:'side-tile review-tile'},[text('span','🔁','side-tile-icon'),element('div',{},[text('div','Review','side-tile-text'),text('div',stats.reviewTotal?`${stats.reviewTotal} soal perlu diulang`:'Semua aman untuk sekarang','side-tile-sub')])]);
  const arcade=element('section',{class:'arcade-feature arcade-home-tile','aria-label':'UbayBian Arcade'},[
   element('span',{class:'af-copy'},[text('span','UBAYBIAN ARCADE','af-kicker'),text('strong','Arcade','af-title'),text('span','Play. Think. Level up.','af-description')]),
-  element('img',{src:'assets/arcade-controller.svg?v=0.17.0.1',class:'af-art',alt:'',width:'240',height:'170'})
+  element('img',{src:'assets/arcade-controller.svg?v=0.17.1.1',class:'af-art',alt:'',width:'240',height:'170'})
  ]);
  const enterArcade=element('button',{type:'button',class:'af-cta','aria-label':'Enter Arcade'},[controlIcon('play'),text('span','Enter Arcade'),controlIcon('arrow')]);
  enterArcade.addEventListener('click',()=>navTo('arcade'));arcade.append(enterArcade);aside.append(arcade,badgeList(profile,dashboard,signature));
