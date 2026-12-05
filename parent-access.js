@@ -134,12 +134,12 @@ function setText(node,value){
 
 function closeDialog(overlay){
   if(!overlay)return;
-  overlay.__cleanup?.();
   overlay.remove();
+  overlay.__cleanup?.();
 }
 
 function openParentDialog(mode,onDone){
-  document.querySelector('.parent-pin-dialog-overlay')?.remove();
+  closeDialog(document.querySelector('.parent-pin-dialog-overlay'));
   const overlay=create('div','parent-pin-dialog-overlay signature-parent-dialog');
   overlay.setAttribute('role','dialog');
   overlay.setAttribute('aria-modal','true');
@@ -149,8 +149,9 @@ function openParentDialog(mode,onDone){
   const note=create('p','parent-pin-dialog-note',mode==='unlock'
     ?'Masukkan PIN orang tua. Akses persetujuan akan terbuka selama 10 menit.'
     :'Untuk keamanan, konfirmasi dengan password keluarga lalu buat PIN 4–6 angka.');
+  title.id='parent-pin-title';note.id='parent-pin-note';overlay.setAttribute('aria-labelledby',title.id);overlay.setAttribute('aria-describedby',note.id);
   const form=create('form','parent-pin-form');
-  const feedback=create('p','parent-pin-feedback','');
+  const feedback=create('p','parent-pin-feedback','');feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
 
   if(mode==='unlock'){
     const pin=document.createElement('input');
@@ -199,9 +200,10 @@ function openParentDialog(mode,onDone){
   const submit=create('button','parent-pin-submit',mode==='unlock'?'Buka Access':'Simpan PIN');submit.type='submit';
   actions.append(cancel,submit);form.append(feedback,actions);dialog.append(icon,title,note,form);overlay.append(dialog);
   overlay.addEventListener('click',event=>{if(event.target===overlay)closeDialog(overlay);});
-  const onKey=event=>{if(event.key==='Escape'){event.stopImmediatePropagation();closeDialog(overlay);}if(event.key==='Tab'){const nodes=[...dialog.querySelectorAll('input,button:not(:disabled)')];const first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}};
+  const onKey=event=>{if(event.key==='Escape'){event.stopImmediatePropagation();closeDialog(overlay);}if(event.key==='Tab'){const nodes=[...dialog.querySelectorAll('input,button:not(:disabled)')];const first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){event.preventDefault();last?.focus();}else if(!event.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){event.preventDefault();first?.focus();}}};
   document.addEventListener('keydown',onKey);
-  const opener=document.activeElement;overlay.__cleanup=()=>{document.removeEventListener('keydown',onKey);if(opener?.isConnected)opener.focus({preventScroll:true});};
+  const opener=document.activeElement,shop=document.querySelector('.srw-overlay'),wasInert=shop?.inert;if(shop)shop.inert=true;
+  overlay.__cleanup=()=>{document.removeEventListener('keydown',onKey);if(shop)shop.inert=wasInert;if(opener?.isConnected)opener.focus({preventScroll:true});};
   document.body.append(overlay);
 }
 

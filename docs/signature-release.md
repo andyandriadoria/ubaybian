@@ -165,3 +165,8 @@ Promote the approved Reward Shop refresh and final polish only, on top of v0.18.
 ## v0.19.2 — Legacy Cleanup & Design System Consolidation
 
 Preview only. Reconcile production Reward Shop release ancestry without dropping the preview cache and Report audit. Retire 14 legacy CSS and 5 DOM decoration scripts from direct index references; preserve source for rollback. Signature renderers own the corresponding login, profile, loading, Robot Lab, Practice and Assessment UI. Preserve terminology and remaining compatibility layers until dedicated regression. Consolidate identical warm and cool color values into shared tokens with fallbacks; neutral root canvas. Runtime audit checks direct references and static relative module/CSS dependency reachability, not dynamic asset discovery. No backend, curriculum, scoring, reward, PIN or database changes.
+
+
+## v0.19.3 — Responsive & Accessibility Final Audit
+
+Preview. Scope responsive guardrails to Signature routes, prioritize vertical scrolling over clipping, reflow navigation on portrait and narrow screens, strengthen 44px target sizes for key controls, safe-area and viewport-aware dialog sizing, keyboard focus, accessible current-route semantics and hash-safe skip navigation. Name Parent PIN dialog, announce feedback, make underlying reward modal inert while PIN opens and restore focus on dismissal. Preserve all learning and reward APIs. Browser layout probes are demo-only; no physical iPad, assistive technology or formal WCAG certification claimed.
