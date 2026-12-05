@@ -1,14 +1,14 @@
-import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.15.0';
-import {renderRobotLab} from './robot-lab.js?v=0.15.0';
+import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.15.1';
+import {renderRobotLab} from './robot-lab.js?v=0.15.1';
 import {renderSignatureReport} from './signature-report.js?v=0.12.5';
 import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.11.4';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.15.0';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.15.0';
+import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.15.1';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.15.1';
 import {createCompanion,updateCompanion} from './learning-companion.js?v=0.11.7';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
-import {createApiClient,ApiError} from './api.js?v=0.15.0';
+import {createApiClient,ApiError} from './api.js?v=0.15.1';
 import {newIdempotencyKey} from './quiz.js?v=0.11.7';
 
 const main=document.querySelector('#main');

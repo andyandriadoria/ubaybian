@@ -7,3 +7,13 @@ export function arcadeStatus(state){
 }
 export const arcadeCount=count;
 export const arcadeLabel=v=>v===null?'—':String(v);
+
+// Keypad is presentation only; the original generator yields integer answers 0–100.
+export const validArcadeAnswer=value=>typeof value==='string'&&/^\d{1,3}$/.test(value);
+export function keypadValue(value,key){
+ const clean=typeof value==='string'&&/^\d{0,3}$/.test(value)?value:'';
+ if(key==='clear')return '';
+ if(key==='back')return clean.slice(0,-1);
+ if(/^[0-9]$/.test(key)&&clean.length<3)return clean+key;
+ return clean;
+}

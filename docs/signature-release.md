@@ -49,3 +49,7 @@ Promotes the reviewed v0.14.0–v0.14.3 Review experience to family production: 
 ## v0.15.0 — Signature Brain Games
 
 Signature Arcade foundation for the existing Speed Math Reactor: native modal, profile companion, compact mission setup, score/timer HUD, result presentation, verified server metrics, accessible focus and route cleanup. Existing 60-second addition/subtraction gameplay, reward and daily cap rules unchanged. Memory Grid remains separate. Preview first; no backend or bank changes.
+
+## v0.15.1 — Signature Arcade Visual Transformation
+
+Dark futuristic arena, cyan/gold instrument HUD, larger profile character, integrated numeric keypad with read-only answer slot and physical keyboard support, adaptive two-column arena and compact mobile layout, unified result screen. Existing timer, generator, score, rewards and API endpoints preserved. Countdown, combo/streak and sound deferred to subsequent gameplay refinement. Preview first.
