@@ -81,3 +81,7 @@ One Home Arcade entry replaces two game tiles; dedicated per-profile route, two 
 ## v0.16.1.1 — Signature Arcade Featured Experience
 
 Featured native Home entry above badges; original controller illustration and cyan CTA, independent from utility rows. Refined Hub cards, responsive sizing, hover and reduced-motion support. App/cache version 0.16.1.1; npm metadata uses valid semver 0.16.1-1. No game, API, data or reward changes. Preview first.
+
+## v0.16.1.2 — Arcade Home CTA refinement
+
+Informational featured card, native Enter Arcade button as sole navigation target, game names exclusively inside Hub. No gameplay or reward changes.

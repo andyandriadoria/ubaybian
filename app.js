@@ -1,15 +1,15 @@
-import {renderArcadeHub} from './arcade-hub.js?v=0.16.1.1';
-import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.16.1.1';
-import {renderRobotLab} from './robot-lab.js?v=0.16.1.1';
+import {renderArcadeHub} from './arcade-hub.js?v=0.16.1.2';
+import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.16.1.2';
+import {renderRobotLab} from './robot-lab.js?v=0.16.1.2';
 import {renderSignatureReport} from './signature-report.js?v=0.12.5';
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.16.1.1';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.16.1.2';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.16.1.1';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.16.1.1';
+import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.16.1.2';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.16.1.2';
 import {createCompanion,updateCompanion} from './learning-companion.js?v=0.11.7';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
-import {createApiClient,ApiError} from './api.js?v=0.16.1.1';
+import {createApiClient,ApiError} from './api.js?v=0.16.1.2';
 import {newIdempotencyKey} from './quiz.js?v=0.11.7';
 
 const main=document.querySelector('#main');
@@ -132,12 +132,12 @@ function sidebar(profile,dashboard,signature=false){
  }
  aside.append(profileCard);
  const reviewTile=element('div',{class:'side-tile review-tile'},[text('span','🔁','side-tile-icon'),element('div',{},[text('div','Review','side-tile-text'),text('div',stats.reviewTotal?`${stats.reviewTotal} soal perlu diulang`:'Semua aman untuk sekarang','side-tile-sub')])]);
- const arcade=element('button',{type:'button',class:'arcade-feature arcade-home-tile','aria-label':'Buka UbayBian Arcade'},[
+ const arcade=element('section',{class:'arcade-feature arcade-home-tile','aria-label':'UbayBian Arcade'},[
   element('span',{class:'af-copy'},[text('span','UBAYBIAN ARCADE','af-kicker'),text('strong','Arcade','af-title'),text('span','Play. Think. Level up.','af-description')]),
-  element('img',{src:'assets/arcade-controller.svg?v=0.16.1.1',class:'af-art',alt:'',width:'240',height:'170'}),
-  element('span',{class:'af-games'},[element('span',{class:'af-game'},[controlIcon('flame'),text('span','Speed Math')]),element('span',{class:'af-game'},[controlIcon('memory'),text('span','Memory Grid')])]),
-  element('span',{class:'af-cta'},[controlIcon('play'),text('span','Enter Arcade'),controlIcon('arrow')])
- ]);arcade.addEventListener('click',()=>navTo('arcade'));aside.append(arcade,badgeList(profile,dashboard,signature));
+  element('img',{src:'assets/arcade-controller.svg?v=0.16.1.2',class:'af-art',alt:'',width:'240',height:'170'})
+ ]);
+ const enterArcade=element('button',{type:'button',class:'af-cta','aria-label':'Enter Arcade'},[controlIcon('play'),text('span','Enter Arcade'),controlIcon('arrow')]);
+ enterArcade.addEventListener('click',()=>navTo('arcade'));arcade.append(enterArcade);aside.append(arcade,badgeList(profile,dashboard,signature));
  const rewards=element('div',{class:'side-tile coming-soon'},[text('span','🎁','side-tile-icon'),element('div',{},[text('div','Reward Shop','side-tile-text'),text('div','Tahap berikutnya','side-tile-sub')])]);
  if(signature){
   const activity = element('section',{class:'signature-activities'},[text('h2','Aktivitas lainnya')]);
