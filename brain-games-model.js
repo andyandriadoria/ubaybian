@@ -29,3 +29,6 @@ export function arcadeAchievement({correct,wrong,combo,previousBest,savedScore,c
  const record=confirmed&&p!==null&&s!==null&&best!==null&&s>p&&best===s;
  return {correct:valid?c:null,wrong:valid?w:null,attempts,combo:valid?b:null,accuracy:attempts>0?Math.round(c/attempts*100):null,record,improvement:record?s-p:null,xp:confirmed?xp:null,kind:record?'record':!valid||attempts===0?'empty':c===0?'retry':b>=3?'combo':'complete'};
 }
+
+// The existing backend clamps Speed Math scores to 60 and returns saved receipts on retry.
+export function arcadeReceipt(data,submitted){const score=count(data?.score),xpEarned=count(data?.xpEarned),raw=count(submitted);if(data?.gameId!=='speed-math'||raw===null||score!==Math.min(raw,60)||xpEarned===null||xpEarned>score||xpEarned>50)return null;return {score,xpEarned};}

@@ -61,3 +61,7 @@ Three-second countdown plus GO before 60-second deadline; responsive score/robot
 ## v0.15.3 — Game Feedback & Personal Achievement
 
 Session-only correct/wrong/accuracy and combo summary, confirmed personal-best celebration with score delta, robot victory reaction and confirmed XP animation. No new persistent badges, no reward multiplier, no changes to backend, bank or game rules. Empty and unsaved results remain honest; motion respects device preferences. Preview first.
+
+## v0.15.4 — Arcade Experience Refinement
+
+Compact stable arena, sticky header, touch target and focus polish; softer cue mix and bounded audio voices; no double celebration on ordinary save; bounded requests and explicit same-session confirmation retry, block replay while receipt unknown; validate finish receipt against existing backend score/reward limits. No backend or database changes. Pending retry is in-memory only and lost on closing the dialog. Preview first.

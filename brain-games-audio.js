@@ -11,14 +11,14 @@ export const ARCADE_CUES=Object.freeze({
 });
 export function createArcadeSound({storage,Context}={}){
  let prefs=soundPreferences(null),ctx=null,master=null,disposed=false;
- const voices=new Set();
+ const voices=new Map();let lastTap=-Infinity;
  try{storage=storage??globalThis.localStorage;prefs=soundPreferences(JSON.parse(storage?.getItem(SOUND_KEY)||'null'));}catch{}
  const C=Context??globalThis.AudioContext??globalThis.webkitAudioContext;
- function stop(){for(const o of voices){try{o.stop();o.disconnect();}catch{}}voices.clear();}
- function set(next){prefs=soundPreferences({...prefs,...next});try{storage?.setItem(SOUND_KEY,JSON.stringify(prefs));}catch{}if(master&&ctx)master.gain.setValueAtTime(prefs.enabled?prefs.volume/100*.24:0,ctx.currentTime);if(!prefs.enabled||!prefs.volume)stop();return {...prefs};}
- function unlock(){if(disposed||!prefs.enabled||!prefs.volume||!C)return;try{if(!ctx){ctx=new C();master=ctx.createGain();master.gain.value=prefs.volume/100*.24;master.connect(ctx.destination);}if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume()?.catch(()=>{});}catch{}}
+ function stop(){for(const [o,g] of voices){try{o.stop();}catch{}try{o.disconnect();g.disconnect();}catch{}}voices.clear();lastTap=-Infinity;}
+ function set(next){prefs=soundPreferences({...prefs,...next});try{storage?.setItem(SOUND_KEY,JSON.stringify(prefs));}catch{}if(master&&ctx)master.gain.setValueAtTime(prefs.enabled?prefs.volume/100*.18:0,ctx.currentTime);if(!prefs.enabled||!prefs.volume)stop();return {...prefs};}
+ function unlock(){if(disposed||!prefs.enabled||!prefs.volume||!C)return;try{if(!ctx){ctx=new C();master=ctx.createGain();master.gain.value=prefs.volume/100*.18;master.connect(ctx.destination);}if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume()?.catch(()=>{});}catch{}}
  function play(name){if(disposed||!prefs.enabled||!prefs.volume||!ctx||ctx.state!=='running'||!master)return false;const cue=ARCADE_CUES[name];if(!cue)return false;
- try{const now=ctx.currentTime;for(const [freq,delay,duration] of cue){if(voices.size>=24)break;const o=ctx.createOscillator(),g=ctx.createGain();const t=now+delay;o.type=name==='tap'||name==='wrong'?'sine':'triangle';o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.28,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(master);voices.add(o);o.onended=()=>{voices.delete(o);try{o.disconnect();g.disconnect();}catch{}};o.start(t);o.stop(t+duration+.015);}return true;}catch{return false;}}
+ try{const now=ctx.currentTime;if(name==='tap'&&now-lastTap<.045)return false;if(name==='tap')lastTap=now;const level=name==='tap'?.10:name==='final'?.16:name==='wrong'?.17:.24;for(const [freq,delay,duration] of cue){if(voices.size>=12)break;const o=ctx.createOscillator(),g=ctx.createGain();const t=now+delay;o.type=name==='tap'||name==='wrong'?'sine':'triangle';o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(master);voices.set(o,g);o.onended=()=>{voices.delete(o);try{o.disconnect();g.disconnect();}catch{}};o.start(t);o.stop(t+duration+.015);}return true;}catch{return false;}}
  function dispose(){disposed=true;stop();try{ctx?.close()?.catch(()=>{});}catch{}ctx=null;master=null;}
  return {get preferences(){return {...prefs};},supported:!!C,set,unlock,play,dispose,stop};
 }

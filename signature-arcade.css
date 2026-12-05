@@ -250,3 +250,23 @@
 @keyframes arcade-victory{0%{transform:translateY(5px) scale(.92)}45%{transform:translateY(-8px) scale(1.08)}100%{transform:translateY(0) scale(1)}}
 @media(max-width:600px){.signature-arcade .arcade-result-hero{grid-template-columns:66px minmax(0,1fr) 76px;padding:10px;gap:7px}.signature-arcade .arcade-victory-art{min-height:76px}.signature-arcade .arcade-victory-art .arcade-result-avatar{height:76px}.signature-arcade .arcade-victory-art:before{width:55px;height:55px}.signature-arcade .arcade-victory-icon{width:22px;height:22px}.signature-arcade .arcade-victory-icon svg{width:13px;height:13px}.signature-arcade .arcade-achievement-note{font-size:11px}.signature-arcade .arcade-performance{padding:9px;gap:6px}.signature-arcade .reactor-result h3{font-size:21px;overflow-wrap:anywhere}.signature-arcade .arcade-performance-labels{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.signature-arcade *{animation:none!important;transition:none!important}}
+
+/* v0.15.4 — stable responsive arena and final polish. */
+.signature-arcade .reactor-top{position:sticky;top:0;z-index:5;background:#0d1b2f}
+.signature-arcade .reactor-brand>div:last-child{min-width:0}
+.signature-arcade .reactor-top .reactor-subtitle{overflow-wrap:anywhere}
+.signature-arcade .arcade-key,.signature-arcade .reactor-submit{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.signature-arcade .arcade-key:focus-visible,.signature-arcade .reactor-submit:focus-visible{outline:2px solid #68e0ef;outline-offset:2px}
+.signature-arcade .reactor-final-label{min-height:15px;line-height:15px;margin-top:-5px}
+.signature-arcade .reactor-flash{min-height:30px;line-height:16px}
+.signature-arcade .arcade-reaction{min-width:0;line-height:1.25}
+.signature-arcade .reactor-question-card{overflow:hidden}
+.signature-arcade .reactor-result-score,.signature-arcade .reactor-stat-value{font-variant-numeric:tabular-nums}
+.signature-arcade .arcade-result-hero[data-save=pending] .arcade-victory-icon{opacity:.7}
+.signature-arcade .arcade-save-retry{width:100%;min-height:44px}
+.signature-arcade .reactor-result-hero[data-save=unknown],.signature-arcade .arcade-result-hero[data-save=unknown]{border-color:#a77b40}
+.signature-arcade .reactor-result-actions button:disabled{opacity:.5}
+.signature-arcade .reactor-save-note.error{color:#ffda92}
+@media(min-width:601px) and (max-height:850px){.signature-arcade .reactor-top{padding-block:10px}.signature-arcade .reactor-stage{padding-block:10px 14px}.signature-arcade .reactor-view{gap:8px}.signature-arcade .arcade-art{min-height:185px}.signature-arcade .arcade-art img{height:178px}.signature-arcade .reactor-hud{grid-template-columns:1fr 86px 1fr}.signature-arcade .reactor-timer{width:84px;height:84px}.signature-arcade .reactor-question-card{gap:9px}.signature-arcade .arcade-key{min-height:46px}.signature-arcade .arcade-result-hero{padding:12px}.signature-arcade .arcade-performance{padding:9px 12px}}
+@media(max-width:600px){.signature-arcade .reactor-top{padding:9px 10px;gap:5px}.signature-arcade .reactor-title{font-size:19px}.signature-arcade .arcade-top-actions{gap:4px}.signature-arcade .arcade-volume{font-size:10px}.signature-arcade .reactor-view{gap:6px}.signature-arcade .reactor-final-label{margin-top:0;min-height:13px;line-height:13px}.signature-arcade .arcade-key{min-height:44px}.signature-arcade .reactor-question-card{gap:5px}.signature-arcade .arcade-reaction{min-height:26px}.signature-arcade .reactor-flash{min-height:25px;padding:4px}.signature-arcade .arcade-result-hero{gap:6px}.signature-arcade .reactor-result h3{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.signature-arcade *{animation:none!important;transition:none!important}}

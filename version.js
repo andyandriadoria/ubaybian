@@ -3,7 +3,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.15.3';
+  const VERSION = '0.15.4';
   const CHANNEL = 'signature preview';
   const LABEL = `v${VERSION} · ${CHANNEL}`;
 
