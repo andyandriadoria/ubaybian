@@ -23,7 +23,7 @@ test('release references use one current module version and retain family channe
  const version=read('version.js').match(/const VERSION = '([^']+)'/)[1];
  const pkg=JSON.parse(read('package.json'));
  assert.equal(pkg.version,version);
- assert.match(read('version.js'),/const CHANNEL = '(family|signature preview)'/);
+ assert.match(read('version.js'),/const CHANNEL = 'family'/);
  const files=['app.js','assessment.js','badge-showcase.js','bootstrap.js','index.html'];
  for(const file of files){const source=read(file);for(const m of source.matchAll(/(?:robot-lab|assessment|badge-showcase|bootstrap|app|version)\.js\?v=(\d+\.\d+\.\d+)/g))assert.equal(m[1],version,file+' '+m[0]);}
 });

@@ -65,3 +65,7 @@ Session-only correct/wrong/accuracy and combo summary, confirmed personal-best c
 ## v0.15.4 — Arcade Experience Refinement
 
 Compact stable arena, sticky header, touch target and focus polish; softer cue mix and bounded audio voices; no double celebration on ordinary save; bounded requests and explicit same-session confirmation retry, block replay while receipt unknown; validate finish receipt against existing backend score/reward limits. No backend or database changes. Pending retry is in-memory only and lost on closing the dialog. Preview first.
+
+## v0.15.5 — Signature Brain Games Production Release
+
+Promotes the tested v0.15.0–v0.15.4 Speed Math Reactor experience to the family channel. Dark arcade UI, native dialog, integrated keypad, physical keyboard, 60-second mission timer, countdown, original sound cues, local mute/volume, session combo and accuracy, confirmed record and XP celebration, and same-session confirmation recovery. Production release checks verify cache versions, isolated preview fixtures, and the existing backend finish receipt and reward limits. Added route/account guard during countdown and active play; clarify capped score label. No backend deployment, migration, curriculum or bank changes. Existing server concurrency model unchanged; retry only within open dialog. Rollback baseline: 06b9860fb3b771492c3d10af81c046306322ce69. Authenticated production gameplay and audible quality require manual verification on physical devices.

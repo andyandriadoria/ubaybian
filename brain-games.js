@@ -1,6 +1,6 @@
-import {createArcadeSound} from './brain-games-audio.js?v=0.15.4';
+import {createArcadeSound} from './brain-games-audio.js?v=0.15.5';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {arcadeStatus,arcadeCount,arcadeLabel,keypadValue,validArcadeAnswer,arcadeSeconds,nextStreak,arcadeAchievement,arcadeReceipt} from './brain-games-model.js?v=0.15.4';
+import {arcadeStatus,arcadeCount,arcadeLabel,keypadValue,validArcadeAnswer,arcadeSeconds,nextStreak,arcadeAchievement,arcadeReceipt} from './brain-games-model.js?v=0.15.5';
 import {apiBase,backendEnabled} from './config.js';
 import {findProfile} from './profiles.js';
 
@@ -159,16 +159,16 @@ function openMathReactor(profile){
       play.classList.remove('is-warning','is-critical','flash-correct','flash-wrong');timerNumber.textContent='60';timer.style.setProperty('--progress','100');
       xpDuring.textContent='Sisa XP game hari ini: '+arcadeLabel(remainingDailyXp);
       countdown.hidden=false;countdownNumber.textContent='3';audio.play('count');let step=3;
-      const advance=()=>{if(closed||location.hash!==route)return;step--;countdownNumber.textContent=step>0?String(step):'GO!';audio.play(step>0?'count':'go');if(step>0){countdownTimer=setTimeout(advance,1000);return;}countdownTimer=setTimeout(()=>{countdownTimer=null;if(closed||location.hash!==route)return;countdown.hidden=true;playing=true;starting=false;deadline=performance.now()+60000;input.disabled=false;keyButtons.forEach(b=>b.disabled=false);nextQuestion();timerId=setInterval(tick,100);},350);};
+      const advance=()=>{if(!stillHere()){close(true);return;}step--;countdownNumber.textContent=step>0?String(step):'GO!';audio.play(step>0?'count':'go');if(step>0){countdownTimer=setTimeout(advance,1000);return;}countdownTimer=setTimeout(()=>{countdownTimer=null;if(!stillHere()){close(true);return;}countdown.hidden=true;playing=true;starting=false;deadline=performance.now()+60000;input.disabled=false;keyButtons.forEach(b=>b.disabled=false);nextQuestion();timerId=setInterval(tick,100);},350);};
       countdownTimer=setTimeout(advance,1000);
     }catch(error){if(!closed){trigger.disabled=false;note.textContent=error.message;note.classList.add('error');}}finally{if(countdownTimer===null)starting=false;}
   }
 
   function stillHere(){return !closed&&location.hash===route&&sessionToken()===ownerToken;}
   async function boundedCall(path,options={}){const c=new AbortController();requestController=c;const timeout=setTimeout(()=>c.abort(),12000);try{return await call(path,{...options,signal:c.signal});}finally{clearTimeout(timeout);if(requestController===c)requestController=null;}}
-  function expired(){if(playing&&performance.now()>=deadline){finishMission();return true;}return false;}
+  function expired(){if(!stillHere()){close(true);return true;}if(playing&&performance.now()>=deadline){finishMission();return true;}return false;}
   function tick(){
-    if(!playing)return;const previous=timeLeft;timeLeft=arcadeSeconds(deadline,performance.now());if(timeLeft===previous)return;timerNumber.textContent=String(timeLeft);timer.style.setProperty('--progress',String((timeLeft/60)*100));
+    if(!playing)return;if(!stillHere()){close(true);return;}const previous=timeLeft;timeLeft=arcadeSeconds(deadline,performance.now());if(timeLeft===previous)return;timerNumber.textContent=String(timeLeft);timer.style.setProperty('--progress',String((timeLeft/60)*100));
     play.classList.toggle('is-warning',timeLeft<=10&&timeLeft>5);play.classList.toggle('is-critical',timeLeft<=5);
     finalLabel.textContent=timeLeft<=10&&timeLeft>0?timeLeft+' DETIK TERAKHIR':'';
     if(timeLeft>0&&timeLeft<=5&&!document.hidden)audio.play('final');
@@ -211,7 +211,7 @@ function openMathReactor(profile){
       const achievement=arcadeAchievement({correct:scoreValue,wrong:wrongCount,combo:bestStreak,previousBest:snapshot.previousBest,savedScore:confirmedScore,confirmedBest:bestScore,xpEarned,confirmed:confirmedScore!==null});const isNewBest=achievement.record;
       if(isNewBest){audio.stop();audio.play('record');}newBestBadge.hidden=!isNewBest;resultHero.dataset.record=String(isNewBest);bestCard.value.textContent=arcadeLabel(bestScore);xpCardResult.value.textContent=achievement.xp===null?'—':'+'+achievement.xp;dailyCard.value.textContent=dailyXp===null?'—':dailyXp+'/'+dailyCap;bestChip.strong.textContent=arcadeLabel(bestScore);bestText.textContent=arcadeLabel(bestScore);updateXpBar();
       renderAchievement(achievement);resultTitle.tabIndex=-1;resultTitle.focus({preventScroll:true});resultNote.textContent=(remainingDailyXp===0?'Batas XP game hari ini tercapai.':'Hasil tersimpan ke profilmu.')+(savedScore!==snapshot.score?' Skor tercatat mengikuti batas skor sistem.':'');
-      animateScore(resultScore,savedScore);if(achievement.xp!==null){xpCardResult.card.dataset.reward=String(achievement.xp>0);animateXp(achievement.xp);}if(dailyXp!==null&&dailyCap>0)dailyFill.style.width=clamp(dailyXp/dailyCap*100,0,100)+'%';
+      resultCaption.textContent=savedScore===snapshot.score?'SCORE · jawaban benar':'SCORE · skor tercatat';animateScore(resultScore,savedScore);if(achievement.xp!==null){xpCardResult.card.dataset.reward=String(achievement.xp>0);animateXp(achievement.xp);}if(dailyXp!==null&&dailyCap>0)dailyFill.style.width=clamp(dailyXp/dailyCap*100,0,100)+'%';
       window.dispatchEvent(new Event('hashchange'));
     }catch(error){if(stillHere()){resultHero.dataset.save='unknown';resultNote.textContent='Hasil belum dapat dikonfirmasi. Coba konfirmasi ulang sesi ini.';resultNote.classList.add('error');retrySave.hidden=false;}}
     finally{saving=false;if(stillHere()){replay.disabled=!!pending;done.disabled=false;input.disabled=true;submit.disabled=true;}}
