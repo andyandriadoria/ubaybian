@@ -1,15 +1,15 @@
-import {renderArcadeHub} from './arcade-hub.js?v=0.16.5';
-import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.16.5';
-import {renderRobotLab} from './robot-lab.js?v=0.16.5';
+import {renderArcadeHub} from './arcade-hub.js?v=0.17.2';
+import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.17.2';
+import {renderRobotLab} from './robot-lab.js?v=0.17.2';
 import {renderSignatureReport} from './signature-report.js?v=0.12.5';
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.16.5';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.17.2';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.16.5';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.16.5';
+import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.17.2';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.17.2';
 import {createCompanion,updateCompanion} from './learning-companion.js?v=0.11.7';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
-import {createApiClient,ApiError} from './api.js?v=0.16.5';
+import {createApiClient,ApiError} from './api.js?v=0.17.2';
 import {newIdempotencyKey} from './quiz.js?v=0.11.7';
 
 const main=document.querySelector('#main');
@@ -66,6 +66,7 @@ function chooseProfile(id){
 function navTo(page){const state=routeState();if(state.profile)location.hash=`/${state.profile.id}/${page}`;}
 function setTopbar(profile,page){
  document.body.dataset.profile=profile?.id||'';
+ document.body.classList.toggle('signature-profile',!profile&&page==='profiles');
  if(profileNav)profileNav.hidden=!profile;
  if(switchButton)switchButton.hidden=!profile;
  [[navHome,'home'],[navReport,'report'],[navRobot,'robot']].forEach(([node,id])=>{if(node)node.classList.toggle('active',page===id);});
@@ -77,15 +78,50 @@ function loadingCard(label='Menyiapkan ruang belajar…'){
 
 function showProfiles(){
  setTopbar(null,'profiles');
- main.replaceChildren();
- const intro=element('section',{class:'profile-intro'},[text('p','UBAYBIAN FAMILY','eyebrow'),text('h1','Siapa yang mau belajar?'),text('p','Pilih profil. Progres, XP, coins, badge, dan review tersimpan terpisah untuk masing-masing anak.','intro')]);
- const grid=element('div',{class:'profile-grid'});
+ document.body.classList.remove('adventure-home','adventure-shell');
+ document.title='Pilih profil · UbayBian';
+ const heading=element('header',{class:'sp-heading'},[
+  text('p','YOUR LEARNING ADVENTURE','sp-kicker'),
+  element('h1',{id:'sp-title',text:'Siapa yang mau belajar?'}),
+  text('p','Pilih kartumu untuk memulai petualangan belajar.','sp-subtitle')
+ ]);
+ const grid=element('div',{class:'sp-grid'});
+ const statusText=text('span','Ruang belajar pribadi · Progres tersimpan terpisah.');
+ const status=element('p',{class:'sp-status',role:'status','aria-live':'polite','aria-atomic':'true'},[element('span',{class:'sp-status-mark','aria-hidden':'true'},[controlIcon('check','sig-icon')]),statusText]);
+ const scene=element('section',{class:'sp-scene','aria-labelledby':'sp-title'},[heading,grid,status]);
+ let entering=false;
+ const cards=[];
  for(const profile of profiles){
-  const card=button('',`profile-card ${profile.color}`,()=>chooseProfile(profile.id));
-  card.append(text('span',profile.icon,'avatar'),text('span',profile.name,'profile-name'),text('span',`Grade ${profile.grade} · ${profile.level}`,'profile-meta'),text('span',`${profile.subjects.length} mata pelajaran`,'profile-count'),element('span',{class:'profile-enter'},[text('span','Masuk'),controlIcon('chevron','sig-icon')]));
-  grid.append(card);
+  const card=element('button',{class:'sp-card',type:'button','data-child':profile.id,'aria-label':'Masuk sebagai '+profile.name+', Grade '+profile.grade});
+  const poses=profile.id==='bian'?{happy:'assets/companion-bian-happy.svg',celebrate:'assets/companion-bian-celebrate.svg'}:{happy:'assets/companion-ubay-happy.svg',celebrate:'assets/companion-ubay-celebrate.svg'};
+  const robot=element('img',{class:'sp-robot',src:robotAsset(profile),alt:'',width:240,height:240});
+  for(const src of Object.values(poses)){const preload=new Image();preload.src=src;}
+  const art=element('span',{class:'sp-art','aria-hidden':'true'},[text('span',profile.id==='ubay'?'COSMIC SPIDER BOT':'COSMIC SCOUT','sp-index'),text('span','✦','sp-spark'),element('span',{class:'sp-platform'}),robot]);
+  const identity=element('span',{class:'sp-identity'},[element('span',{},[text('strong',profile.name,'sp-name'),text('span',profile.level,'sp-level')]),text('span','Grade '+profile.grade,'sp-grade')]);
+  const welcome=profile.id==='ubay'?'Ready for your next challenge?':'Ready for a fun adventure?';
+  const message=text('span',welcome,'sp-message');
+  card.append(art,element('span',{class:'sp-copy'},[identity,message]));
+  let hovered=false,focused=false;
+  const react=()=>{if(entering)return;const active=hovered||focused;card.dataset.active=String(active);const src=active?poses.happy:robotAsset(profile);if(robot.getAttribute('src')!==src)robot.src=src;message.textContent=active?'Hi, '+profile.name+'! Ready to learn?':welcome;};
+  card.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){hovered=true;react();}});
+  card.addEventListener('pointerleave',()=>{hovered=false;react();});
+  card.addEventListener('focus',()=>{focused=true;react();});
+  card.addEventListener('blur',()=>{focused=false;react();});
+  card.addEventListener('click',()=>{
+   if(entering)return;
+   entering=true;scene.dataset.entering='true';card.dataset.selected='true';
+   cards.forEach(item=>item.setAttribute('aria-disabled','true'));
+   robot.src=poses.celebrate;message.textContent='Great to see you, '+profile.name+'!';
+   statusText.textContent='Menyiapkan ruang belajar '+profile.name+'…';
+   const originalHash=location.hash;
+   const go=()=>{if(scene.isConnected&&location.hash===originalHash&&!document.querySelector('#logout-family')?.disabled)chooseProfile(profile.id);};
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)go();else setTimeout(go,420);
+  });
+  cards.push(card);grid.append(card);
  }
- main.append(intro,grid,text('p','Login keluarga tetap aktif; kamu bisa berpindah profil kapan saja.','hint'));
+ main.replaceChildren(scene);
+ window.scrollTo({top:0,behavior:'instant'});
+ main.focus({preventScroll:true});
 }
 
 function badgeList(profile,dashboard,signature=false){
@@ -134,7 +170,7 @@ function sidebar(profile,dashboard,signature=false){
  const reviewTile=element('div',{class:'side-tile review-tile'},[text('span','🔁','side-tile-icon'),element('div',{},[text('div','Review','side-tile-text'),text('div',stats.reviewTotal?`${stats.reviewTotal} soal perlu diulang`:'Semua aman untuk sekarang','side-tile-sub')])]);
  const arcade=element('section',{class:'arcade-feature arcade-home-tile','aria-label':'UbayBian Arcade'},[
   element('span',{class:'af-copy'},[text('span','UBAYBIAN ARCADE','af-kicker'),text('strong','Arcade','af-title'),text('span','Play. Think. Level up.','af-description')]),
-  element('img',{src:'assets/arcade-controller.svg?v=0.16.5',class:'af-art',alt:'',width:'240',height:'170'})
+  element('img',{src:'assets/arcade-controller.svg?v=0.17.2',class:'af-art',alt:'',width:'240',height:'170'})
  ]);
  const enterArcade=element('button',{type:'button',class:'af-cta','aria-label':'Enter Arcade'},[controlIcon('play'),text('span','Enter Arcade'),controlIcon('arrow')]);
  enterArcade.addEventListener('click',()=>navTo('arcade'));arcade.append(enterArcade);aside.append(arcade,badgeList(profile,dashboard,signature));
@@ -618,5 +654,5 @@ if(navRobot)navRobot.addEventListener('click',()=>navTo('robot'));
 const brand=document.querySelector('.brand');if(brand)brand.addEventListener('click',(event)=>{event.preventDefault();const state=routeState();if(state.profile)navTo('home');else location.hash='';});
 window.addEventListener('hashchange',()=>{if(guardExamNavigation())return;if(activeQuiz&&document.body.classList.contains('signature-learning')){history.replaceState(null,'',`#/${activeQuiz.profile.id}/home`);requestQuizExit();return;}render();});
 window.addEventListener('beforeunload',event=>{if(examInProgress()||(activeQuiz&&document.body.classList.contains('signature-learning')&&!activeQuiz.lastResult?.sessionComplete)){event.preventDefault();event.returnValue='';}});
-if(!location.hash){const saved=findProfile(preference());if(saved)history.replaceState(null,'',`#/${saved.id}/home`);}
+// An empty route always shows the chooser. Never auto-enter a previous child's profile.
 render();

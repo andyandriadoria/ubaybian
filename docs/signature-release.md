@@ -105,3 +105,16 @@ Library cover polish, audio mixing, confirmed reward feedback, atomic XP cap and
 ## v0.16.5 — UbayBian Arcade Production Release
 
 Promote tested v0.16.4 to family channel. Backend v0.8.5 adds independent memory-matrix records and atomic daily XP cap; existing DB and launch marker retained, no migrations or question-bank changes. Deploy backend before frontend. Rollback baselines: frontend 2b856d5c5436817281b970daabcd5e8f60f0492a; Worker version b6808a26-7343-4573-b0df-bf7088657f24. Authenticated live gameplay and physical audio/touch require family verification. Client scores remain subject to server bounds, not server-side replay of moves.
+
+## v0.17.0 — Signature Welcome & Login Experience
+
+Asymmetric warm ivory/navy welcome with original companion assets, local-time greeting, accessible password visibility, pending/error states, duplicate submit guard and existing authentication contract. No backend or academic data changes. Preview login is isolated and simulated; production stays v0.16.5. Profile selection/loading redesign follows in v0.17.1–2.
+
+## v0.17.0.1 — Signature Welcome Final Polish
+
+Refined composition and typography, subtle ambient light, compass icon and signature footer, original robot closed-eye privacy poses, friendly verification/error states and short confirmed-login celebration. No authentication or backend changes. Reduced motion supported. Preview only.
+
+
+## v0.17.2 — Signature Welcome & Profile Production Release
+
+Promote approved v0.17.1.2 welcome/profile experience to family channel. Original companion privacy and celebration poses, native password controls, explicit profile choice after login, full-card selection without separate CTA or arrow, individual themes, keyboard/touch and reduced-motion support. Existing family authentication and per-profile data paths unchanged; no backend deployment, data migration or question-bank changes. Family login remains shared, not individual profile authentication. Rollback baseline: 6ed519206d82161f6e3893ba76ca1ca094c62898. Authenticated production and physical-device interaction require family verification.
