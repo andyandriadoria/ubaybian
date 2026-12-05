@@ -128,3 +128,8 @@ Preview only. Profile-aware loading and destination skeletons, family session ve
 ## v0.18.1 — Signature Transition Final Polish
 
 Preview. Defer loading artwork by 140ms without delaying data delivery; clear previous profile content immediately, retain Signature navigation, cancel stale visual timers, simplify motion, improve destination-specific skeletons and explicit error feedback. No changes to assessment, data, backend or authentication contract.
+
+
+## v0.18.2 — Signature Loading & Transition Production Release
+
+Promote approved v0.18.0–v0.18.1 to the family channel. Profile-aware loading and destination skeletons, 140ms deferred artwork (no minimum wait), stable navigation, reduced motion, route guards, explicit read retry, and family session verification. The 18-second limit bounds UI waiting, not the underlying network request. No preview fixtures, backend deployment, data migration, or question-bank changes. Existing quiz and assessment write flows remain unchanged. Rollback baseline: 140767a0ab6412addcaf321a4873a2a772a7136e. Authenticated production interactions and physical-device checks require family verification.
