@@ -118,3 +118,18 @@ Refined composition and typography, subtle ambient light, compass icon and signa
 ## v0.17.2 — Signature Welcome & Profile Production Release
 
 Promote approved v0.17.1.2 welcome/profile experience to family channel. Original companion privacy and celebration poses, native password controls, explicit profile choice after login, full-card selection without separate CTA or arrow, individual themes, keyboard/touch and reduced-motion support. Existing family authentication and per-profile data paths unchanged; no backend deployment, data migration or question-bank changes. Family login remains shared, not individual profile authentication. Rollback baseline: 6ed519206d82161f6e3893ba76ca1ca094c62898. Authenticated production and physical-device interaction require family verification.
+
+
+## v0.18.0 — Signature Loading & Transition Experience
+
+Preview only. Profile-aware loading and destination skeletons, family session verification, slow connection feedback, explicit read retry, route guards, cache reuse and motion preferences. No backend/schema/bank changes. No simulated progress percentages or extra minimum loading time. Existing quiz/exam write flows remain unchanged.
+
+
+## v0.18.1 — Signature Transition Final Polish
+
+Preview. Defer loading artwork by 140ms without delaying data delivery; clear previous profile content immediately, retain Signature navigation, cancel stale visual timers, simplify motion, improve destination-specific skeletons and explicit error feedback. No changes to assessment, data, backend or authentication contract.
+
+
+## v0.18.2 — Signature Loading & Transition Production Release
+
+Promote approved v0.18.0–v0.18.1 to the family channel. Profile-aware loading and destination skeletons, 140ms deferred artwork (no minimum wait), stable navigation, reduced motion, route guards, explicit read retry, and family session verification. The 18-second limit bounds UI waiting, not the underlying network request. No preview fixtures, backend deployment, data migration, or question-bank changes. Existing quiz and assessment write flows remain unchanged. Rollback baseline: 140767a0ab6412addcaf321a4873a2a772a7136e. Authenticated production interactions and physical-device checks require family verification.
