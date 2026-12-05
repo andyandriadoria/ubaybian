@@ -156,3 +156,12 @@ Preview only. Replace legacy cosmic decorators with direct light Signature modal
 ## v0.19.1.1 — Signature Reward Shop Final Polish
 
 Preview. Fixed wallet outside scrolling content, compact responsive layout, original SVG snack/book/toy illustrations, exact coin shortfall, separate active requests and collapsible completed history, compact Parent Access. Retain server catalog text, prices, balance accounting, PIN contract, and duplicate submission guard. No backend or production data changes. Long active lists and short viewports may still scroll.
+
+## v0.19.1.2 — Signature Reward Shop Production Release
+
+Promote the approved Reward Shop refresh and final polish only, on top of v0.18.3 startup hotfix. Keep unrelated v0.19.0 cache and Report/observer audit changes in preview pending separate review. Fixed wallet, original SVG illustrations, exact coin shortfall, active requests, collapsed history and compact Parent Access. Preserve backend catalog, prices, PIN contract, balance accounting and existing authentication. No preview fixtures, database changes or backend deployment. Rollback baseline: 3eda6c947e990bdc0463c32cc724d6f145021328. Real transactions and physical iPad checks remain family verification tasks.
+
+
+## v0.19.2 — Legacy Cleanup & Design System Consolidation
+
+Preview only. Reconcile production Reward Shop release ancestry without dropping the preview cache and Report audit. Retire 14 legacy CSS and 5 DOM decoration scripts from direct index references; preserve source for rollback. Signature renderers own the corresponding login, profile, loading, Robot Lab, Practice and Assessment UI. Preserve terminology and remaining compatibility layers until dedicated regression. Consolidate identical warm and cool color values into shared tokens with fallbacks; neutral root canvas. Runtime audit checks direct references and static relative module/CSS dependency reachability, not dynamic asset discovery. No backend, curriculum, scoring, reward, PIN or database changes.

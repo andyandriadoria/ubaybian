@@ -1,8 +1,8 @@
 /* Signature Welcome — isolated pre-authentication design */
-body.login-gateway.signature-welcome{margin:0;padding:0;min-height:100vh;min-height:100dvh;background:#f7f5ef;color:#18364c;overflow-x:hidden}
+body.login-gateway.signature-welcome{margin:0;padding:0;min-height:100vh;min-height:100dvh;background:var(--ub-warm-paper,#f7f5ef);color:var(--ub-warm-ink,#18364c);overflow-x:hidden}
 body.signature-welcome::before,body.signature-welcome::after{display:none}
 body.signature-welcome .shell{width:100%;max-width:1440px;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;margin:auto;padding:0 clamp(20px,4vw,64px);border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;overflow:visible}
-body.signature-welcome .topbar{margin:0;min-height:82px;padding:15px 0;gap:12px;border:0;border-radius:0;background:transparent;color:#17364c;box-shadow:none;backdrop-filter:none}
+body.signature-welcome .topbar{margin:0;min-height:82px;padding:15px 0;gap:12px;border:0;border-radius:0;background:transparent;color:var(--ub-wallet-navy,#17364c);box-shadow:none;backdrop-filter:none}
 body.signature-welcome .brand{text-shadow:none;gap:0}
 body.signature-welcome .brand>.brand-icon,body.signature-welcome .brand>.brand-wordmark{display:none!important}
 body.signature-welcome .signature-brand{display:flex!important;align-items:center;gap:10px}
@@ -28,13 +28,13 @@ body.signature-welcome .welcome-scene{width:100%;max-width:1160px;display:grid;g
 .welcome-login{width:100%;max-width:420px;min-width:0;padding:10px 0;justify-self:center}
 .welcome-lock{width:52px;height:52px;display:grid;place-items:center;background:#eee4ce;border:1px solid #e8d8b4;border-radius:16px;color:#85631d;margin-bottom:24px}.welcome-lock svg{width:25px;height:25px}
 .welcome-greeting{margin:0 0 8px;color:#85631d;font-size:12px;font-weight:700;letter-spacing:.025em}
-.welcome-login h1{margin:0 0 12px;font-size:clamp(32px,3.7vw,48px);font-weight:800;line-height:1.07;letter-spacing:-.045em;color:#17364c}
+.welcome-login h1{margin:0 0 12px;font-size:clamp(32px,3.7vw,48px);font-weight:800;line-height:1.07;letter-spacing:-.045em;color:var(--ub-wallet-navy,#17364c)}
 .welcome-intro{font-size:15px;line-height:1.5;color:#5d7180;margin:0 0 32px}
 .welcome-form{display:grid;gap:11px}.welcome-form label{font-size:13px;color:#263f51;font-weight:700}
 .welcome-input{display:flex;align-items:center;min-width:0;height:56px;padding:0 8px 0 15px;gap:10px;border:1px solid #c7d1d6;background:#fff;border-radius:12px;transition:border-color .15s,box-shadow .15s}
 .welcome-input>svg{width:20px;height:20px;color:#667d8d;flex:none}.welcome-input:focus-within{border-color:#286e92;box-shadow:0 0 0 3px #286e921b}
 .welcome-input:has([aria-invalid=true]){border-color:#b85543}
-.welcome-input input{width:100%;min-width:0;flex:1;background:transparent;border:0!important;box-shadow:none!important;padding:0!important;margin:0;outline:none;color:#17364c;font:inherit;font-size:16px;height:100%}
+.welcome-input input{width:100%;min-width:0;flex:1;background:transparent;border:0!important;box-shadow:none!important;padding:0!important;margin:0;outline:none;color:var(--ub-wallet-navy,#17364c);font:inherit;font-size:16px;height:100%}
 .welcome-input input::placeholder{color:#738490;font-size:14px}
 .welcome-eye{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;border:0;background:transparent;color:#617785;border-radius:8px;padding:0;cursor:pointer}.welcome-eye svg{width:21px;height:21px}
 .welcome-submit{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;margin-top:8px;border:1px solid #1d4764;border-radius:12px;background:#173b55;color:#fff;font:inherit;font-size:16px;font-weight:750;box-shadow:0 4px 0 #0d293e;cursor:pointer;transition:background .16s,transform .16s}
@@ -58,7 +58,7 @@ body.signature-welcome .welcome-scene{align-self:center}
 @media(max-width:480px){body.signature-welcome .welcome-demo-note{margin-bottom:8px!important}.welcome-art{max-height:138px}.welcome-hero{padding:17px}.welcome-scene{gap:16px!important}}
 
 /* Final polish: quiet ambient light, restrained type and responsive character states. */
-body.login-gateway.signature-welcome{background:radial-gradient(ellipse at 10% 30%,#e5edf062,transparent 44%),radial-gradient(ellipse at 92% 82%,#eadab83d,transparent 45%),#f7f5ef}
+body.login-gateway.signature-welcome{background:radial-gradient(ellipse at 10% 30%,#e5edf062,transparent 44%),radial-gradient(ellipse at 92% 82%,#eadab83d,transparent 45%),var(--ub-warm-paper,#f7f5ef)}
 body.signature-welcome .welcome-scene{max-width:1220px;gap:clamp(28px,5vw,78px)}
 .welcome-hero{box-shadow:0 22px 52px #122f4419}
 .welcome-hero h2{font-weight:700;letter-spacing:-.04em;line-height:1.08}
