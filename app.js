@@ -1,15 +1,15 @@
-import {renderArcadeHub} from './arcade-hub.js?v=0.17.1.1';
-import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.17.1.1';
-import {renderRobotLab} from './robot-lab.js?v=0.17.1.1';
+import {renderArcadeHub} from './arcade-hub.js?v=0.17.1.2';
+import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.17.1.2';
+import {renderRobotLab} from './robot-lab.js?v=0.17.1.2';
 import {renderSignatureReport} from './signature-report.js?v=0.12.5';
-import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.17.1.1';
+import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.17.1.2';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.17.1.1';
-import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.17.1.1';
+import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.17.1.2';
+import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.17.1.2';
 import {createCompanion,updateCompanion} from './learning-companion.js?v=0.11.7';
 import {profiles,findProfile} from './profiles.js';
 import {apiBase,backendEnabled} from './config.js';
-import {createApiClient,ApiError} from './api.js?v=0.17.1.1';
+import {createApiClient,ApiError} from './api.js?v=0.17.1.2';
 import {newIdempotencyKey} from './quiz.js?v=0.11.7';
 
 const main=document.querySelector('#main');
@@ -83,7 +83,7 @@ function showProfiles(){
  const heading=element('header',{class:'sp-heading'},[
   text('p','YOUR LEARNING ADVENTURE','sp-kicker'),
   element('h1',{id:'sp-title',text:'Siapa yang mau belajar?'}),
-  text('p','Pilih ruang belajarmu dan mulai petualangan hari ini.','sp-subtitle')
+  text('p','Pilih kartumu untuk memulai petualangan belajar.','sp-subtitle')
  ]);
  const grid=element('div',{class:'sp-grid'});
  const statusText=text('span','Ruang belajar pribadi · Progres tersimpan terpisah.');
@@ -100,19 +100,19 @@ function showProfiles(){
   const identity=element('span',{class:'sp-identity'},[element('span',{},[text('strong',profile.name,'sp-name'),text('span',profile.level,'sp-level')]),text('span','Grade '+profile.grade,'sp-grade')]);
   const welcome=profile.id==='ubay'?'Ready for your next challenge?':'Ready for a fun adventure?';
   const message=text('span',welcome,'sp-message');
-  const enter=text('span','Masuk sebagai '+profile.name);
-  card.append(art,element('span',{class:'sp-copy'},[identity,message,element('span',{class:'sp-enter'},[enter,controlIcon('chevron','sig-icon')])]));
-  const react=(active)=>{if(entering)return;card.dataset.active=String(active);const src=active?poses.happy:robotAsset(profile);if(robot.getAttribute('src')!==src)robot.src=src;message.textContent=active?'Hi, '+profile.name+'! '+welcome:welcome;};
-  card.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')react(true);});
-  card.addEventListener('pointerleave',()=>{if(document.activeElement!==card)react(false);});
-  card.addEventListener('focus',()=>react(true));
-  card.addEventListener('blur',()=>react(false));
+  card.append(art,element('span',{class:'sp-copy'},[identity,message]));
+  let hovered=false,focused=false;
+  const react=()=>{if(entering)return;const active=hovered||focused;card.dataset.active=String(active);const src=active?poses.happy:robotAsset(profile);if(robot.getAttribute('src')!==src)robot.src=src;message.textContent=active?'Hi, '+profile.name+'! Ready to learn?':welcome;};
+  card.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){hovered=true;react();}});
+  card.addEventListener('pointerleave',()=>{hovered=false;react();});
+  card.addEventListener('focus',()=>{focused=true;react();});
+  card.addEventListener('blur',()=>{focused=false;react();});
   card.addEventListener('click',()=>{
    if(entering)return;
    entering=true;scene.dataset.entering='true';card.dataset.selected='true';
    cards.forEach(item=>item.setAttribute('aria-disabled','true'));
    robot.src=poses.celebrate;message.textContent='Great to see you, '+profile.name+'!';
-   enter.textContent='Let’s go!';statusText.textContent='Menyiapkan ruang belajar '+profile.name+'…';
+   statusText.textContent='Menyiapkan ruang belajar '+profile.name+'…';
    const originalHash=location.hash;
    const go=()=>{if(scene.isConnected&&location.hash===originalHash&&!document.querySelector('#logout-family')?.disabled)chooseProfile(profile.id);};
    if(matchMedia('(prefers-reduced-motion: reduce)').matches)go();else setTimeout(go,420);
@@ -170,7 +170,7 @@ function sidebar(profile,dashboard,signature=false){
  const reviewTile=element('div',{class:'side-tile review-tile'},[text('span','🔁','side-tile-icon'),element('div',{},[text('div','Review','side-tile-text'),text('div',stats.reviewTotal?`${stats.reviewTotal} soal perlu diulang`:'Semua aman untuk sekarang','side-tile-sub')])]);
  const arcade=element('section',{class:'arcade-feature arcade-home-tile','aria-label':'UbayBian Arcade'},[
   element('span',{class:'af-copy'},[text('span','UBAYBIAN ARCADE','af-kicker'),text('strong','Arcade','af-title'),text('span','Play. Think. Level up.','af-description')]),
-  element('img',{src:'assets/arcade-controller.svg?v=0.17.1.1',class:'af-art',alt:'',width:'240',height:'170'})
+  element('img',{src:'assets/arcade-controller.svg?v=0.17.1.2',class:'af-art',alt:'',width:'240',height:'170'})
  ]);
  const enterArcade=element('button',{type:'button',class:'af-cta','aria-label':'Enter Arcade'},[controlIcon('play'),text('span','Enter Arcade'),controlIcon('arrow')]);
  enterArcade.addEventListener('click',()=>navTo('arcade'));arcade.append(enterArcade);aside.append(arcade,badgeList(profile,dashboard,signature));
