@@ -69,3 +69,7 @@ Compact stable arena, sticky header, touch target and focus polish; softer cue m
 ## v0.15.5 — Signature Brain Games Production Release
 
 Promotes the tested v0.15.0–v0.15.4 Speed Math Reactor experience to the family channel. Dark arcade UI, native dialog, integrated keypad, physical keyboard, 60-second mission timer, countdown, original sound cues, local mute/volume, session combo and accuracy, confirmed record and XP celebration, and same-session confirmation recovery. Production release checks verify cache versions, isolated preview fixtures, and the existing backend finish receipt and reward limits. Added route/account guard during countdown and active play; clarify capped score label. No backend deployment, migration, curriculum or bank changes. Existing server concurrency model unchanged; retry only within open dialog. Rollback baseline: 06b9860fb3b771492c3d10af81c046306322ce69. Authenticated production gameplay and audible quality require manual verification on physical devices.
+
+## v0.16.0 — Signature Memory Grid
+
+Violet futuristic chamber, isolated native dialog, scan/recall/feedback/result phases, shared original arcade sound preferences, confirmed score/rewards, same-session retry and responsive tiles. Existing four unique numbers 1–19, 3-second scan, four answer choices, five rounds and shared 50 XP cap preserved. No backend or bank edits. Preview first.

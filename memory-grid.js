@@ -1,117 +1,69 @@
 import {apiBase,backendEnabled} from './config.js';
 import {findProfile} from './profiles.js';
-
+import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
+import {createArcadeSound} from './brain-games-audio.js?v=0.16.0';
+import {MEMORY_ROUNDS,SCAN_MS,memoryRound,memoryStatus,memoryReceipt} from './memory-grid-model.js?v=0.16.0';
 const SESSION_KEY='ubaybian:family-session:v1';
-let activeNeuralGrid=null;
-
-function sessionToken(){try{return localStorage.getItem(SESSION_KEY)||'';}catch{return '';}}
-async function call(path,options={}){
-  if(!backendEnabled)throw new Error('Backend belum aktif.');
-  const headers=new Headers(options.headers||{});headers.set('Accept','application/json');if(options.body)headers.set('Content-Type','application/json');
-  const token=sessionToken();if(token)headers.set('Authorization',`Bearer ${token}`);
-  const response=await fetch(`${apiBase}${path}`,{...options,headers});let data=null;try{data=await response.json();}catch{}
-  if(!response.ok)throw new Error(data?.message||'Layanan game belum tersedia.');return data;
+let active=null;
+const token=()=>{try{return localStorage.getItem(SESSION_KEY)||'';}catch{return '';}};
+const el=(tag,cls='',text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+const button=(text,cls,fn)=>{const b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b;};
+const label=v=>v===null?'—':String(v);
+function openMemory(profile,opener){
+ if(active||document.querySelector('dialog[open]'))return;
+ const owner=token(),route=location.hash,overflow=document.body.style.overflow,audio=createArcadeSound();
+ let closed=false,phase='ready',busy=false,controller=null,interval=null,deadline=0,sessionId='',round=0,score=0,challenge=null,outcomes=[],pending=null,status=memoryStatus(null);
+ const here=()=>!closed&&location.hash===route&&token()===owner;
+ const dialog=el('dialog','neural-overlay signature-memory');dialog.setAttribute('aria-label','Memory Grid');
+ const shell=el('section','memory-shell'),head=el('header','memory-head'),brand=el('div','memory-brand'),mark=el('div','memory-mark');mark.append(controlIcon('brain'));
+ const heading=el('div');heading.append(el('p','memory-kicker','UBAYBIAN ARCADE / MEMORY'),el('h2','','Memory Grid'),el('p','memory-muted',profile.name+' · Grade '+profile.grade));
+ brand.append(mark,heading);
+ const sound=button('','memory-tool',()=>{audio.set({enabled:!audio.preferences.enabled});audio.unlock();syncSound();audio.play('tap');});
+ const volume=el('input');volume.type='range';volume.min='0';volume.max='100';volume.step='5';volume.setAttribute('aria-label','Volume arcade');const volumeLabel=el('output');
+ volume.addEventListener('input',()=>{audio.set({volume:Number(volume.value)});audio.unlock();syncSound();});volume.addEventListener('change',()=>audio.play('tap'));
+ const volumeWrap=el('label','memory-volume');volumeWrap.append(volume,volumeLabel);
+ function syncSound(){const p=audio.preferences;sound.textContent=p.enabled?'🔊':'🔇';sound.setAttribute('aria-label',p.enabled?'Matikan suara':'Aktifkan suara');sound.setAttribute('aria-pressed',String(p.enabled));sound.disabled=!audio.supported;volume.disabled=!p.enabled||!audio.supported;volume.value=String(p.volume);volumeLabel.textContent=p.volume+'%';}syncSound();
+ const closeBtn=button('×','memory-tool',()=>close());closeBtn.setAttribute('aria-label','Tutup Memory Grid');const tools=el('div','memory-tools');tools.append(volumeWrap,sound,closeBtn);head.append(brand,tools);
+ const stage=el('div','memory-stage'),ready=el('section','memory-view memory-ready'),play=el('section','memory-view memory-play'),result=el('section','memory-view memory-result');play.hidden=result.hidden=true;
+ const src=profile.id==='bian'?'assets/companion-bian-focus.svg':'assets/companion-ubay-focus.svg';
+ function avatar(cls){const img=el('img',cls);img.src=src;img.alt='';return img;}
+ function metric(title,value,icon){const card=el('div','memory-metric'),top=el('span','memory-metric-label');if(icon)top.append(controlIcon(icon));top.append(el('span','',title));const strong=el('strong','',value);card.append(top,strong);return {card,strong};}
+ const hero=el('div','memory-hero'),art=el('div','memory-art'),decor=el('div','memory-art-grid');decor.setAttribute('aria-hidden','true');for(let i=0;i<16;i++){const t=el('i');if([1,4,6,11,14].includes(i))t.className='lit';decor.append(t);}art.append(decor,avatar('memory-hero-avatar'));const copy=el('div','memory-copy');copy.append(el('p','memory-kicker','MISSION 02 / MEMORY CHAMBER'),el('h3','','Ready to remember?'),el('p','memory-muted','Ingat posisi empat angka selama 3 detik. Saat kotak tertutup, pilih angka yang tadi ada di kotak menyala.'));hero.append(art,copy);
+ const chips=el('div','memory-metrics'),roundMetric=metric('Ronde','5','layers'),scanMetric=metric('Waktu lihat','3s','clock'),bestMetric=metric('Rekor','—','trophy'),rewardMetric=metric('Per benar','+1 XP','star');chips.append(roundMetric.card,scanMetric.card,bestMetric.card,rewardMetric.card);
+ const xp=el('div','memory-xp'),xpRow=el('div','memory-xp-row'),xpValue=el('strong','','—'),xpTrack=el('div','memory-xp-track'),xpFill=el('i');xpRow.append(el('span','','XP game hari ini'),xpValue);xpTrack.append(xpFill);xp.append(xpRow,xpTrack);
+ const readyNote=el('p','memory-note','Memuat data permainan…');readyNote.setAttribute('role','status');const start=button('START MISSION','memory-primary',()=>begin());start.disabled=true;setActionContent(start,'START MISSION','arrow',{trailing:true});const reload=button('Muat ulang','memory-secondary',()=>load());reload.hidden=true;ready.append(hero,chips,xp,start,reload,readyNote);
+ const hud=el('div','memory-hud'),scoreMetric=metric('SCORE','0/5'),roundDisplay=el('div','memory-round','RONDE 1 / 5'),bestHud=metric('BEST','—');hud.append(scoreMetric.card,roundDisplay,bestHud.card);
+ const steps=el('div','memory-steps');steps.setAttribute('aria-label','Progres ronde');const dots=Array.from({length:5},(_,i)=>{const n=el('span','',String(i+1));steps.append(n);return n;});
+ const chamber=el('div','memory-chamber'),board=el('div','memory-board'),cells=Array.from({length:4},(_,i)=>{const c=el('div','memory-cell');c.setAttribute('aria-label','Kotak '+(i+1));board.append(c);return c;});
+ const panel=el('div','memory-panel'),phaseLabel=el('p','memory-kicker','SCAN MODE'),phaseTitle=el('h3','','Ingat posisinya!'),prompt=el('p','memory-muted','Perhatikan empat angka.'),timer=el('div','memory-timer'),timeNumber=el('strong','','3'),timeTrack=el('div','memory-time-track'),timeFill=el('i');timeTrack.append(timeFill);timer.append(timeNumber,el('span','','detik'),timeTrack);
+ const options=el('div','memory-options');options.setAttribute('role','group');options.setAttribute('aria-label','Pilihan jawaban');options.hidden=true;
+ const reaction=el('div','memory-reaction'),reactionText=el('span','','Fokus pada posisi angka.');reaction.setAttribute('role','status');reaction.append(avatar('memory-small-avatar'),reactionText);
+ const next=button('RONDE BERIKUTNYA','memory-primary',()=>advance());next.hidden=true;panel.append(phaseLabel,phaseTitle,prompt,timer,options,reaction,next);chamber.append(board,panel);play.append(hud,steps,chamber);
+ const resultHero=el('div','memory-result-hero'),resultCopy=el('div'),resultTitle=el('h3','','Mission complete!'),resultMessage=el('p','memory-muted','');resultCopy.append(el('p','memory-kicker','MISSION COMPLETE'),resultTitle,resultMessage);const resultScore=el('strong','memory-result-score','0/5');resultHero.append(avatar('memory-victory'),resultCopy,resultScore);
+ const results=el('div','memory-metrics'),bestResult=metric('Rekor terbaik','—','trophy'),xpResult=metric('XP didapat','—','star'),dailyResult=metric('XP hari ini','—','clock');results.append(bestResult.card,xpResult.card,dailyResult.card);
+ const roundResults=el('div','memory-round-results');roundResults.setAttribute('aria-label','Hasil setiap ronde');
+ const resultActions=el('div','memory-actions'),replay=button('Main Lagi','memory-primary',()=>begin()),done=button('Selesai','memory-secondary',()=>close());resultActions.append(replay,done);const retry=button('Konfirmasi ulang hasil','memory-secondary',()=>persist());retry.hidden=true;const resultNote=el('p','memory-note');resultNote.setAttribute('role','status');result.append(resultHero,results,roundResults,resultActions,retry,resultNote);
+ stage.append(ready,play,result);shell.append(head,stage);dialog.append(shell);document.body.append(dialog);document.body.style.overflow='hidden';active={close};
+ const endpoint='/v1/games/'+encodeURIComponent(profile.id);
+ async function call(action,body){if(!backendEnabled)throw Error('Backend belum aktif.');if(!here())throw Error('Sesi berubah.');const c=new AbortController();controller=c;const timeout=setTimeout(()=>c.abort(),12000);try{const headers=new Headers({Accept:'application/json'});if(body)headers.set('Content-Type','application/json');if(owner)headers.set('Authorization','Bearer '+owner);const res=await fetch(apiBase+endpoint+'/'+action,{cache:'no-store',method:body?'POST':'GET',headers,signal:c.signal,body:body?JSON.stringify(body):undefined});let data;try{data=await res.json();}catch{}if(!res.ok)throw Error(data?.message||'Koneksi game belum tersedia.');return data;}finally{clearTimeout(timeout);if(controller===c)controller=null;}}
+ function show(view){ready.hidden=view!==ready;play.hidden=view!==play;result.hidden=view!==result;dialog.dataset.phase=phase;}
+ function statusUI(){const b=status.best===null?'—':status.best+'/5';bestMetric.strong.textContent=b;bestHud.strong.textContent=b;const valid=status.xp!==null&&status.cap!==null;xpValue.textContent=valid?status.xp+' / '+status.cap+' XP':'—';xpFill.style.width=valid?Math.min(100,status.xp/status.cap*100)+'%':'0%';}
+ async function load(){if(busy||!here())return;busy=true;start.disabled=true;reload.hidden=true;readyNote.textContent='Memuat data permainan…';try{const d=await call('status');if(!here())return;status=memoryStatus(d);statusUI();readyNote.textContent=status.cap!==null&&status.xp>=status.cap?'Batas XP harian tercapai. Kamu tetap bisa bermain.':'Observe · Remember · Recall';start.disabled=false;}catch(e){if(here()){readyNote.textContent=e.message;reload.hidden=false;}}finally{busy=false;}}
+ async function begin(){if(busy||pending||!here()||!['ready','done'].includes(phase))return;busy=true;audio.unlock();audio.stop();audio.play('activation');start.disabled=replay.disabled=true;const note=phase==='ready'?readyNote:resultNote;note.textContent='Menyiapkan misi…';try{const d=await call('start',{gameId:'memory-grid'});if(!here())return;if(!d?.sessionId)throw Error('Sesi belum tersedia.');sessionId=d.sessionId;round=score=0;outcomes=[];scoreMetric.strong.textContent='0/5';phase='scan';show(play);startRound();}catch(e){if(here()){note.textContent=e.message;start.disabled=replay.disabled=false;}}finally{busy=false;}}
+ function updateSteps(){dots.forEach((d,i)=>{d.dataset.state=i<outcomes.length?(outcomes[i]?'correct':'wrong'):i===round-1?'current':'future';});}
+ function stopTimer(){if(interval!==null)clearInterval(interval);interval=null;}
+ function startRound(){if(!here()){close(true);return;}stopTimer();round++;challenge=memoryRound();phase='scan';dialog.dataset.phase=phase;roundDisplay.textContent='RONDE '+round+' / '+MEMORY_ROUNDS;updateSteps();phaseLabel.textContent='01 / SCAN MODE';phaseTitle.textContent='Ingat posisinya!';prompt.textContent='Perhatikan empat angka dan posisinya.';reactionText.textContent='Fokus. Kamu punya 3 detik.';options.hidden=true;options.replaceChildren();next.hidden=true;timer.hidden=false;timeNumber.textContent='3';timeFill.style.width='100%';cells.forEach((c,i)=>{c.className='memory-cell is-visible';c.textContent=String(challenge.numbers[i]);c.setAttribute('aria-label','Kotak '+(i+1)+': '+challenge.numbers[i]);});deadline=performance.now()+SCAN_MS;audio.play('count');interval=setInterval(scanTick,50);}
+ function scanTick(){if(!here()){close(true);return;}if(phase!=='scan')return;const left=Math.max(0,deadline-performance.now());timeNumber.textContent=String(Math.ceil(left/1000));timeFill.style.width=left/SCAN_MS*100+'%';if(left<=0)recall();}
+ function recall(){if(phase!=='scan'||!here())return;stopTimer();phase='recall';dialog.dataset.phase=phase;phaseLabel.textContent='02 / RECALL MODE';phaseTitle.textContent='Angka apa tadi?';prompt.textContent='Pilih angka di kotak yang menyala.';timer.hidden=true;cells.forEach((c,i)=>{c.textContent=i===challenge.target?'?':'';c.className='memory-cell is-covered'+(i===challenge.target?' is-target':'');c.setAttribute('aria-label','Kotak '+(i+1)+(i===challenge.target?' · target':''));});for(const n of challenge.options){const b=button(String(n),'memory-option',()=>answer(n,b));b.dataset.value=String(n);options.append(b);}options.hidden=false;reactionText.textContent='Ingat kembali angka di kotak target.';audio.play('go');options.querySelector('button')?.focus({preventScroll:true});}
+ function answer(n,b){if(phase!=='recall'||!here())return;phase='feedback';dialog.dataset.phase=phase;const correct=n===challenge.answer;outcomes.push(correct);if(correct)score++;scoreMetric.strong.textContent=score+'/5';updateSteps();for(const o of options.children){o.disabled=true;if(Number(o.dataset.value)===challenge.answer)o.classList.add('correct');}if(!correct)b.classList.add('wrong');const cell=cells[challenge.target];cell.textContent=String(challenge.answer);cell.className='memory-cell is-revealed';cell.setAttribute('aria-label','Jawaban '+challenge.answer);phaseLabel.textContent='03 / MEMORY MATCH';phaseTitle.textContent=correct?'Memory match!':'Keep going!';prompt.textContent=correct?'Kamu mengingat angka dengan tepat.':'Angka yang benar adalah '+challenge.answer+'.';reactionText.textContent=correct?'Hebat! Ingatanmu tepat.':'Tidak apa-apa, coba ronde berikutnya.';audio.unlock();audio.play(correct?'correct':'wrong');next.textContent=round<5?'RONDE BERIKUTNYA →':'LIHAT HASIL →';next.hidden=false;next.focus({preventScroll:true});}
+ function advance(){if(phase!=='feedback'||!here())return;if(round<MEMORY_ROUNDS)startRound();else finish();}
+ function finish(){phase='done';pending=Object.freeze({sessionId,score,previousBest:status.best});show(result);resultHero.dataset.record='false';resultScore.textContent=score+'/5';resultTitle.textContent=score===5?'Perfect memory!':score>=4?'Sharp memory!':'Mission complete!';resultMessage.textContent='Lima ronde selesai. Terus latih ingatanmu!';bestResult.strong.textContent=xpResult.strong.textContent=dailyResult.strong.textContent='—';roundResults.replaceChildren(...outcomes.map((ok,i)=>{const n=el('span','',String(i+1)+(ok?' ✓':' ·'));n.dataset.state=ok?'correct':'wrong';n.setAttribute('aria-label','Ronde '+(i+1)+(ok?' benar':' belum tepat'));return n;}));audio.play('complete');persist();}
+ async function persist(){if(busy||!pending||!here())return;busy=true;const snapshot=pending;retry.hidden=true;replay.disabled=done.disabled=true;resultNote.textContent='Mengonfirmasi hasil…';try{const d=await call('finish',{sessionId:snapshot.sessionId,score:snapshot.score});if(!here())return;const receipt=memoryReceipt(d,snapshot.score);if(!receipt)throw Error('Respons belum lengkap.');let nextStatus=memoryStatus(d);if(nextStatus.best===null||nextStatus.xp===null||nextStatus.cap===null){try{nextStatus=memoryStatus(await call('status'));}catch{}}if(!here())return;pending=null;status=nextStatus;statusUI();bestResult.strong.textContent=status.best===null?'—':status.best+'/5';xpResult.strong.textContent='+'+receipt.xp;dailyResult.strong.textContent=status.xp!==null&&status.cap!==null?status.xp+'/'+status.cap:'—';if(snapshot.previousBest!==null&&score>snapshot.previousBest&&status.best===score){resultHero.dataset.record='true';resultTitle.textContent='New Personal Best!';resultMessage.textContent='+'+(score-snapshot.previousBest)+' dari rekor sebelumnya.';audio.stop();audio.play('record');}resultNote.textContent='Hasil tersimpan ke profilmu.';window.dispatchEvent(new Event('hashchange'));}catch(e){if(here()){resultNote.textContent='Hasil belum terkonfirmasi. Coba konfirmasi ulang sesi ini.';retry.hidden=false;}}finally{busy=false;if(here()){replay.disabled=!!pending;done.disabled=false;}}}
+ function routeChange(){if(!here())close(true);}
+ function visibility(){if(document.hidden){audio.stop();if(phase==='scan'){deadline=0;scanTick();}}else if(phase==='scan')scanTick();}
+ function close(force=false){if(closed)return;if(!force&&(busy||pending||['scan','recall','feedback'].includes(phase))&&!confirm('Misi belum selesai atau hasil belum terkonfirmasi. Tetap keluar?'))return;closed=true;stopTimer();controller?.abort();audio.dispose();window.removeEventListener('hashchange',routeChange);window.removeEventListener('storage',routeChange);document.removeEventListener('visibilitychange',visibility);if(dialog.open)dialog.close();dialog.remove();document.body.style.overflow=overflow;active=null;if(location.hash===route&&opener?.isConnected)opener.focus({preventScroll:true});}
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close();});window.addEventListener('hashchange',routeChange);window.addEventListener('storage',routeChange);document.addEventListener('visibilitychange',visibility);
+ try{dialog.showModal();closeBtn.focus({preventScroll:true});}catch{close(true);return;}load();
 }
-function profileFromHash(){return findProfile(location.hash.replace(/^#\/?/,'').split('/')[0]);}
-function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
-function button(label,cls,fn){const node=el('button',cls,label);node.type='button';if(fn)node.addEventListener('click',fn);return node;}
-function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
-function shuffle(items){const arr=[...items];for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
-function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
-
-function openNeuralGrid(profile){
-  if(activeNeuralGrid)activeNeuralGrid.close(true);
-
-  let sessionId='';let round=0;let scoreValue=0;let correctNumber=0;let targetIndex=0;let phase='ready';let countdownTimer=null;let bestScore=0;let dailyXp=0;let dailyCap=50;let saving=false;
-  const previousBodyOverflow=document.body.style.overflow;
-
-  const overlay=el('div','neural-overlay');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Neural Grid');
-  const shell=el('section','neural-shell');const top=el('header','neural-top');const brand=el('div','neural-brand');const brandText=el('div','');
-  brandText.append(el('p','neural-kicker','MEMORY GRID'),el('h2','neural-title','Neural Grid'),el('p','neural-subtitle','5 ronde · scan, ingat, lalu temukan kembali'));
-  brand.append(el('div','neural-icon','🧩'),brandText);const closeBtn=button('×','neural-close',()=>close());closeBtn.setAttribute('aria-label','Tutup Neural Grid');top.append(brand,closeBtn);
-  const stage=el('div','neural-stage');shell.append(top,stage);overlay.append(shell);document.body.append(overlay);document.body.style.overflow='hidden';
-
-  /* Ready */
-  const ready=el('section','neural-view neural-ready');const readyTitle=profile.id==='bian'?'Memory Grid! 🧩':'Neural Grid';
-  const readyCopy=profile.id==='bian'?'Lihat angkanya baik-baik, lalu tebak angka yang tadi ada di kotak pilihan.':'Scan empat angka selama 3 detik. Setelah tertutup, temukan kembali angka di kotak yang disorot.';
-  const chips=el('div','neural-chips');const bestChip=el('span','neural-chip','🏆 Best …');chips.append(el('span','neural-chip','🧠 5 ronde'),el('span','neural-chip','⏱ 3s scan'),bestChip,el('span','neural-chip','⭐ +1 XP / benar'));
-  const xpCard=el('div','neural-xp-card');const xpRow=el('div','neural-xp-row');const xpLabel=el('span','','Game XP hari ini');const xpValue=el('strong','','… / 50 XP');xpRow.append(xpLabel,xpValue);const xpTrack=el('div','neural-xp-track');const xpFill=el('div','neural-xp-fill');xpTrack.append(xpFill);xpCard.append(xpRow,xpTrack);
-  const readyStatus=el('p','neural-note','Menyiapkan neural data…');const startBtn=button('Mulai Scan →','neural-main-btn',()=>startGame(startBtn,readyStatus));startBtn.disabled=true;
-  ready.append(el('div','neural-orb','🧩'),el('h3','',readyTitle),el('p','neural-ready-copy',readyCopy),chips,xpCard,startBtn,readyStatus);
-
-  /* Play */
-  const play=el('section','neural-view neural-play');play.hidden=true;
-  const hud=el('div','neural-hud');const scoreStat=el('div','neural-stat');scoreStat.append(el('span','neural-stat-label','Score'));const scoreText=el('span','neural-stat-value','0');scoreStat.append(scoreText);
-  const roundPill=el('div','neural-round','Ronde 1 / 5');const bestStat=el('div','neural-stat right');bestStat.append(el('span','neural-stat-label','Best'));const bestText=el('span','neural-stat-value','0');bestStat.append(bestText);hud.append(scoreStat,roundPill,bestStat);
-  const phaseLabel=el('div','neural-phase','SIAPKAN FOKUS');
-  const board=el('div','neural-board');const cells=[0,1,2,3].map(()=>el('div','neural-cell',''));cells.forEach((cell)=>board.append(cell));const countdown=el('div','neural-countdown','3');countdown.hidden=true;board.append(countdown);
-  const prompt=el('div','neural-prompt','Perhatikan posisi setiap angka.');const options=el('div','neural-options');options.hidden=true;const feedback=el('div','neural-feedback','');const nextBtn=button('Ronde berikutnya →','neural-next',nextRound);nextBtn.hidden=true;
-  play.append(hud,phaseLabel,board,prompt,options,feedback,nextBtn);
-
-  /* Result */
-  const result=el('section','neural-view neural-result');result.hidden=true;const complete=el('div','neural-complete','🧠 NEURAL SCAN COMPLETE');const resultTitle=el('h3','','Scan selesai');
-  const scoreRing=el('div','neural-score-ring');const scoreInside=el('div','');const resultScore=el('strong','','0/5');scoreInside.append(resultScore,el('span','','jawaban benar'));scoreRing.append(scoreInside);
-  const resultGrid=el('div','neural-result-grid');const bestCard=metric('🏆 Best','0/5');const xpCardResult=metric('⭐ XP didapat','+0');const dailyCard=metric('🧠 XP hari ini','0/50');resultGrid.append(bestCard.card,xpCardResult.card,dailyCard.card);
-  const actions=el('div','neural-result-actions');const replay=button('Main Lagi','neural-main-btn',()=>startGame(replay,resultNote));const done=button('Selesai','neural-ghost-btn',()=>close());actions.append(replay,done);const resultNote=el('p','neural-note','');
-  result.append(complete,resultTitle,scoreRing,resultGrid,actions,resultNote);
-
-  stage.append(ready,play,result);activeNeuralGrid={close};
-  closeBtn.addEventListener('click',()=>close());overlay.addEventListener('click',(event)=>{if(event.target===overlay)close();});const onKey=(event)=>{if(event.key==='Escape')close();};document.addEventListener('keydown',onKey);
-  loadStatus();
-
-  function metric(label,value){const card=el('div','neural-result-card');card.append(el('span','',label));const strong=el('strong','',value);card.append(strong);return {card,value:strong};}
-  function updateXp(){const cap=Math.max(1,Number(dailyCap)||50);const current=Math.max(0,Number(dailyXp)||0);xpValue.textContent=`${current} / ${cap} XP`;xpFill.style.width=`${clamp((current/cap)*100,0,100)}%`;}
-
-  async function loadStatus(){
-    try{const state=await call(`/v1/games/${encodeURIComponent(profile.id)}/status`);bestScore=Number(state.games?.['memory-grid']?.best||0);dailyXp=Number(state.dailyXp||0);dailyCap=Number(state.dailyXpCap||50);bestChip.textContent=`🏆 Best ${bestScore}/5`;bestText.textContent=String(bestScore);updateXp();readyStatus.textContent=dailyXp>=dailyCap?'XP game harian sudah penuh. Kamu tetap boleh bermain untuk mengejar Best Score.':'Siap. Tekan Mulai Scan saat kamu mau.';startBtn.disabled=false;}
-    catch(error){readyStatus.textContent=error.message;readyStatus.classList.add('error');}
-  }
-
-  async function startGame(trigger,note){
-    if(saving||['show','question'].includes(phase))return;trigger.disabled=true;note.textContent='Menyalakan neural scanner…';note.classList.remove('error');
-    try{const data=await call(`/v1/games/${encodeURIComponent(profile.id)}/start`,{method:'POST',body:JSON.stringify({gameId:'memory-grid'})});sessionId=data.sessionId;round=0;scoreValue=0;phase='idle';scoreText.textContent='0';bestText.textContent=String(bestScore);ready.hidden=true;result.hidden=true;play.hidden=false;startRound();}
-    catch(error){trigger.disabled=false;note.textContent=error.message;note.classList.add('error');}
-  }
-
-  function startRound(){
-    clearCountdown();round+=1;phase='show';roundPill.textContent=`Ronde ${round} / 5`;phaseLabel.textContent='NEURAL SCAN · HAFALKAN POSISINYA';prompt.textContent='Perhatikan posisi setiap angka.';feedback.textContent='';feedback.className='neural-feedback';options.hidden=true;options.replaceChildren();nextBtn.hidden=true;
-    const numbers=[];while(numbers.length<4){const n=randomInt(1,19);if(!numbers.includes(n))numbers.push(n);}targetIndex=randomInt(0,3);correctNumber=numbers[targetIndex];
-    cells.forEach((cell,index)=>{cell.textContent=String(numbers[index]);cell.className='neural-cell';});
-    let count=3;countdown.textContent=String(count);countdown.hidden=false;countdownTimer=setInterval(()=>{count-=1;if(count>0){countdown.textContent=String(count);}else{clearCountdown();showQuestion();}},1000);
-  }
-
-  function showQuestion(){
-    phase='question';phaseLabel.textContent='RECALL MODE · TEMUKAN ANGKANYA';cells.forEach((cell)=>{cell.className='neural-cell is-hidden';cell.textContent='';});cells[targetIndex].classList.add('is-target');prompt.textContent='Angka apa yang tadi ada di kotak yang menyala?';
-    const values=new Set([correctNumber]);while(values.size<4)values.add(randomInt(1,19));options.replaceChildren();shuffle([...values]).forEach((value)=>{const choice=button(String(value),'neural-option',()=>answerRound(value,choice));choice.dataset.value=String(value);options.append(choice);});options.hidden=false;
-  }
-
-  function answerRound(value,clicked){
-    if(phase!=='question')return;phase='answer';for(const option of options.querySelectorAll('button')){option.disabled=true;if(Number(option.dataset.value)===correctNumber)option.classList.add('correct');}
-    const target=cells[targetIndex];target.classList.remove('is-hidden','is-target');target.textContent=String(correctNumber);target.classList.add('is-correct');
-    if(Number(value)===correctNumber){scoreValue+=1;scoreText.textContent=String(scoreValue);feedback.textContent='✓ Benar! Neural match ditemukan.';feedback.className='neural-feedback success';}
-    else{clicked.classList.add('wrong');feedback.textContent=`Belum tepat. Angka yang benar adalah ${correctNumber}.`;feedback.className='neural-feedback error';}
-    nextBtn.textContent=round<5?'Ronde berikutnya →':'Lihat hasil →';nextBtn.hidden=false;
-  }
-
-  function nextRound(){if(phase!=='answer')return;if(round<5)startRound();else finishGame();}
-
-  async function finishGame(){
-    if(saving)return;saving=true;phase='done';nextBtn.hidden=true;play.hidden=true;result.hidden=false;const previousBest=bestScore;resultScore.textContent=`${scoreValue}/5`;resultTitle.textContent=scoreValue===5?'Scan sempurna!':scoreValue>=4?'Memori tajam!':'Scan selesai';resultNote.textContent='Menyimpan hasil scan…';replay.disabled=true;done.disabled=true;
-    try{const data=await call(`/v1/games/${encodeURIComponent(profile.id)}/finish`,{method:'POST',body:JSON.stringify({sessionId,score:scoreValue})});const xpEarned=Number(data.xpEarned||0);dailyXp=Number(data.dailyXp??dailyXp);dailyCap=Number(data.dailyXpCap??dailyCap);bestScore=Number(data.games?.['memory-grid']?.best??Math.max(previousBest,scoreValue));bestCard.value.textContent=`${bestScore}/5`;xpCardResult.value.textContent=`+${xpEarned}`;dailyCard.value.textContent=`${dailyXp}/${dailyCap}`;bestChip.textContent=`🏆 Best ${bestScore}/5`;bestText.textContent=String(bestScore);updateXp();if(scoreValue>previousBest)resultTitle.textContent='Rekor baru!';resultNote.textContent=dailyXp>=dailyCap?'XP game harian sudah penuh. Main lagi tetap bisa untuk mengejar Best Score.':'Hasil tersimpan ke profilmu.';window.dispatchEvent(new Event('hashchange'));}
-    catch(error){resultNote.textContent=`Hasil belum tersimpan: ${error.message}`;resultNote.classList.add('error');}
-    finally{saving=false;replay.disabled=false;done.disabled=false;}
-  }
-
-  function clearCountdown(){if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}countdown.hidden=true;}
-  function close(force=false){
-    if((['show','question'].includes(phase)||saving)&&!force){if(!confirm('Neural Grid masih berjalan atau sedang menyimpan hasil. Yakin mau keluar?'))return;}
-    clearCountdown();phase='closed';document.removeEventListener('keydown',onKey);overlay.remove();document.body.style.overflow=previousBodyOverflow;if(activeNeuralGrid?.close===close)activeNeuralGrid=null;
-  }
-}
-
-function isMemoryTile(target){const tile=target.closest?.('.side-tile');if(!tile)return null;const label=tile.querySelector('.side-tile-text')?.textContent?.trim().toLowerCase();return label==='memory grid'?tile:null;}
-
-document.addEventListener('click',(event)=>{
-  const tile=isMemoryTile(event.target);if(!tile)return;const profile=profileFromHash();if(!profile)return;
-  event.preventDefault();event.stopImmediatePropagation();openNeuralGrid(profile);
-},true);
+function intercept(event){if(event.type==='keydown'&&(event.repeat||!['Enter',' '].includes(event.key)))return;const tile=event.target.closest?.('.side-tile');if(tile?.querySelector('.side-tile-text')?.textContent.trim().toLowerCase()!=='memory grid')return;const profile=findProfile(location.hash.replace(/^#\/?/,'').split('/')[0]);if(!profile)return;event.preventDefault();event.stopImmediatePropagation();openMemory(profile,tile);}
+document.addEventListener('click',intercept,true);document.addEventListener('keydown',intercept,true);

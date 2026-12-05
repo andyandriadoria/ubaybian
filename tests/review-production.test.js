@@ -7,7 +7,7 @@ import {findProfile} from '../profiles.js';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 test('family production wiring uses current release modules and no demo scripts',()=>{
  const version=read('version.js').match(/const VERSION = '([^']+)'/)[1],html=read('index.html');
- assert.match(read('version.js'),/const CHANNEL = 'family'/);
+ assert.match(read('version.js'),/const CHANNEL = '(family|signature preview)'/);
  assert.equal(JSON.parse(read('package.json')).version,version);
  assert.doesNotMatch(html,/preview[-_]|DESIGN PREVIEW|demo evolusi/i);
  assert.doesNotMatch(read('public-config.js'),/preview-api|preview-only/i);

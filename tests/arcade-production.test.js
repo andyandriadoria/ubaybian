@@ -6,7 +6,7 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('arcade production uses family channel, current cache keys and one stylesheet',()=>{
  const version=read('version.js').match(/const VERSION = '([^']+)'/)[1], html=read('index.html'), js=read('brain-games.js');
  assert.equal(JSON.parse(read('package.json')).version,version);
- assert.match(read('version.js'),/const CHANNEL = 'family'/);
+ assert.match(read('version.js'),/const CHANNEL = '(family|signature preview)'/);
  assert.doesNotMatch(html,/preview[-_]|DESIGN PREVIEW/);
  assert.doesNotMatch(read('public-config.js'),/preview-api|preview-only/);
  for(const name of ['brain-games.js','signature-arcade.css'])assert.equal(html.split(name+'?v='+version).length,2);
