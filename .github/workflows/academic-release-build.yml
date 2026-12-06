@@ -1,7 +1,7 @@
 name: Academic release build
 on:
   push:
-    branches: ['release/signature-v0.20.3']
+    branches: ['release/semester-hotfix-v0.20.3']
 permissions:
   contents: write
 jobs:
@@ -24,8 +24,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch --orphan build/academic-v0.20.3
+          git switch --orphan build/semester-hotfix-v0.20.3
           cp "$RUNNER_TEMP/academic-build/"* .
           git add worker.mjs source-sha.txt SHA256SUMS
           git commit -m "Bundle academic release source $GITHUB_SHA"
-          git push origin HEAD:refs/heads/build/academic-v0.20.3
+          git push origin HEAD:refs/heads/build/semester-hotfix-v0.20.3

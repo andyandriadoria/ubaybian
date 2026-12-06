@@ -29,6 +29,15 @@ function safeHttpsUrl(value) {
 function normalizeText(value) { return String(value ?? '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('id-ID'); }
 function isLive(value) { return liveStatuses.has(String(value || '').trim().toLowerCase()); }
 
+// Keep the numeric semester for historic reports and D1; period is optional
+// for legacy rows. Explicit Mid/Final labels remain distinct for stimulus matching.
+export function parseSemester(value) {
+  const match = String(value ?? '').trim().match(/^([12])(?:\s*-\s*(mid|final))?$/i);
+  if (!match) throw new Error('Semester harus 1 - Mid, 1 - Final, 2 - Mid, atau 2 - Final (format lama 1/2 masih didukung)');
+  const semester = match[1], period = match[2]?.toLowerCase() || '';
+  return { semester, semesterPeriod: period, semesterLabel: period ? semester + ' - ' + (period === 'mid' ? 'Mid' : 'Final') : semester };
+}
+
 export function sheetConfig(profileSlug, subjectId) {
   const sheetName = SUBJECT_TABS[profileSlug]?.[subjectId];
   if (!sheetName) throw new HttpError(403, 'SUBJECT_FORBIDDEN', 'Pelajaran tidak tersedia untuk profil ini.');
@@ -44,13 +53,12 @@ export function parsePublishedQuestions(rows) {
     const rowNumber = offset + 2;
     if (!isLive(cell(row, 17))) return;
     try {
-      const id = cell(row, 0); const semester = cell(row, 2); const rawType = cell(row, 3).toLowerCase(); const prompt = cell(row, 4);
+      const id = cell(row, 0); const semester = parseSemester(cell(row, 2)); const rawType = cell(row, 3).toLowerCase(); const prompt = cell(row, 4);
       const type = typeMap.get(rawType); const difficulty = cell(row, 16);
       const stimulusId = cell(row, 19); const rawStimulusOrder = cell(row, 20);
       if (!id) throw new Error('ID Soal kosong');
       if (ids.has(id)) throw new Error(`ID Soal duplikat: ${id}`);
       if (!prompt) throw new Error('Pertanyaan kosong');
-      if (!['1', '2'].includes(semester)) throw new Error('Semester harus 1 atau 2');
       if (!type) throw new Error(`Jenis Soal tidak dikenali: ${cell(row, 3)}`);
       if (!['mudah', 'sedang', 'sulit'].includes(difficulty.toLowerCase())) throw new Error('Kesulitan harus Mudah, Sedang, atau Sulit');
       let stimulusOrder = 0;
@@ -63,7 +71,7 @@ export function parsePublishedQuestions(rows) {
       const answerKey = cell(row, 14);
       if (type !== 'open-response' && !answerKey) throw new Error('Kunci Jawaban kosong');
       const question = {
-        id, topic: cell(row, 1), semester, type, prompt, imageUrl: safeHttpsUrl(cell(row, 5)), difficulty,
+        id, topic: cell(row, 1), ...semester, type, prompt, imageUrl: safeHttpsUrl(cell(row, 5)), difficulty,
         explanation: cell(row, 15), answerKey, choices: [], stimulusId, stimulusOrder,
       };
       if (type === 'multiple-choice' || type === 'image-choice') {
@@ -98,15 +106,14 @@ export function parsePublishedStimuli(rows) {
     const rowNumber = offset + 2;
     if (!isLive(cell(row, 6))) return;
     try {
-      const id = cell(row, 0); const subject = cell(row, 1); const semester = cell(row, 2);
+      const id = cell(row, 0); const subject = cell(row, 1); const semester = parseSemester(cell(row, 2));
       const title = cell(row, 3); const body = cell(row, 4); const imageUrl = safeHttpsUrl(cell(row, 5));
       if (!id) throw new Error('Stimulus ID kosong');
       if (ids.has(id)) throw new Error(`Stimulus ID duplikat: ${id}`);
       if (!subject) throw new Error('Mapel stimulus kosong');
-      if (!['1', '2'].includes(semester)) throw new Error('Semester stimulus harus 1 atau 2');
       if (!body && !imageUrl) throw new Error('Stimulus harus memiliki teks/passage atau gambar HTTPS');
       ids.add(id);
-      stimuli.push({ id, subject, semester, title, text: body, imageUrl, source: cell(row, 7) });
+      stimuli.push({ id, subject, ...semester, title, text: body, imageUrl, source: cell(row, 7) });
     } catch (error) { errors.push(`STIMULUS baris ${rowNumber}: ${error.message}`); }
   });
   if (errors.length) throw new HttpError(422, 'INVALID_STIMULUS_BANK', `Bank stimulus Aktif/Published belum valid: ${errors.slice(0, 5).join('; ')}`);
@@ -121,7 +128,7 @@ export function attachStimuli(questions, stimuli, sheetName, { allowPartial = fa
     const stimulus = stimulusMap.get(question.stimulusId);
     if (!stimulus) throw new HttpError(422, 'STIMULUS_NOT_FOUND', `Stimulus ${question.stimulusId} untuk soal ${question.id} tidak ditemukan atau belum Aktif.`);
     if (stimulus.subject !== sheetName) throw new HttpError(422, 'STIMULUS_SUBJECT_MISMATCH', `Stimulus ${stimulus.id} tidak cocok dengan mapel ${sheetName}.`);
-    if (stimulus.semester !== question.semester) throw new HttpError(422, 'STIMULUS_SEMESTER_MISMATCH', `Semester stimulus ${stimulus.id} tidak cocok dengan soal ${question.id}.`);
+    if (stimulus.semester !== question.semester || (stimulus.semesterPeriod && question.semesterPeriod && stimulus.semesterPeriod !== question.semesterPeriod)) throw new HttpError(422, 'STIMULUS_SEMESTER_MISMATCH', `Semester stimulus ${stimulus.id} tidak cocok dengan soal ${question.id}.`);
     const next = { ...question, stimulus: { ...stimulus, order: question.stimulusOrder, total: 0 } };
     if (!groups.has(stimulus.id)) groups.set(stimulus.id, []);
     groups.get(stimulus.id).push(next);
@@ -129,6 +136,8 @@ export function attachStimuli(questions, stimuli, sheetName, { allowPartial = fa
   });
 
   for (const [stimulusId, group] of groups) {
+    const periods = new Set(group.map(q => q.semesterPeriod).filter(Boolean));
+    if (periods.size > 1) throw new HttpError(422, 'STIMULUS_SEMESTER_MISMATCH', `Soal satu Stimulus ID ${stimulusId} tidak boleh mencampur Mid dan Final.`);
     const ordered = [...group].sort((a, b) => a.stimulusOrder - b.stimulusOrder);
     ordered.forEach((question, index) => {
       if (allowPartial ? question.stimulusOrder === ordered[index - 1]?.stimulusOrder : question.stimulusOrder !== index + 1) throw new HttpError(422, 'STIMULUS_ORDER_INVALID', `Urutan soal untuk stimulus ${stimulusId} harus lengkap mulai 1 tanpa duplikat/lompatan.`);

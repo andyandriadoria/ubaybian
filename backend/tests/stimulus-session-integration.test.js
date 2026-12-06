@@ -18,8 +18,8 @@ test('isolated SQLite sessions persist both stimulus images and progress across 
    const rows=[Array(21).fill('')],stimuli=[Array(8).fill('')];
    for(let group=0;group<6;group++){
      const sid='set-'+group;
-     stimuli.push([sid,'ENGLISH','1','Fixture passage','First paragraph.\n\nSecond paragraph.','https://example.test/stimulus.png','Aktif','']);
-     for(let order=1;order<=5;order++){const row=Array(21).fill('');row[0]=sid+'-'+order;row[1]='Reading';row[2]='1';row[3]='Isian';row[4]='Question part A.\n\nPart B.';row[5]='https://example.test/question.png';row[14]='yes';row[16]='Mudah';row[17]='Aktif';row[19]=sid;row[20]=String(order);rows.push(row);}
+     stimuli.push([sid,'ENGLISH','1 - Mid','Fixture passage','First paragraph.\n\nSecond paragraph.','https://example.test/stimulus.png','Aktif','']);
+     for(let order=1;order<=5;order++){const row=Array(21).fill('');row[0]=sid+'-'+order;row[1]='Reading';row[2]='1 - Mid';row[3]='Isian';row[4]='Question part A.\n\nPart B.';row[5]='https://example.test/question.png';row[14]='yes';row[16]='Mudah';row[17]='Aktif';row[19]=sid;row[20]=String(order);rows.push(row);}
    }
    globalThis.fetch=async(_url,init)=>{const req=JSON.parse(init.body);assert.equal(req.profileSlug,'bian');return Response.json({ok:true,values:req.sheetName==='STIMULUS'?stimuli:rows});};
    const env={DB:adapter,APPS_SCRIPT_SECRET:'fixture-only',APPS_SCRIPT_URL:'https://fixture.example.test'};

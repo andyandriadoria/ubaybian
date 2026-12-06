@@ -1,0 +1,2 @@
+# Semester period hotfix (API 0.9.4)
+Canonical Sheets values: 1 - Mid, 1 - Final, 2 - Mid, 2 - Final. Numeric 1/2 legacy rows remain eligible; no inferred period. Numeric semester remains available to historic reports and D1. Explicit stimulus periods must match; legacy labels can match the same numeric semester, but one active stimulus set cannot mix explicit Mid and Final. Assessment selection stays based on status and balanced 30-question policy, not period filtering. No D1 migration.
