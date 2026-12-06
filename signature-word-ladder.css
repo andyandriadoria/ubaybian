@@ -130,3 +130,20 @@
 .wl-result-art{height:82px}
 @media(max-height:740px) and (min-width:701px){.wl-editor{align-content:start}.wl-hint-detail{padding:4px 6px}.wl-result-art{height:62px}.wl-result{gap:6px}.wl-collection-list{max-height:215px}}
 @media(max-width:700px){.wl-collection-list{max-height:230px}.wl-result-actions{width:100%}.wl-result-actions button{flex:1 1 130px}}
+
+/* v0.21.5 — isolated demo XP and progress */
+.wl-preview-progress,.wl-report-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.wl-preview-progress>div{display:grid;gap:4px;padding:8px;background:#182941;border:1px solid var(--wl-line);border-radius:8px}
+.wl-preview-progress strong{font-size:20px;color:var(--wl-accent)}
+.wl-preview-progress>p{grid-column:1/-1;font-size:11px}
+.wl-ready-copy{gap:10px}
+.wl-reward-panel{display:grid;justify-items:center;gap:3px;padding:8px 15px;width:min(100%,520px);border:1px solid #557a68;background:#193b37;border-radius:10px}
+.wl-xp-earned{font-size:24px;color:#9af1c1}
+.wl-reward-panel p{font-size:11px}
+.wl-result{gap:7px}.wl-result-art{height:64px}
+.wl-report-summary{grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0}
+.wl-report-summary>div{display:grid;gap:4px;border:1px solid #d9e5e8;border-radius:9px;padding:10px;background:#f5faf9;color:#214339}
+.wl-report-summary strong{font-size:22px}
+.wl-report-summary small{font-size:12px}
+@media(max-width:600px){.wl-report-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:740px) and (min-width:701px){.wl-result-art{height:50px}.wl-result{gap:5px}.wl-result h3{font-size:30px}.wl-result-stats>div{padding:5px 8px}.wl-reward-panel{padding:5px 10px}.wl-result .wl-meaning{max-height:105px}.wl-result-path{max-height:80px}}
