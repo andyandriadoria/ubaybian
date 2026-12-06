@@ -82,7 +82,7 @@ export function createPuzzleHistory(storage,accountId,profile){
   if(payload?.version!==1||!Array.isArray(payload.entries))throw new Error('Invalid history format');
   let previous=-1;
   for(const h of payload.entries){
-   if(!h||typeof h.start!=='string'||typeof h.target!=='string'||!/^[A-Z]{3,6}$/.test(h.start)||!/^[A-Z]{3,6}$/.test(h.target)||h.start===h.target||h.start.length!==h.target.length||h.id!==[h.start,h.target].sort().join(':')||classifyPuzzle(profile,h.start.length,h.optimalMoves)!==h.difficulty||!Number.isFinite(h.playedAt)||h.playedAt<0||h.playedAt<previous)throw new Error('Invalid history entry');
+   if(!h||typeof h.start!=='string'||typeof h.target!=='string'||!/^[A-Z]{3,6}$/.test(h.start)||!/^[A-Z]{3,6}$/.test(h.target)||h.start===h.target||h.start.length!==h.target.length||h.id!==[h.start,h.target].sort().join(':')||!classifyPuzzle(profile,h.start.length,h.optimalMoves)||classifyPuzzle(profile,h.start.length,h.optimalMoves)!==h.difficulty||!Number.isFinite(h.playedAt)||h.playedAt<0||h.playedAt<previous)throw new Error('Invalid history entry');
    previous=h.playedAt;
   }
   return payload.entries;
