@@ -1,3 +1,4 @@
+import {pictureChoiceText,isPictureQuestion,reliableQuestionImage} from './question-images.js?v=0.20.3-imagefix1';
 import {readingPresentation,createReadingPanel} from './stimulus-reading.js?v=0.20.3';
 import {showSignatureLoading,showSignatureError,clearSignatureLoading,arriveSignature,awaitRead} from './signature-transition.js?v=0.20.3';
 import {renderArcadeHub} from './arcade-hub.js?v=0.20.3';
@@ -6,7 +7,7 @@ import {renderRobotLab} from './robot-lab.js?v=0.20.3';
 import {renderSignatureReport} from './signature-report.js?v=0.12.5';
 import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.20.3';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
-import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.20.3';
+import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.20.3-imagefix1';
 import {captureAchievementBaseline,celebrateSessionAchievements} from './badge-showcase.js?v=0.20.3';
 import {createCompanion,updateCompanion} from './learning-companion.js?v=0.11.7';
 import {profiles,findProfile} from './profiles.js';
@@ -390,7 +391,7 @@ function reviewFeedbackContent(question,result,submitted){
  const content=element('div',{class:'review-feedback-detail'});
  const kind=result.skipped?'skipped':result.correct?'correct':'wrong';
  const answer=reviewAnswer(question,result.correctAnswer),own=kind==='wrong'?reviewAnswer(question,submitted):null;
- const answerBlock=(label,value,cls)=>{const node=element('div',{class:cls},[text('span',label),text('strong',value.text)]);if(value.imageUrl)node.append(element('img',{src:value.imageUrl,alt:'Gambar '+label.toLowerCase(),referrerpolicy:'no-referrer'}));return node;};
+ const answerBlock=(label,value,cls)=>{const node=element('div',{class:cls},[text('span',label),text('strong',value.text)]);if(value.imageUrl)node.append(reliableQuestionImage(element('img',{alt:'Gambar '+label.toLowerCase(),referrerpolicy:'no-referrer'}),value.imageUrl));return node;};
  if(own||answer){const compare=element('div',{class:'review-answer-pair'+(own&&answer?' paired':'')});if(own)compare.append(answerBlock('Jawaban kamu',own,'review-answer-own'));if(answer)compare.append(answerBlock('Jawaban yang benar',answer,'review-answer-key'));content.append(compare);}
  const explanation=typeof result.explanation==='string'?result.explanation.trim():'';
  content.append(element('section',{class:'review-explanation'},[element('h3',{},[controlIcon('info'),text('span','Pembahasan')]),text('p',explanation||'Pembahasan belum tersedia untuk soal ini.',explanation?'':'review-explanation-missing')]));
@@ -408,7 +409,7 @@ function learningFeedback(nodes,question,result,submitted){
  else if(!result.correct&&result.correctAnswer!=null&&String(result.correctAnswer).trim()){
   const key=String(result.correctAnswer);
   const choice=question.choices?.find(c=>String(c.id)===key);
-  const answer=choice?.text?key+'. '+choice.text:key;
+  const choiceLabel=pictureChoiceText(choice);const answer=choiceLabel?key+'. '+choiceLabel:key;
   const correct=element('div',{class:'learn-correct-answer'},[text('span','Jawaban yang benar'),text('strong',answer)]);
   if(nodes.input&&kind==='wrong'){content.append(element('div',{class:'learn-answer-comparison'},[element('div',{class:'learn-own-answer'},[text('span','Jawaban kamu'),text('strong',nodes.input.value)]),correct]));}else content.append(correct);
  }
@@ -439,10 +440,10 @@ function renderQuiz(){
  const panel=element('section',{class:'learn-question-panel','aria-labelledby':'learn-question-title'});
  const phase=isReview?element('div',{class:'review-phase','data-phase':'answer'},[controlIcon('book'),text('span','Pahami soal'),controlIcon('chevron'),text('strong','Pilih atau tulis jawaban'),controlIcon('chevron'),text('span','Pelajari pembahasan')]):null;
  if(phase)panel.append(phase);
- const type=question.type==='text'?'Isian singkat':question.type==='image-choice'?'Pilihan gambar':'Pilihan ganda';
+ const type=question.type==='text'?'Isian singkat':isPictureQuestion(question)?'Pilihan gambar':'Pilihan ganda';
  panel.append(element('div',{class:'learn-question-meta'},[text('span',type),text('span',question.difficulty||'') ]));
  learningPrompt(view,panel);
- if(view.imageUrl)panel.append(element('div',{class:'learn-question-image'},[element('img',{src:view.imageUrl,alt:'Gambar soal',referrerpolicy:'no-referrer'})]));
+ if(view.imageUrl)panel.append(element('div',{class:'learn-question-image'},[reliableQuestionImage(element('img',{alt:'Gambar soal',referrerpolicy:'no-referrer'}),view.imageUrl)]));
  const answerArea=element('div',{class:'learn-answer-area'});
  let check=null,input=null,selectedChoice=null,selectedButton=null;
  if(question.type==='text'){
@@ -453,13 +454,14 @@ function renderQuiz(){
   answerArea.append(element('label',{htmlFor:'text-answer',class:'learn-input-label',text:'Jawaban kamu'}),element('div',{class:'learn-input-row'},[input]));
  }else{
   const compact=question.type!=='image-choice'&&question.choices.every(c=>!c.imageUrl&&(c.text||'').length<=24);
-  const options=element('div',{class:'learn-options'+(question.type==='image-choice'?' learn-image-options':compact?' learn-compact-options':'')});
+  const options=element('div',{class:'learn-options'+(isPictureQuestion(question)?' learn-image-options':compact?' learn-compact-options':'')});
   if(isReview){check=button('','sig-button sig-button-primary learn-check',()=>{if(selectedChoice!==null)submitQuizAnswer(selectedChoice,selectedButton,false);});setActionContent(check,'Periksa jawaban','tick',{trailing:true});check.disabled=true;}
   question.choices.forEach(choice=>{
    const btn=button('','learn-option',()=>{if(!isReview){submitQuizAnswer(choice.id,btn,false);return;}if(state.locked)return;selectedChoice=choice.id;selectedButton=btn;for(const option of options.querySelectorAll('.learn-option')){option.classList.toggle('review-selected',option===btn);option.setAttribute('aria-pressed',String(option===btn));}check.disabled=false;});btn.dataset.choice=choice.id;if(isReview)btn.setAttribute('aria-pressed','false');
    btn.append(text('span',choice.id,'learn-option-letter'));
-   if(choice.imageUrl)btn.append(element('img',{src:choice.imageUrl,alt:choice.text||'Pilihan '+choice.id,referrerpolicy:'no-referrer'}));
-   if(choice.text)btn.append(text('span',choice.text,'learn-option-text'));
+   const choiceLabel=pictureChoiceText(choice);
+   if(choice.imageUrl)btn.append(reliableQuestionImage(element('img',{alt:choiceLabel||'Pilihan '+choice.id,referrerpolicy:'no-referrer'}),choice.imageUrl));
+   if(choiceLabel)btn.append(text('span',choiceLabel,'learn-option-text'));
    btn.append(element('span',{class:'learn-option-mark','aria-hidden':'true'}));options.append(btn);
   });answerArea.append(options);
  }
