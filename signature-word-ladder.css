@@ -74,3 +74,42 @@
 .arcade-hub .ah-word-preview-art span{display:flex;gap:4px;justify-content:center}
 .arcade-hub .ah-word-preview-art i{display:grid;place-items:center;font-style:normal;font-size:18px;font-weight:850;width:34px;height:34px;border-radius:6px;background:#253d49;border:1px solid #69b998;color:#e2f5ee}
 .arcade-hub .ah-word-preview-art i[data-changed=true]{background:#87e4b5;color:#122d30}
+
+/* v0.21.3.2 — common Arcade tools and stable game chamber */
+.wl-dialog{height:min(680px,calc(100dvh - 24px));}
+.wl-shell{min-height:100%;grid-template-rows:auto minmax(0,1fr);gap:14px;align-content:start}
+.wl-head{align-self:start}
+.wl-mark{background:#244c43;border:1px solid var(--wl-accent);color:var(--wl-accent);box-shadow:none}
+.wl-mark svg{width:30px;height:30px}
+.wl-tools{gap:10px;flex:none}
+.wl-dialog .wl-tool{min-width:44px;width:44px;height:44px;padding:0;border-radius:10px;border:1px solid #465575;background:#24304a;color:#eeeaff;font-size:16px;font-weight:600}
+.wl-volume{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--wl-muted)}
+.wl-volume input{width:68px;accent-color:var(--wl-accent);cursor:pointer}
+.wl-volume output{width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.wl-ready{display:grid;align-content:center}
+.wl-play{grid-template-rows:auto minmax(0,1fr);align-content:start}
+.wl-board{min-height:0}
+.wl-history-panel{grid-template-rows:auto minmax(80px,1fr) auto auto;align-content:stretch;min-height:0;gap:9px}
+.wl-history{min-height:80px;max-height:none;height:100%;padding-right:5px}
+.wl-dialog .wl-past-letters{display:flex;gap:4px;padding:2px;background:transparent;border:0;min-height:40px;border-radius:7px;box-shadow:none}
+.wl-dialog .wl-past-letters:hover{background:#253c51}
+.wl-goal{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border:1px dashed #609d90;border-radius:9px;background:#1b3d3c}
+.wl-goal strong{color:var(--wl-accent);letter-spacing:.1em;font-size:20px}
+.wl-meaning{display:grid;gap:4px;padding:9px 12px;border-radius:9px;background:#12243a;border:1px solid #3b536d;text-align:left;min-width:0;overflow-wrap:anywhere}
+.wl-definition-word{font-size:12px;letter-spacing:.08em;color:var(--wl-accent)}
+.wl-meaning .wl-muted{font-size:12px;line-height:1.35}
+.wl-editor{align-content:center;gap:10px}
+.wl-dialog .wl-letter{flex:0 1 62px}
+.wl-dialog .wl-key[data-chosen=true]{background:#4a3b27;border-color:var(--wl-gold);color:#ffdf91}
+.wl-dialog .wl-key:disabled{opacity:.53}
+.wl-result{align-content:center;gap:9px;padding:8px 0}
+.wl-result-art{height:100px}
+.wl-result-stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.wl-result-stats>div{display:grid;gap:3px;min-width:105px;border:1px solid var(--wl-line);border-radius:9px;padding:8px 12px;background:#182941}
+.wl-result-stats strong{font-size:20px;color:var(--wl-text)}
+.wl-result .wl-meaning{width:min(100%,430px);text-align:center}
+.wl-result-path{max-height:105px}
+.wl-dialog .wl-discovery{padding:6px 10px;min-height:36px;font-size:14px;letter-spacing:.04em}
+.wl-dialog .wl-discovery:last-child{border-color:var(--wl-accent);color:var(--wl-accent)}
+@media(max-height:740px) and (min-width:701px){.wl-shell{gap:9px}.wl-editor{gap:7px;padding:10px}.wl-dialog .wl-letter{height:50px}.wl-result-art{height:76px}.wl-result{gap:6px}.wl-history-panel{padding:10px}.wl-mission{padding-block:9px}}
+@media(max-width:700px){.wl-dialog{height:auto;min-height:min(670px,calc(100dvh - 24px))}.wl-shell{grid-template-rows:auto auto}.wl-play{grid-template-rows:auto auto}.wl-history-panel{grid-template-rows:auto auto auto auto}.wl-history{height:auto;max-height:120px}.wl-head{flex-wrap:wrap;gap:8px}.wl-brand{flex:1}.wl-brand h2{font-size:21px}.wl-mark{width:38px;height:38px}.wl-volume input{width:45px}.wl-tools{gap:5px}.wl-dialog .wl-tool{width:40px;min-width:40px;height:40px}.wl-result{padding:10px 0}.wl-dialog .wl-letter{flex:0 1 52px}}
