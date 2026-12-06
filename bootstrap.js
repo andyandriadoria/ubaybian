@@ -105,12 +105,12 @@ document.addEventListener('click',(event)=>{
 });
 
 async function start(){
- if(!backendEnabled){await import('./app.js?v=0.21.3-preview');return;}
+ if(!backendEnabled){await import('./app.js?v=0.21.3.2-preview');return;}
  if(!getSessionToken()){showLogin();return;}
  const loading=showSignatureLoading(main,{page:'family'});
  try{
   const account=await awaitRead(()=>api.me());installLogout(account.family);
-  await import('./app.js?v=0.21.3-preview');
+  await import('./app.js?v=0.21.3.2-preview');
  }catch(error){
   if(error instanceof ApiError&&(error.status===401||error.status===403)){clearSessionToken();showLogin('Sesi sudah berakhir. Silakan masuk lagi.');}
   else showSignatureError(main,{page:'family',onRetry:()=>location.reload()});
