@@ -45,6 +45,13 @@ export function renderArcadeHub(profile){
   const play=btn('','ah-play',()=>{if(!here()||document.querySelector('dialog[open]'))return;audio.stop();play.focus({preventScroll:true});if(game.id==='speed-math')openMathReactor(profile);else if(game.id==='memory-matrix')openMatrix(profile,play);});play.setAttribute('aria-label','Main '+game.name);play.setAttribute('aria-haspopup','dialog');setActionContent(play,'PLAY','play');
   const bottom=el('div','ah-game-bottom');bottom.append(best,play);detail.append(bottom);card.append(cover(game),detail);library.append(card);
  }
+ // Word Ladder is a development preview, not a backend XP/record game yet.
+ const wordCard=el('article','ah-game ah-word-preview');wordCard.dataset.accent='emerald';wordCard.dataset.game='word-ladder';
+ const wordCover=el('div','ah-cover'),wordArt=el('div','ah-word-preview-art');wordArt.setAttribute('aria-hidden','true');
+ for(const [i,w] of ['CAT','COT','DOT','DOG'].entries()){const row=el('span');for(const [j,l] of [...w].entries()){const tile=el('i','',l);if(i&&l!==['CAT','COT','DOT','DOG'][i-1][j])tile.dataset.changed='true';row.append(tile);}wordArt.append(row);}wordCover.append(wordArt);
+ const wordDetail=el('div','ah-game-detail');wordDetail.append(el('p','ah-kicker','VOCABULARY & LOGIC'),el('h3','','Word Ladder'),el('p','ah-description','One letter at a time. Find your way to the target word.'));
+ const wordBottom=el('div','ah-game-bottom'),wordPlay=btn('','ah-play',async()=>{if(!here()||document.querySelector('dialog[open]')||wordPlay.disabled)return;wordPlay.disabled=true;try{const {openWordLadder}=await import('./word-ladder.js?v=0.21.3');if(!here()||document.querySelector('dialog[open]'))return;audio.stop();wordPlay.focus({preventScroll:true});openWordLadder(profile,wordPlay);}catch{wordPlay.textContent='Retry';}finally{wordPlay.disabled=false;}});wordPlay.setAttribute('aria-label','Play Word Ladder preview');wordPlay.setAttribute('aria-haspopup','dialog');setActionContent(wordPlay,'PLAY','play');
+ wordBottom.append(el('span','ah-record','Preview · no XP'),wordPlay);wordDetail.append(wordBottom);wordCard.append(wordCover,wordDetail);library.append(wordCard);
  const futureHead=el('div','ah-section-head');futureHead.append(el('h2','','Next adventures'),el('span','','Coming soon'));
  const future=el('div','ah-future');for(const game of ARCADE_GAMES.filter(g=>!g.available)){const item=el('article','ah-future-card');item.dataset.accent=game.accent;const icon=el('span','ah-future-icon');icon.append(controlIcon(game.icon));const text=el('div');text.append(el('h3','',game.name),el('p','',game.skill));item.append(icon,text);future.append(item);}
  root.append(nav,hero,gameHead,library,futureHead,future);
