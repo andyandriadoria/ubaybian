@@ -113,3 +113,20 @@
 .wl-dialog .wl-discovery:last-child{border-color:var(--wl-accent);color:var(--wl-accent)}
 @media(max-height:740px) and (min-width:701px){.wl-shell{gap:9px}.wl-editor{gap:7px;padding:10px}.wl-dialog .wl-letter{height:50px}.wl-result-art{height:76px}.wl-result{gap:6px}.wl-history-panel{padding:10px}.wl-mission{padding-block:9px}}
 @media(max-width:700px){.wl-dialog{height:auto;min-height:min(670px,calc(100dvh - 24px))}.wl-shell{grid-template-rows:auto auto}.wl-play{grid-template-rows:auto auto}.wl-history-panel{grid-template-rows:auto auto auto auto}.wl-history{height:auto;max-height:120px}.wl-head{flex-wrap:wrap;gap:8px}.wl-brand{flex:1}.wl-brand h2{font-size:21px}.wl-mark{width:38px;height:38px}.wl-volume input{width:45px}.wl-tools{gap:5px}.wl-dialog .wl-tool{width:40px;min-width:40px;height:40px}.wl-result{padding:10px 0}.wl-dialog .wl-letter{flex:0 1 52px}}
+
+/* v0.21.4 — progressive clues and compact vocabulary review */
+.wl-hint-detail{font-size:12px;color:#ffdf91;background:#3b3327;border:1px solid #79673d;padding:7px 10px;border-radius:8px;line-height:1.35;text-align:center}
+.wl-translation{font-size:12px;color:var(--wl-accent);font-weight:650}
+.wl-example{font-size:12px;color:var(--wl-muted);font-style:italic;line-height:1.4}
+.wl-collection{display:grid;grid-template-rows:auto auto auto auto minmax(80px,1fr) auto;gap:10px;min-height:0;align-content:start}
+.wl-collection h3{font-size:24px;color:var(--wl-text)}
+.wl-dialog .wl-search{font:inherit;min-height:44px;padding:9px 12px;border:1px solid var(--wl-line);border-radius:9px;background:#12243a;color:var(--wl-text);width:100%}
+.wl-search:focus-visible{outline:2px solid var(--wl-gold);outline-offset:2px}
+.wl-collection-list{display:flex;align-content:flex-start;flex-wrap:wrap;gap:7px;overflow:auto;min-height:80px;max-height:300px;padding:5px;scrollbar-color:#607e92 transparent}
+.wl-collection-list .wl-discovery[aria-pressed=true]{border-color:var(--wl-accent);color:var(--wl-accent);background:#244b4a}
+.wl-collection-list .wl-discovery:last-child:not([aria-pressed=true]){border-color:var(--wl-line);color:var(--wl-text)}
+.wl-result .wl-meaning{max-height:145px;overflow:auto}
+.wl-result-actions button{font-size:13px}
+.wl-result-art{height:82px}
+@media(max-height:740px) and (min-width:701px){.wl-editor{align-content:start}.wl-hint-detail{padding:4px 6px}.wl-result-art{height:62px}.wl-result{gap:6px}.wl-collection-list{max-height:215px}}
+@media(max-width:700px){.wl-collection-list{max-height:230px}.wl-result-actions{width:100%}.wl-result-actions button{flex:1 1 130px}}
