@@ -240,3 +240,10 @@
  .wl-history{max-height:110px}.wl-collection-body{grid-template-rows:auto;overflow:auto}
  .wl-collection-detail{max-height:none}.wl-result-body{align-items:start}
 }
+
+/* Keep the selected definition immediately below the words, not at the chamber bottom. */
+.wl-result-review{grid-template-rows:auto auto auto auto;align-content:start}
+.wl-result-review .wl-result-path{max-height:120px}
+.wl-result-review .wl-meaning{max-height:180px}
+@media(max-width:700px){.wl-result-review .wl-meaning{max-height:160px}}
+@media(max-width:420px){.wl-dialog .wl-key{font-size:14px}.wl-key-row{gap:2px}.wl-result-actions button{flex-basis:100px;padding-inline:5px}.wl-brand{flex-basis:150px}.wl-volume input{width:45px}.wl-volume output{width:30px}.wl-tools{gap:4px}}
