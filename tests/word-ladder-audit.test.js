@@ -16,7 +16,7 @@ test('screened editorial dataset remains preview only and matches audit counts',
  assert.equal(bian.lookup('HOE'),null);
 });
 for(const [profile,count,gap] of [['bian',21208,10],['ubay',92199,20]]){
- test(profile+' — 300 distinct puzzles, shortest paths, legal hints, duplicate rewards and cap',async()=>{
+ test(profile+' — 300 distinct puzzles, shortest paths, legal hints, duplicate completion and zero XP',async()=>{
   const engine=createWordEngine(records,profile),pool=buildPuzzlePool(records,profile),history=[];
   assert.equal(pool.length,count);
   let state=42719;const random=()=>((state=Math.imul(state,1664525)+1013904223|0)>>>0)/4294967296;
@@ -35,10 +35,10 @@ for(const [profile,count,gap] of [['bian',21208,10],['ubay',92199,20]]){
    }
    assert.ok(session.complete);
    const input={engine,puzzle:p,path,hintCount:0};
-   assert.equal((await ledger.save(input)).status,'saved');
+   const receipt=await ledger.save(input);assert.equal(receipt.status,'saved');assert.equal(receipt.xp,0);
    assert.equal((await ledger.save(input)).xp,0);
    history.push({...p,playedAt:NOW+i*1000});
   }
-  assert.equal(ledger.summary().completed,300);assert.equal(ledger.summary().dailyXp,50);
+  assert.equal(ledger.summary().completed,300);assert.equal(ledger.summary().dailyXp,0);
  });
 }

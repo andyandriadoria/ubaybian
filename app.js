@@ -1,10 +1,10 @@
 import {pictureChoiceText,isPictureQuestion,reliableQuestionImage} from './question-images.js?v=0.20.3-imagefix1';
 import {readingPresentation,createReadingPanel} from './stimulus-reading.js?v=0.20.3';
 import {showSignatureLoading,showSignatureError,clearSignatureLoading,arriveSignature,awaitRead} from './signature-transition.js?v=0.20.3';
-import {renderArcadeHub} from './arcade-hub.js?v=0.21.7';
+import {renderArcadeHub} from './arcade-hub.js?v=0.22.1';
 import {reviewProgress,reviewInstruction,reviewOutcome,reviewRecovery,reviewAnswer,reviewQueueCount,reviewQueueStatus} from './review-learning.js?v=0.20.3';
 import {renderRobotLab} from './robot-lab.js?v=0.20.3';
-import {renderSignatureReport} from './signature-report.js?v=0.21.7';
+import {renderSignatureReport} from './signature-report.js?v=0.22.1';
 import {subjectIllustration,signatureIcon,orbitArt} from './signature-icons.js?v=0.20.3';
 import {controlIcon,setActionContent} from './signature-ui.js?v=0.11.4';
 import {examAvailable,launchExam,guardExamNavigation,examInProgress} from './assessment.js?v=0.20.3-imagefix1';
@@ -168,7 +168,7 @@ function sidebar(profile,dashboard,signature=false){
  aside.append(profileCard);
  const reviewTile=element('div',{class:'side-tile review-tile'},[text('span','🔁','side-tile-icon'),element('div',{},[text('div','Review','side-tile-text'),text('div',stats.reviewTotal?`${stats.reviewTotal} soal perlu diulang`:'Semua aman untuk sekarang','side-tile-sub')])]);
  const arcade=element('section',{class:'arcade-feature arcade-home-tile','aria-label':'UbayBian Arcade'},[
-  element('span',{class:'af-copy'},[text('span','UBAYBIAN ARCADE','af-kicker'),text('strong','Arcade','af-title'),text('span','Play. Think. Level up.','af-description')]),
+  element('span',{class:'af-copy'},[text('span','UBAYBIAN ARCADE','af-kicker'),text('strong','Arcade','af-title'),text('span','Play. Think. Have fun.','af-description')]),
   element('img',{src:'assets/arcade-controller.svg?v=0.20.3',class:'af-art',alt:'',width:'240',height:'170'})
  ]);
  const enterArcade=element('button',{type:'button',class:'af-cta','aria-label':'Enter Arcade'},[controlIcon('play'),text('span','Enter Arcade'),controlIcon('arrow')]);
