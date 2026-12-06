@@ -33,7 +33,7 @@ export function openWordLadder(profile,opener){
  const difficulty=el('div','wl-tiers');difficulty.setAttribute('role','group');difficulty.setAttribute('aria-label','Difficulty');let tier='auto';const tierButtons=[];
  for(const t of tiers){const b=btn(t==='auto'?'Mix':t[0].toUpperCase()+t.slice(1),'wl-tier',()=>{if(busy)return;tier=t;for(const [i,k] of tierButtons.entries())k.setAttribute('aria-pressed',String(tiers[i]===tier));});b.setAttribute('aria-pressed',String(t==='auto'));tierButtons.push(b);difficulty.append(b);}
  const start=btn('Start puzzle','wl-primary',()=>begin());const readyStatus=el('p','wl-status','');readyStatus.setAttribute('role','status');
- copy.append(el('p','wl-label','CHOOSE YOUR CHALLENGE'),difficulty,start,readyStatus,el('p','wl-preview-note','Signature preview · provisional dictionary · no XP or coins'));intro.append(art,copy);ready.append(intro);
+ copy.append(el('p','wl-label','CHOOSE YOUR CHALLENGE'),difficulty,start,readyStatus,el('p','wl-preview-note','Signature preview v0.21.3 · provisional dictionary · no XP or coins'));intro.append(art,copy);ready.append(intro);
  const play=el('section','wl-play');play.hidden=true;
  const mission=el('div','wl-mission'),from=el('div','wl-endpoint'),to=el('div','wl-endpoint wl-target'),startWord=el('strong'),targetWord=el('strong');from.append(el('span','wl-label','START'),startWord);to.append(el('span','wl-label','TARGET'),targetWord);
  const arrow=el('span','wl-arrow','→');arrow.setAttribute('aria-hidden','true');const metrics=el('div','wl-metrics'),moves=el('strong'),optimal=el('strong'),level=el('span','wl-level');const a=el('div'),b=el('div');a.append(el('span','wl-label','MOVES'),moves);b.append(el('span','wl-label','BEST PATH'),optimal);metrics.append(a,b,level);mission.append(from,arrow,to,metrics);
@@ -57,9 +57,9 @@ export function openWordLadder(profile,opener){
   if(focus&&selected>=0)tiles.children[selected]?.focus({preventScroll:true});
  }
  function renderBoard(){
-  const nearBottom=true;history.replaceChildren();
+  history.replaceChildren();
   session.path.forEach((word,i)=>{const row=el('div','wl-history-row');row.append(el('span','wl-step-label',i===0?'Start':String(i).padStart(2,'0')));const letters=el('div','wl-past-letters');[...word].forEach((l,j)=>{const t=el('span','wl-past-letter',l);if(i&&l!==session.path[i-1][j])t.dataset.changed='true';letters.append(t);});row.append(letters,el('span','wl-tick','✓'));history.append(row);});
-  if(nearBottom)history.scrollTop=history.scrollHeight;
+  history.scrollTop=history.scrollHeight;
   moves.textContent=String(session.path.length-1);optimal.textContent=profile.id==='bian'&&puzzle.difficulty!=='hard'?'—':String(puzzle.optimalMoves);level.textContent=puzzle.difficulty;step.textContent='Step '+session.path.length;syncEditor();
  }
  function select(i){if(phase!=='play'||!here())return;if(selected!==i){selected=i;draft='';say('Choose a new letter.');}syncEditor();}
